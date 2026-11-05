@@ -1,0 +1,16 @@
+{
+  "schema_version": "interactive-demo/v1",
+  "id": "process-trace",
+  "title": "Penelusuran Proses",
+  "entry": "index.html",
+  "summary": "Menelusuri tiga keadaan proses secara berurutan.",
+  "concept_ids": ["konsep-utama"],
+  "source_refs": ["source-example"],
+  "capabilities": ["step", "reset"],
+  "initial_state": "Langkah 1 dari 3.",
+  "reset_behavior": "Kembali ke langkah pertama.",
+  "network_required": false,
+  "storage_required": false,
+  "preferred_height": 420,
+  "checks": {"content_verified": false, "interaction_verified": false, "visual_verified": false}
+}

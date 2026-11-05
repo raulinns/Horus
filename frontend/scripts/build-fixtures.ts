@@ -1,0 +1,21 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { importPackage } from "./import-package.ts";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fixtures = path.resolve(here, "../../content/packages");
+const template = path.join(fixtures, "template");
+const knn = path.join(fixtures, "knn");
+const validTemplate = await importPackage(template, "template", "Canonical template");
+const validKnn = await importPackage(knn, "knn", "Corrected k-NN");
+const manifest = await import("node:fs/promises").then((fs) => fs.readFile(path.join(template, "content-package.json"), "utf8"));
+const unknown = JSON.stringify({ ...JSON.parse(manifest), schema_version: "learning-content-package/v2" }, null, 2);
+const unsupported = await importPackage(template, "unsupported", "Unsupported version", new Map([["content-package.json", unknown]]));
+const malformed = await importPackage(template, "malformed", "Malformed package", new Map([["content-package.json", "{not-json"]]));
+const missingAsset = await importPackage(template, "missing-asset", "Missing diagram", new Map([["diagrams/concept-overview/diagram.svg", null]]));
+const records = [validTemplate, validKnn, unsupported, malformed, missingAsset];
+const output = path.join(here, "../src/generated/fixtures.json");
+await mkdir(path.dirname(output), { recursive: true });
+await writeFile(output, JSON.stringify(records, null, 2) + "\n");
+console.log(`Generated ${records.length} fixture states at ${path.relative(process.cwd(), output)}`);

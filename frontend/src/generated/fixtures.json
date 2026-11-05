@@ -1,0 +1,454 @@
+[
+  {
+    "key": "template",
+    "label": "Canonical template",
+    "model": {
+      "id": "contoh-konsep",
+      "title": "Contoh Konsep",
+      "summary": "Contoh minimum paket catatan yang menunjukkan hubungan narasi, referensi, graf, diagram, dan demo.",
+      "language": "id-ID",
+      "status": "draft",
+      "collection": "contoh",
+      "course": null,
+      "tags": [
+        "contoh"
+      ],
+      "review": {
+        "required": true,
+        "reviewed_by": null,
+        "reviewed_at": null
+      },
+      "canonicalSource": {
+        "system": "filesystem",
+        "path": "index.md"
+      },
+      "rawMarkdown": "---\nschema_version: learning-note/v1\nid: contoh-konsep\ntitle: Contoh Konsep\nsummary: Contoh minimum paket catatan yang menunjukkan hubungan narasi, referensi, graf, diagram, dan demo.\nlanguage: id-ID\nstatus: draft\ncollection: contoh\ncourse: null\ntags: [contoh]\naliases: []\nprerequisites: []\nconcept_ids: [konsep-utama]\nrelated_notes: []\nsource_refs: [source-example]\ndiagram_refs: [concept-overview]\ndemo_refs: [process-trace]\nmedia_refs: []\ngraph_ref: graph.json\ncanonical_source:\n  system: filesystem\n  path: index.md\nreview:\n  required: true\n  reviewed_by: null\n  reviewed_at: null\ncreated_at: 2026-10-29\nupdated_at: 2026-10-29\n---\n\n# Contoh Konsep\n\n## Konsep Utama {#konsep-utama}\n\nKonsep utama menunjukkan bentuk minimum narasi yang dapat ditelusuri ke sumber. Ganti isi contoh dengan hasil sintesis yang benar-benar didukung bukti (Sumber Contoh, bagian 1; `source-example`).\n\n## Hubungan Konsep {#hubungan-konsep}\n\n:::diagram{id=\"concept-overview\"}\n:::\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Penelusuran Proses {#penelusuran-proses}\n\n:::demo{id=\"process-trace\"}\n:::\n",
+      "markdown": "\n# Contoh Konsep\n\n## Konsep Utama {#konsep-utama}\n\nKonsep utama menunjukkan bentuk minimum narasi yang dapat ditelusuri ke sumber. Ganti isi contoh dengan hasil sintesis yang benar-benar didukung bukti (Sumber Contoh, bagian 1; `source-example`).\n\n## Hubungan Konsep {#hubungan-konsep}\n\n:::diagram{id=\"concept-overview\"}\n:::\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Penelusuran Proses {#penelusuran-proses}\n\n:::demo{id=\"process-trace\"}\n:::\n",
+      "graph": {
+        "schema_version": "learning-graph/v1",
+        "entry_concept_id": "konsep-utama",
+        "groups": [
+          {
+            "id": "fondasi",
+            "title": "Fondasi"
+          }
+        ],
+        "concepts": [
+          {
+            "id": "konsep-utama",
+            "title": "Konsep Utama",
+            "group_id": "fondasi",
+            "parent": null,
+            "prerequisites": [],
+            "heading_id": "konsep-utama",
+            "source_refs": [
+              "source-example"
+            ],
+            "outcome": "Menjelaskan konsep dan penerapannya."
+          }
+        ],
+        "propositions": [
+          {
+            "id": "prop-konsep-utama",
+            "text": "Konsep utama mendasari proses yang diperagakan.",
+            "concept_id": "konsep-utama",
+            "source_refs": [
+              "source-example"
+            ]
+          }
+        ],
+        "chains": [],
+        "outline": [
+          "konsep-utama"
+        ]
+      },
+      "sources": [
+        {
+          "id": "source-example",
+          "type": "notes",
+          "title": "Sumber Contoh",
+          "authors": [],
+          "year": 2026,
+          "url": null,
+          "source_path": null,
+          "content_hash": null,
+          "accessed_at": "2026-10-29",
+          "inspected_locations": [
+            "bagian 1"
+          ],
+          "notes": "Placeholder yang harus diganti dengan sumber aktual."
+        }
+      ],
+      "diagrams": [
+        {
+          "id": "concept-overview",
+          "title": "Hubungan Konsep Utama",
+          "caption": "Konsep utama menjadi dasar proses.",
+          "alt": "Satu node Konsep Utama mengarah ke node Proses.",
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 240\" role=\"img\" aria-labelledby=\"title desc\">\n  <title id=\"title\">Hubungan Konsep Utama</title>\n  <desc id=\"desc\">Konsep utama menjadi dasar proses.</desc>\n  <defs>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"var(--note-primary, #006fc9)\"/>\n    </marker>\n  </defs>\n  <rect width=\"720\" height=\"240\" fill=\"transparent\"/>\n  <g class=\"diagram-edge\" fill=\"none\" stroke=\"var(--note-primary, #006fc9)\" stroke-width=\"4\" marker-end=\"url(#arrow)\">\n    <path d=\"M 290 120 H 425\"/>\n  </g>\n  <g class=\"diagram-node\" font-family=\"Inter, system-ui, sans-serif\" font-size=\"22\" text-anchor=\"middle\">\n    <rect x=\"60\" y=\"70\" width=\"230\" height=\"100\" rx=\"18\" fill=\"var(--note-surface, #ffffff)\" stroke=\"var(--note-secondary, #123a78)\" stroke-width=\"3\"/>\n    <text x=\"175\" y=\"128\" fill=\"var(--note-text, #172033)\">Konsep Utama</text>\n    <rect x=\"430\" y=\"70\" width=\"230\" height=\"100\" rx=\"18\" fill=\"var(--note-surface, #ffffff)\" stroke=\"var(--note-secondary, #123a78)\" stroke-width=\"3\"/>\n    <text x=\"545\" y=\"128\" fill=\"var(--note-text, #172033)\">Proses</text>\n  </g>\n</svg>\n",
+          "safe": true
+        }
+      ],
+      "demos": [
+        {
+          "id": "process-trace",
+          "title": "Penelusuran Proses",
+          "summary": "Menelusuri tiga keadaan proses secara berurutan.",
+          "html": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Penelusuran Proses</title>\n  <style>\n    :root {\n      color-scheme: light dark;\n      --note-bg: #f7fafc; --note-surface: #ffffff; --note-text: #172033; --note-muted: #5f6b7a;\n      --note-primary: #006fc9; --note-secondary: #123a78; --note-accent: #ffbe0b;\n      --note-border: #cbd5e1; --note-danger: #c2413b; --note-radius: .75rem;\n      --note-font-sans: Inter, system-ui, sans-serif; --note-font-mono: JetBrains Mono, ui-monospace, monospace;\n      font-family: var(--note-font-sans);\n    }\n    body { margin: 0; color: var(--note-text); background: var(--note-bg); }\n    .demo-shell { max-width: 46rem; margin: auto; padding: 1.25rem; }\n    .demo-eyebrow { color: var(--note-primary); font-weight: 700; }\n    .demo-stage { min-height: 6rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--note-border); border-radius: var(--note-radius); background: var(--note-surface); }\n    button { min-height: 2.75rem; padding: .65rem 1rem; border: 0; border-radius: var(--note-radius); background: var(--note-primary); color: #fff; font: inherit; cursor: pointer; }\n    button:focus-visible { outline: 3px solid var(--note-accent); outline-offset: 3px; }\n    .demo-actions { display: flex; gap: .75rem; flex-wrap: wrap; }\n    @media (prefers-color-scheme: dark) { :root { --note-bg: #101827; --note-surface: #172033; --note-text: #edf2f7; --note-border: #5f6b7a; } }\n    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }\n  </style>\n</head>\n<body data-demo-schema=\"interactive-demo/v1\">\n  <main class=\"demo-shell\">\n    <header class=\"demo-header\">\n      <p class=\"demo-eyebrow\">Demo interaktif</p>\n      <h1>Penelusuran Proses</h1>\n      <p class=\"demo-summary\">Gunakan tombol berikut untuk menelusuri keadaan secara berurutan.</p>\n    </header>\n    <section class=\"demo-controls\" aria-label=\"Kontrol demo\">\n      <button type=\"button\" data-action=\"next\">Langkah berikutnya</button>\n    </section>\n    <section class=\"demo-stage\" aria-live=\"polite\"><p data-output>Langkah 1 dari 3: keadaan awal.</p></section>\n    <footer class=\"demo-actions\"><button type=\"button\" data-action=\"reset\">Atur ulang</button></footer>\n  </main>\n  <script>\n    (() => {\n      const steps = ['Langkah 1 dari 3: keadaan awal.', 'Langkah 2 dari 3: proses berjalan.', 'Langkah 3 dari 3: hasil diperoleh.'];\n      let current = 0;\n      const output = document.querySelector('[data-output]');\n      const render = () => { output.textContent = steps[current]; };\n      document.querySelector('[data-action=\"next\"]').addEventListener('click', () => { current = Math.min(current + 1, steps.length - 1); render(); });\n      document.querySelector('[data-action=\"reset\"]').addEventListener('click', () => { current = 0; render(); });\n    })();\n  </script>\n</body>\n</html>\n",
+          "preferredHeight": 420,
+          "safe": true
+        }
+      ],
+      "diagnostics": [],
+      "hashes": {
+        "content-package.json": "99290a4db4d9b20773fb6f72a6c7df15dcf8be1ad72135f98905e1202683c19c",
+        "index.md": "ce1474f965f43f3c81e8321b0eaa3c54d6e6645317463c3d84aca1399cd9994d",
+        "references.json": "4c258c78e40ed85d720ab614e9a57c2be9c123779b4220783d4ecb2dc0467a7d",
+        "graph.json": "dc066527045587aec5049771d92c507fa7cbc816cca76991e81d8b246d36a527"
+      }
+    },
+    "diagnostics": []
+  },
+  {
+    "key": "knn",
+    "label": "Corrected k-NN",
+    "model": {
+      "id": "knn-classification-unit",
+      "title": "Unit Ringkas Klasifikasi k-Nearest Neighbor",
+      "summary": "Unit terbatas tentang cara k-NN mengukur jarak, memilih k tetangga terdekat, dan menetapkan kelas mayoritas.",
+      "language": "id-ID",
+      "status": "draft",
+      "collection": "pembelajaran",
+      "course": "IF3170 Inteligensi Artifisial",
+      "tags": [
+        "knn",
+        "klasifikasi",
+        "supervised-learning"
+      ],
+      "review": {
+        "required": true,
+        "reviewed_by": null,
+        "reviewed_at": null
+      },
+      "canonicalSource": {
+        "system": "filesystem",
+        "path": "index.md"
+      },
+      "rawMarkdown": "---\nschema_version: learning-note/v1\nid: knn-classification-unit\ntitle: Unit Ringkas Klasifikasi k-Nearest Neighbor\nsummary: Unit terbatas tentang cara k-NN mengukur jarak, memilih k tetangga terdekat, dan menetapkan kelas mayoritas.\nlanguage: id-ID\nstatus: draft\ncollection: pembelajaran\ncourse: IF3170 Inteligensi Artifisial\ntags: [knn, klasifikasi, supervised-learning]\naliases: [k-Nearest Neighbor]\nprerequisites: []\nconcept_ids:\n  - knn-classifier\n  - distance-measure\n  - nearest-neighbor-selection\n  - majority-vote\n  - hyperparameter-validation\nrelated_notes: []\nsource_refs: [if3170-knn-slides]\ndiagram_refs: []\ndemo_refs: []\nmedia_refs: []\ngraph_ref: graph.json\ncanonical_source:\n  system: filesystem\n  path: index.md\nreview:\n  required: true\n  reviewed_by: null\n  reviewed_at: null\ncreated_at: 2026-10-30\nupdated_at: 2026-10-30\n---\n\n# Unit Ringkas Klasifikasi k-Nearest Neighbor\n\nUnit ini membatasi pembahasan pada prediksi kelas untuk satu query. k-NN menyimpan data latih dan labelnya, lalu menunda generalisasi sampai prediksi diperlukan. Karena itu, materi sumber menyebutnya *supervised*, *instance-based*, *lazy*, dan *nonparametric classifier* (sumber: `if3170-knn-slides`, PDF hlm. 4 dan 8).\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Klasifikator k-NN {#knn-classifier}\n\nPada saat pengujian, query dibandingkan dengan seluruh data latih. Algoritma tidak membentuk pohon atau fungsi parametrik terlebih dahulu; ia menggunakan kemiripan dengan contoh yang tersimpan untuk menentukan kelas query (sumber: `if3170-knn-slides`, PDF hlm. 4 dan 8).\n\nAlur inti klasifikasi adalah:\n\n1. hitung jarak query terhadap setiap data latih;\n2. pilih `k` data dengan jarak terkecil;\n3. ambil label mayoritas di antara tetangga tersebut sebagai prediksi.\n\n## Pengukuran jarak {#distance-measure}\n\nMetrik harus sesuai dengan representasi atribut. Untuk atribut simbolik pada contoh sumber, dua nilai yang sama diberi kontribusi jarak 0 dan nilai berbeda diberi 1. Untuk atribut numerik, sumber memperkenalkan jarak Minkowski, termasuk Manhattan (L1) dan Euclidean (L2) (sumber: `if3170-knn-slides`, PDF hlm. 5, 8, dan 12-13).\n\nUntuk dua vektor numerik \\(x\\) dan \\(q\\), jarak Euclidean adalah\n\n\\[\nd(x,q)=\\sqrt{\\sum_{j=1}^{m}(x_j-q_j)^2}.\n\\]\n\nNilai lebih kecil berarti data latih lebih dekat menurut metrik tersebut. Skala atribut dapat memengaruhi hasil jarak; slide tidak membahas normalisasi, sehingga unit ini tidak menetapkan prosedur normalisasi.\n\n## Pemilihan k tetangga terdekat {#nearest-neighbor-selection}\n\nSetelah semua jarak tersedia, urutkan data latih dari jarak terkecil. Ambil tepat `k` data pertama. Langkah ini memerlukan `k > 0` dan, untuk unit terbatas ini, `k` tidak melebihi jumlah data latih.\n\nContoh buatan penulis: jika tiga data berlabel `A`, `B`, dan `A` mempunyai jarak berturut-turut 1, 2, dan 3 terhadap query, maka untuk `k = 2` tetangga terpilih adalah data berlabel `A` dan `B`. Contoh ini hanya memperlihatkan seleksi; hasil suaranya seri dan memerlukan aturan *tie-break* yang tidak ditentukan oleh sumber.\n\n## Prediksi dengan suara mayoritas {#majority-vote}\n\nLabel setiap tetangga terpilih menyumbang satu suara. Kelas dengan suara terbanyak menjadi prediksi (sumber: `if3170-knn-slides`, PDF hlm. 5 dan 8). Secara proposisional, kesimpulan ini bergantung bersama-sama pada tiga premis: metrik jarak telah diterapkan, nilai `k` valid telah dipilih, dan `k` data terdekat beserta labelnya telah ditemukan. Ketiganya membentuk satu rantai `(P1 ∧ P2 ∧ P3) ⇒ C`, bukan tiga implikasi terpisah.\n\nContoh buatan penulis: jarak terurut `1:A, 2:B, 3:A`; untuk `k = 3`, kelas `A` memperoleh dua suara dan `B` satu suara, sehingga prediksinya `A`. Perhitungan ini diperiksa langsung dari hitungan suara 2 lawan 1.\n\nJika dua kelas mendapat suara sama, prediksi belum unik tanpa aturan tambahan. Sumber memperingatkan bahwa anggapan “`k` harus ganjil” adalah mitos; nilai `k` sebaiknya diuji sebagai hiperparameter (sumber: `if3170-knn-slides`, PDF hlm. 14).\n\n## Pemilihan hiperparameter {#hyperparameter-validation}\n\nMetrik jarak dan nilai `k` bersifat sangat bergantung pada masalah. Materi sumber menyarankan mencoba pilihan yang relevan dan membandingkannya menggunakan *train set* dan *validation set* untuk menghindari *overfitting* (sumber: `if3170-knn-slides`, PDF hlm. 14). Unit ini tidak mengklaim satu nilai `k` atau satu metrik selalu terbaik.\n\nKeterbatasan penting: klasifikasi query mahal karena jarak terhadap data latih perlu dihitung, dan semua fitur ikut dipertimbangkan walaupun fungsi target mungkin hanya bergantung pada sebagian kecil fitur (sumber: `if3170-knn-slides`, PDF hlm. 7).\n",
+      "markdown": "\n# Unit Ringkas Klasifikasi k-Nearest Neighbor\n\nUnit ini membatasi pembahasan pada prediksi kelas untuk satu query. k-NN menyimpan data latih dan labelnya, lalu menunda generalisasi sampai prediksi diperlukan. Karena itu, materi sumber menyebutnya *supervised*, *instance-based*, *lazy*, dan *nonparametric classifier* (sumber: `if3170-knn-slides`, PDF hlm. 4 dan 8).\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Klasifikator k-NN {#knn-classifier}\n\nPada saat pengujian, query dibandingkan dengan seluruh data latih. Algoritma tidak membentuk pohon atau fungsi parametrik terlebih dahulu; ia menggunakan kemiripan dengan contoh yang tersimpan untuk menentukan kelas query (sumber: `if3170-knn-slides`, PDF hlm. 4 dan 8).\n\nAlur inti klasifikasi adalah:\n\n1. hitung jarak query terhadap setiap data latih;\n2. pilih `k` data dengan jarak terkecil;\n3. ambil label mayoritas di antara tetangga tersebut sebagai prediksi.\n\n## Pengukuran jarak {#distance-measure}\n\nMetrik harus sesuai dengan representasi atribut. Untuk atribut simbolik pada contoh sumber, dua nilai yang sama diberi kontribusi jarak 0 dan nilai berbeda diberi 1. Untuk atribut numerik, sumber memperkenalkan jarak Minkowski, termasuk Manhattan (L1) dan Euclidean (L2) (sumber: `if3170-knn-slides`, PDF hlm. 5, 8, dan 12-13).\n\nUntuk dua vektor numerik \\(x\\) dan \\(q\\), jarak Euclidean adalah\n\n\\[\nd(x,q)=\\sqrt{\\sum_{j=1}^{m}(x_j-q_j)^2}.\n\\]\n\nNilai lebih kecil berarti data latih lebih dekat menurut metrik tersebut. Skala atribut dapat memengaruhi hasil jarak; slide tidak membahas normalisasi, sehingga unit ini tidak menetapkan prosedur normalisasi.\n\n## Pemilihan k tetangga terdekat {#nearest-neighbor-selection}\n\nSetelah semua jarak tersedia, urutkan data latih dari jarak terkecil. Ambil tepat `k` data pertama. Langkah ini memerlukan `k > 0` dan, untuk unit terbatas ini, `k` tidak melebihi jumlah data latih.\n\nContoh buatan penulis: jika tiga data berlabel `A`, `B`, dan `A` mempunyai jarak berturut-turut 1, 2, dan 3 terhadap query, maka untuk `k = 2` tetangga terpilih adalah data berlabel `A` dan `B`. Contoh ini hanya memperlihatkan seleksi; hasil suaranya seri dan memerlukan aturan *tie-break* yang tidak ditentukan oleh sumber.\n\n## Prediksi dengan suara mayoritas {#majority-vote}\n\nLabel setiap tetangga terpilih menyumbang satu suara. Kelas dengan suara terbanyak menjadi prediksi (sumber: `if3170-knn-slides`, PDF hlm. 5 dan 8). Secara proposisional, kesimpulan ini bergantung bersama-sama pada tiga premis: metrik jarak telah diterapkan, nilai `k` valid telah dipilih, dan `k` data terdekat beserta labelnya telah ditemukan. Ketiganya membentuk satu rantai `(P1 ∧ P2 ∧ P3) ⇒ C`, bukan tiga implikasi terpisah.\n\nContoh buatan penulis: jarak terurut `1:A, 2:B, 3:A`; untuk `k = 3`, kelas `A` memperoleh dua suara dan `B` satu suara, sehingga prediksinya `A`. Perhitungan ini diperiksa langsung dari hitungan suara 2 lawan 1.\n\nJika dua kelas mendapat suara sama, prediksi belum unik tanpa aturan tambahan. Sumber memperingatkan bahwa anggapan “`k` harus ganjil” adalah mitos; nilai `k` sebaiknya diuji sebagai hiperparameter (sumber: `if3170-knn-slides`, PDF hlm. 14).\n\n## Pemilihan hiperparameter {#hyperparameter-validation}\n\nMetrik jarak dan nilai `k` bersifat sangat bergantung pada masalah. Materi sumber menyarankan mencoba pilihan yang relevan dan membandingkannya menggunakan *train set* dan *validation set* untuk menghindari *overfitting* (sumber: `if3170-knn-slides`, PDF hlm. 14). Unit ini tidak mengklaim satu nilai `k` atau satu metrik selalu terbaik.\n\nKeterbatasan penting: klasifikasi query mahal karena jarak terhadap data latih perlu dihitung, dan semua fitur ikut dipertimbangkan walaupun fungsi target mungkin hanya bergantung pada sebagian kecil fitur (sumber: `if3170-knn-slides`, PDF hlm. 7).\n",
+      "graph": {
+        "schema_version": "learning-graph/v1",
+        "entry_concept_id": "knn-classifier",
+        "groups": [
+          {
+            "id": "knn-core",
+            "title": "Klasifikasi k-NN",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          }
+        ],
+        "concepts": [
+          {
+            "id": "knn-classifier",
+            "title": "Klasifikator k-NN",
+            "group_id": "knn-core",
+            "parent": null,
+            "prerequisites": [],
+            "heading_id": "knn-classifier",
+            "source_refs": [
+              "if3170-knn-slides"
+            ],
+            "outcome": "Menjelaskan k-NN sebagai supervised, instance-based, lazy, dan nonparametric classifier."
+          },
+          {
+            "id": "distance-measure",
+            "title": "Pengukuran jarak",
+            "group_id": "knn-core",
+            "parent": "knn-classifier",
+            "prerequisites": [
+              "knn-classifier"
+            ],
+            "heading_id": "distance-measure",
+            "source_refs": [
+              "if3170-knn-slides"
+            ],
+            "outcome": "Menghitung jarak sederhana untuk atribut simbolik dan menjelaskan peran jarak Euclidean pada atribut numerik."
+          },
+          {
+            "id": "nearest-neighbor-selection",
+            "title": "Pemilihan k tetangga terdekat",
+            "group_id": "knn-core",
+            "parent": "knn-classifier",
+            "prerequisites": [
+              "distance-measure"
+            ],
+            "heading_id": "nearest-neighbor-selection",
+            "source_refs": [
+              "if3170-knn-slides"
+            ],
+            "outcome": "Mengurutkan data latih menurut jarak dan memilih tepat k tetangga terdekat."
+          },
+          {
+            "id": "majority-vote",
+            "title": "Prediksi dengan suara mayoritas",
+            "group_id": "knn-core",
+            "parent": "knn-classifier",
+            "prerequisites": [
+              "nearest-neighbor-selection"
+            ],
+            "heading_id": "majority-vote",
+            "source_refs": [
+              "if3170-knn-slides"
+            ],
+            "outcome": "Menentukan label prediksi dari kelas mayoritas di antara k tetangga terpilih."
+          },
+          {
+            "id": "hyperparameter-validation",
+            "title": "Pemilihan hiperparameter",
+            "group_id": "knn-core",
+            "parent": "knn-classifier",
+            "prerequisites": [
+              "majority-vote"
+            ],
+            "heading_id": "hyperparameter-validation",
+            "source_refs": [
+              "if3170-knn-slides"
+            ],
+            "outcome": "Menjelaskan bahwa pilihan k dan metrik jarak bergantung pada masalah dan dibandingkan dengan validation set."
+          }
+        ],
+        "propositions": [
+          {
+            "id": "prop-distance-defined",
+            "text": "Jarak dari query ke setiap data latih telah dihitung dengan metrik yang ditetapkan.",
+            "concept_id": "distance-measure",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          },
+          {
+            "id": "prop-k-positive",
+            "text": "Nilai k positif telah dipilih dan tidak melebihi jumlah data latih.",
+            "concept_id": "nearest-neighbor-selection",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          },
+          {
+            "id": "prop-neighbors-ranked",
+            "text": "Data latih telah diurutkan menurut jarak sehingga k data berjarak terkecil beserta labelnya diketahui.",
+            "concept_id": "nearest-neighbor-selection",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          },
+          {
+            "id": "prop-majority-prediction",
+            "text": "Label prediksi query adalah kelas dengan suara terbanyak di antara k tetangga terdekat.",
+            "concept_id": "majority-vote",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          }
+        ],
+        "chains": [
+          {
+            "id": "chain-knn-prediction",
+            "premises": [
+              "prop-distance-defined",
+              "prop-k-positive",
+              "prop-neighbors-ranked"
+            ],
+            "conclusion": "prop-majority-prediction",
+            "source_refs": [
+              "if3170-knn-slides"
+            ]
+          }
+        ],
+        "outline": [
+          "knn-classifier",
+          "distance-measure",
+          "nearest-neighbor-selection",
+          "majority-vote",
+          "hyperparameter-validation"
+        ]
+      },
+      "sources": [
+        {
+          "id": "if3170-knn-slides",
+          "type": "slides",
+          "title": "k-Nearest Neighbor (KNN)",
+          "authors": [],
+          "year": 2026,
+          "url": null,
+          "source_path": null,
+          "content_hash": "sha256:4b09dd16fb8ba8414fdfecd67144bcd6f8e9457f9884e22e3e1330dc93eab902",
+          "accessed_at": "2026-10-30",
+          "inspected_locations": [
+            "PDF pages 1-15; bounded unit uses pages 4-5, 8, and 12-14"
+          ],
+          "notes": "Primary course slide deck. Text was extracted from all 15 physical PDF pages; the bounded unit cites only the inspected locations listed in the note. No author name was visible in PDF metadata or extracted slide text."
+        }
+      ],
+      "diagrams": [],
+      "demos": [],
+      "diagnostics": [],
+      "hashes": {
+        "content-package.json": "e41577700924d960f9caf31af8d7783a71fd9f862a50d7b7b37c941604cdca02",
+        "index.md": "3374e8c2a0ec60b70277904aa8fcf94754649373330e1d7a2fba95dcc9107324",
+        "references.json": "fadf35f8a272f04a337a631bdd30cd27a4e26b3ec1a1601c76cee558d1578f91",
+        "graph.json": "7c1542fab4685020b79bbd0744f8b155c6233b21c228b72e5bafce759735bdf7"
+      }
+    },
+    "diagnostics": []
+  },
+  {
+    "key": "unsupported",
+    "label": "Unsupported version",
+    "model": null,
+    "rawFallback": "---\nschema_version: learning-note/v1\nid: contoh-konsep\ntitle: Contoh Konsep\nsummary: Contoh minimum paket catatan yang menunjukkan hubungan narasi, referensi, graf, diagram, dan demo.\nlanguage: id-ID\nstatus: draft\ncollection: contoh\ncourse: null\ntags: [contoh]\naliases: []\nprerequisites: []\nconcept_ids: [konsep-utama]\nrelated_notes: []\nsource_refs: [source-example]\ndiagram_refs: [concept-overview]\ndemo_refs: [process-trace]\nmedia_refs: []\ngraph_ref: graph.json\ncanonical_source:\n  system: filesystem\n  path: index.md\nreview:\n  required: true\n  reviewed_by: null\n  reviewed_at: null\ncreated_at: 2026-10-29\nupdated_at: 2026-10-29\n---\n\n# Contoh Konsep\n\n## Konsep Utama {#konsep-utama}\n\nKonsep utama menunjukkan bentuk minimum narasi yang dapat ditelusuri ke sumber. Ganti isi contoh dengan hasil sintesis yang benar-benar didukung bukti (Sumber Contoh, bagian 1; `source-example`).\n\n## Hubungan Konsep {#hubungan-konsep}\n\n:::diagram{id=\"concept-overview\"}\n:::\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Penelusuran Proses {#penelusuran-proses}\n\n:::demo{id=\"process-trace\"}\n:::\n",
+    "diagnostics": [
+      {
+        "code": "MALFORMED_OR_UNSUPPORTED_PACKAGE",
+        "severity": "fatal",
+        "scope": "package",
+        "message": "Manifest uses an unsupported version.",
+        "recovery": "View the unparsed fixed-name source if available, or use a supported package.",
+        "safePath": "content-package.json"
+      }
+    ]
+  },
+  {
+    "key": "malformed",
+    "label": "Malformed package",
+    "model": null,
+    "diagnostics": [
+      {
+        "code": "MALFORMED_OR_UNSUPPORTED_PACKAGE",
+        "severity": "fatal",
+        "scope": "package",
+        "message": "Manifest is missing, malformed, or uses an unsupported version.",
+        "recovery": "Use a learning-content-package/v1 manifest.",
+        "safePath": "content-package.json"
+      }
+    ]
+  },
+  {
+    "key": "missing-asset",
+    "label": "Missing diagram",
+    "model": {
+      "id": "contoh-konsep",
+      "title": "Contoh Konsep",
+      "summary": "Contoh minimum paket catatan yang menunjukkan hubungan narasi, referensi, graf, diagram, dan demo.",
+      "language": "id-ID",
+      "status": "draft",
+      "collection": "contoh",
+      "course": null,
+      "tags": [
+        "contoh"
+      ],
+      "review": {
+        "required": true,
+        "reviewed_by": null,
+        "reviewed_at": null
+      },
+      "canonicalSource": {
+        "system": "filesystem",
+        "path": "index.md"
+      },
+      "rawMarkdown": "---\nschema_version: learning-note/v1\nid: contoh-konsep\ntitle: Contoh Konsep\nsummary: Contoh minimum paket catatan yang menunjukkan hubungan narasi, referensi, graf, diagram, dan demo.\nlanguage: id-ID\nstatus: draft\ncollection: contoh\ncourse: null\ntags: [contoh]\naliases: []\nprerequisites: []\nconcept_ids: [konsep-utama]\nrelated_notes: []\nsource_refs: [source-example]\ndiagram_refs: [concept-overview]\ndemo_refs: [process-trace]\nmedia_refs: []\ngraph_ref: graph.json\ncanonical_source:\n  system: filesystem\n  path: index.md\nreview:\n  required: true\n  reviewed_by: null\n  reviewed_at: null\ncreated_at: 2026-10-29\nupdated_at: 2026-10-29\n---\n\n# Contoh Konsep\n\n## Konsep Utama {#konsep-utama}\n\nKonsep utama menunjukkan bentuk minimum narasi yang dapat ditelusuri ke sumber. Ganti isi contoh dengan hasil sintesis yang benar-benar didukung bukti (Sumber Contoh, bagian 1; `source-example`).\n\n## Hubungan Konsep {#hubungan-konsep}\n\n:::diagram{id=\"concept-overview\"}\n:::\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Penelusuran Proses {#penelusuran-proses}\n\n:::demo{id=\"process-trace\"}\n:::\n",
+      "markdown": "\n# Contoh Konsep\n\n## Konsep Utama {#konsep-utama}\n\nKonsep utama menunjukkan bentuk minimum narasi yang dapat ditelusuri ke sumber. Ganti isi contoh dengan hasil sintesis yang benar-benar didukung bukti (Sumber Contoh, bagian 1; `source-example`).\n\n## Hubungan Konsep {#hubungan-konsep}\n\n:::diagram{id=\"concept-overview\"}\n:::\n\n:::knowledge-graph{src=\"graph.json\"}\n:::\n\n:::learning-outline{src=\"graph.json\"}\n:::\n\n## Penelusuran Proses {#penelusuran-proses}\n\n:::demo{id=\"process-trace\"}\n:::\n",
+      "graph": {
+        "schema_version": "learning-graph/v1",
+        "entry_concept_id": "konsep-utama",
+        "groups": [
+          {
+            "id": "fondasi",
+            "title": "Fondasi"
+          }
+        ],
+        "concepts": [
+          {
+            "id": "konsep-utama",
+            "title": "Konsep Utama",
+            "group_id": "fondasi",
+            "parent": null,
+            "prerequisites": [],
+            "heading_id": "konsep-utama",
+            "source_refs": [
+              "source-example"
+            ],
+            "outcome": "Menjelaskan konsep dan penerapannya."
+          }
+        ],
+        "propositions": [
+          {
+            "id": "prop-konsep-utama",
+            "text": "Konsep utama mendasari proses yang diperagakan.",
+            "concept_id": "konsep-utama",
+            "source_refs": [
+              "source-example"
+            ]
+          }
+        ],
+        "chains": [],
+        "outline": [
+          "konsep-utama"
+        ]
+      },
+      "sources": [
+        {
+          "id": "source-example",
+          "type": "notes",
+          "title": "Sumber Contoh",
+          "authors": [],
+          "year": 2026,
+          "url": null,
+          "source_path": null,
+          "content_hash": null,
+          "accessed_at": "2026-10-29",
+          "inspected_locations": [
+            "bagian 1"
+          ],
+          "notes": "Placeholder yang harus diganti dengan sumber aktual."
+        }
+      ],
+      "diagrams": [],
+      "demos": [
+        {
+          "id": "process-trace",
+          "title": "Penelusuran Proses",
+          "summary": "Menelusuri tiga keadaan proses secara berurutan.",
+          "html": "<!doctype html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Penelusuran Proses</title>\n  <style>\n    :root {\n      color-scheme: light dark;\n      --note-bg: #f7fafc; --note-surface: #ffffff; --note-text: #172033; --note-muted: #5f6b7a;\n      --note-primary: #006fc9; --note-secondary: #123a78; --note-accent: #ffbe0b;\n      --note-border: #cbd5e1; --note-danger: #c2413b; --note-radius: .75rem;\n      --note-font-sans: Inter, system-ui, sans-serif; --note-font-mono: JetBrains Mono, ui-monospace, monospace;\n      font-family: var(--note-font-sans);\n    }\n    body { margin: 0; color: var(--note-text); background: var(--note-bg); }\n    .demo-shell { max-width: 46rem; margin: auto; padding: 1.25rem; }\n    .demo-eyebrow { color: var(--note-primary); font-weight: 700; }\n    .demo-stage { min-height: 6rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--note-border); border-radius: var(--note-radius); background: var(--note-surface); }\n    button { min-height: 2.75rem; padding: .65rem 1rem; border: 0; border-radius: var(--note-radius); background: var(--note-primary); color: #fff; font: inherit; cursor: pointer; }\n    button:focus-visible { outline: 3px solid var(--note-accent); outline-offset: 3px; }\n    .demo-actions { display: flex; gap: .75rem; flex-wrap: wrap; }\n    @media (prefers-color-scheme: dark) { :root { --note-bg: #101827; --note-surface: #172033; --note-text: #edf2f7; --note-border: #5f6b7a; } }\n    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }\n  </style>\n</head>\n<body data-demo-schema=\"interactive-demo/v1\">\n  <main class=\"demo-shell\">\n    <header class=\"demo-header\">\n      <p class=\"demo-eyebrow\">Demo interaktif</p>\n      <h1>Penelusuran Proses</h1>\n      <p class=\"demo-summary\">Gunakan tombol berikut untuk menelusuri keadaan secara berurutan.</p>\n    </header>\n    <section class=\"demo-controls\" aria-label=\"Kontrol demo\">\n      <button type=\"button\" data-action=\"next\">Langkah berikutnya</button>\n    </section>\n    <section class=\"demo-stage\" aria-live=\"polite\"><p data-output>Langkah 1 dari 3: keadaan awal.</p></section>\n    <footer class=\"demo-actions\"><button type=\"button\" data-action=\"reset\">Atur ulang</button></footer>\n  </main>\n  <script>\n    (() => {\n      const steps = ['Langkah 1 dari 3: keadaan awal.', 'Langkah 2 dari 3: proses berjalan.', 'Langkah 3 dari 3: hasil diperoleh.'];\n      let current = 0;\n      const output = document.querySelector('[data-output]');\n      const render = () => { output.textContent = steps[current]; };\n      document.querySelector('[data-action=\"next\"]').addEventListener('click', () => { current = Math.min(current + 1, steps.length - 1); render(); });\n      document.querySelector('[data-action=\"reset\"]').addEventListener('click', () => { current = 0; render(); });\n    })();\n  </script>\n</body>\n</html>\n",
+          "preferredHeight": 420,
+          "safe": true
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "MISSING_OR_INVALID_DIAGRAM",
+          "severity": "error",
+          "scope": "asset",
+          "message": "Diagram is unavailable or invalid.",
+          "recovery": "Use the note text and diagram metadata fallback."
+        }
+      ],
+      "hashes": {
+        "content-package.json": "99290a4db4d9b20773fb6f72a6c7df15dcf8be1ad72135f98905e1202683c19c",
+        "index.md": "ce1474f965f43f3c81e8321b0eaa3c54d6e6645317463c3d84aca1399cd9994d",
+        "references.json": "4c258c78e40ed85d720ab614e9a57c2be9c123779b4220783d4ecb2dc0467a7d",
+        "graph.json": "dc066527045587aec5049771d92c507fa7cbc816cca76991e81d8b246d36a527"
+      }
+    },
+    "diagnostics": [
+      {
+        "code": "MISSING_OR_INVALID_DIAGRAM",
+        "severity": "error",
+        "scope": "asset",
+        "message": "Diagram is unavailable or invalid.",
+        "recovery": "Use the note text and diagram metadata fallback."
+      }
+    ]
+  }
+]

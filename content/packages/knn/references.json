@@ -1,0 +1,18 @@
+{
+  "schema_version": "learning-references/v1",
+  "sources": [
+    {
+      "id": "if3170-knn-slides",
+      "type": "slides",
+      "title": "k-Nearest Neighbor (KNN)",
+      "authors": [],
+      "year": 2026,
+      "url": null,
+      "source_path": null,
+      "content_hash": "sha256:4b09dd16fb8ba8414fdfecd67144bcd6f8e9457f9884e22e3e1330dc93eab902",
+      "accessed_at": "2026-10-30",
+      "inspected_locations": ["PDF pages 1-15; bounded unit uses pages 4-5, 8, and 12-14"],
+      "notes": "Primary course slide deck. Text was extracted from all 15 physical PDF pages; the bounded unit cites only the inspected locations listed in the note. No author name was visible in PDF metadata or extracted slide text."
+    }
+  ]
+}

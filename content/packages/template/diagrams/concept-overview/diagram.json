@@ -1,0 +1,15 @@
+{
+  "schema_version": "learning-diagram/v1",
+  "id": "concept-overview",
+  "title": "Hubungan Konsep Utama",
+  "kind": "graph",
+  "file": "diagram.svg",
+  "editable_source": null,
+  "caption": "Konsep utama menjadi dasar proses.",
+  "alt": "Satu node Konsep Utama mengarah ke node Proses.",
+  "concept_ids": ["konsep-utama"],
+  "source_refs": ["source-example"],
+  "provenance": "original",
+  "theme_support": ["light", "dark"],
+  "checks": {"content_verified": false, "render_verified": false}
+}

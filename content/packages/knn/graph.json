@@ -1,0 +1,104 @@
+{
+  "schema_version": "learning-graph/v1",
+  "entry_concept_id": "knn-classifier",
+  "groups": [
+    {
+      "id": "knn-core",
+      "title": "Klasifikasi k-NN",
+      "source_refs": ["if3170-knn-slides"]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "knn-classifier",
+      "title": "Klasifikator k-NN",
+      "group_id": "knn-core",
+      "parent": null,
+      "prerequisites": [],
+      "heading_id": "knn-classifier",
+      "source_refs": ["if3170-knn-slides"],
+      "outcome": "Menjelaskan k-NN sebagai supervised, instance-based, lazy, dan nonparametric classifier."
+    },
+    {
+      "id": "distance-measure",
+      "title": "Pengukuran jarak",
+      "group_id": "knn-core",
+      "parent": "knn-classifier",
+      "prerequisites": ["knn-classifier"],
+      "heading_id": "distance-measure",
+      "source_refs": ["if3170-knn-slides"],
+      "outcome": "Menghitung jarak sederhana untuk atribut simbolik dan menjelaskan peran jarak Euclidean pada atribut numerik."
+    },
+    {
+      "id": "nearest-neighbor-selection",
+      "title": "Pemilihan k tetangga terdekat",
+      "group_id": "knn-core",
+      "parent": "knn-classifier",
+      "prerequisites": ["distance-measure"],
+      "heading_id": "nearest-neighbor-selection",
+      "source_refs": ["if3170-knn-slides"],
+      "outcome": "Mengurutkan data latih menurut jarak dan memilih tepat k tetangga terdekat."
+    },
+    {
+      "id": "majority-vote",
+      "title": "Prediksi dengan suara mayoritas",
+      "group_id": "knn-core",
+      "parent": "knn-classifier",
+      "prerequisites": ["nearest-neighbor-selection"],
+      "heading_id": "majority-vote",
+      "source_refs": ["if3170-knn-slides"],
+      "outcome": "Menentukan label prediksi dari kelas mayoritas di antara k tetangga terpilih."
+    },
+    {
+      "id": "hyperparameter-validation",
+      "title": "Pemilihan hiperparameter",
+      "group_id": "knn-core",
+      "parent": "knn-classifier",
+      "prerequisites": ["majority-vote"],
+      "heading_id": "hyperparameter-validation",
+      "source_refs": ["if3170-knn-slides"],
+      "outcome": "Menjelaskan bahwa pilihan k dan metrik jarak bergantung pada masalah dan dibandingkan dengan validation set."
+    }
+  ],
+  "propositions": [
+    {
+      "id": "prop-distance-defined",
+      "text": "Jarak dari query ke setiap data latih telah dihitung dengan metrik yang ditetapkan.",
+      "concept_id": "distance-measure",
+      "source_refs": ["if3170-knn-slides"]
+    },
+    {
+      "id": "prop-k-positive",
+      "text": "Nilai k positif telah dipilih dan tidak melebihi jumlah data latih.",
+      "concept_id": "nearest-neighbor-selection",
+      "source_refs": ["if3170-knn-slides"]
+    },
+    {
+      "id": "prop-neighbors-ranked",
+      "text": "Data latih telah diurutkan menurut jarak sehingga k data berjarak terkecil beserta labelnya diketahui.",
+      "concept_id": "nearest-neighbor-selection",
+      "source_refs": ["if3170-knn-slides"]
+    },
+    {
+      "id": "prop-majority-prediction",
+      "text": "Label prediksi query adalah kelas dengan suara terbanyak di antara k tetangga terdekat.",
+      "concept_id": "majority-vote",
+      "source_refs": ["if3170-knn-slides"]
+    }
+  ],
+  "chains": [
+    {
+      "id": "chain-knn-prediction",
+      "premises": ["prop-distance-defined", "prop-k-positive", "prop-neighbors-ranked"],
+      "conclusion": "prop-majority-prediction",
+      "source_refs": ["if3170-knn-slides"]
+    }
+  ],
+  "outline": [
+    "knn-classifier",
+    "distance-measure",
+    "nearest-neighbor-selection",
+    "majority-vote",
+    "hyperparameter-validation"
+  ]
+}

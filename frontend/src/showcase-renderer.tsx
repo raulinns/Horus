@@ -1,0 +1,202 @@
+import { useEffect, useId, useState, type ComponentProps } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import { visit } from "unist-util-visit";
+import DOMPurify from "dompurify";
+import type { Root, RootContent, Text } from "mdast";
+import type { Root as HtmlRoot } from "hast";
+import showcase from "./showcase.md?raw";
+import folderImage from "./showcase-folder.svg?no-inline";
+import { maskFencedCode } from "./markdown";
+import { readerHeadingIds } from "./reader-document";
+import sbdGuide from "./sbd/GUIDE.md?raw";
+
+const trustedDiagrams = new Set([showcase, sbdGuide].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
+const slug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
+
+export function prepareShowcase(markdown: string): string {
+  const fenced = maskFencedCode(markdown);
+  const masked = fenced.replace(/(`+)([^`\n]|`(?!\1))*?\1/g, (code) => " ".repeat(code.length));
+  const changes: Array<{ start: number; end: number; value: string }> = [];
+  for (const match of masked.matchAll(/%%[\s\S]*?%%/g)) changes.push({ start: match.index!, end: match.index! + match[0].length, value: "" });
+  for (const match of masked.matchAll(/!?\[\[[^\]\n]+\]\]/g)) {
+    if (changes.some((change) => match.index! >= change.start && match.index! < change.end)) continue;
+    const content = markdown.slice(match.index!, match.index! + match[0].length);
+    if (content.includes("|")) changes.push({ start: match.index!, end: match.index! + match[0].length, value: content.replace(/\|/g, "&#124;") });
+  }
+  for (const match of masked.matchAll(/^(\s*[-*+]\s+)\[([/<>?!*"lb iSpcfkwud])\]/gm)) {
+    const labels: Record<string, string> = { "/": "◐", ">": "→", "<": "←", "?": "?", "!": "!", "*": "★", '"': "❞", l: "⌖", b: "▣", i: "ℹ", S: "$", p: "＋", c: "−", f: "♨", k: "⚿", w: "⚑", u: "↑", d: "↓" };
+    const label = labels[match[2]!];
+    if (label) changes.push({ start: match.index!, end: match.index! + match[0].length, value: `${match[1]}${label}` });
+  }
+  let result = markdown;
+  for (const change of changes.sort((left, right) => right.start - left.start)) result = result.slice(0, change.start) + change.value + result.slice(change.end);
+  let footnote = 0;
+  const notes: string[] = [];
+  const maskedResult = maskFencedCode(result).replace(/(`+)([^`\n]|`(?!\1))*?\1/g, (code) => " ".repeat(code.length));
+  const inlineNotes = [...maskedResult.matchAll(/\^\[([^\]\n]+)\]/g)].reverse();
+  for (const match of inlineNotes) {
+    const label = `inline-showcase-${++footnote}`;
+    notes.push(`[^${label}]: ${result.slice(match.index! + 2, match.index! + match[0].length - 1)}`);
+    result = result.slice(0, match.index!) + `[^${label}]` + result.slice(match.index! + match[0].length);
+  }
+  return `${result}\n\n${notes.join("\n")}`;
+}
+
+type Editable = { type: string; value?: string; children?: Editable[]; data?: { hName?: string; hProperties?: Record<string, unknown> }; depth?: number };
+
+function extendedSyntax(options?: { resolveLink?: (target: string) => string; english?: boolean }) {
+  return (tree: Root) => {
+    for (let index = 0; index < tree.children.length; index += 1) {
+      const node = tree.children[index];
+      if (node?.type !== "heading") continue;
+      const text = node.children.map((child) => "value" in child ? child.value : "").join("").trim().toLowerCase();
+      if (text !== "contoh dan maknanya") continue;
+      let end = index + 1;
+      while (end < tree.children.length) {
+        const sibling = tree.children[end];
+        if (sibling?.type === "heading" && sibling.depth <= node.depth) break;
+        end += 1;
+      }
+      const content = tree.children.slice(index + 1, end);
+      tree.children.splice(index, end - index, {
+        type: "blockquote",
+        children: [
+          { type: "paragraph", children: [{ type: "text", value: "[!example] Example" }] },
+          ...content,
+        ],
+      } as RootContent);
+    }
+    visit(tree, "heading", (node) => {
+      const text = node.children.map((child) => "value" in child ? child.value : "").join("");
+      node.data = { ...node.data, hProperties: { id: slug(text) } };
+    });
+    visit(tree, "blockquote", (node) => {
+      const paragraph = node.children[0];
+      if (paragraph?.type !== "paragraph" || paragraph.children[0]?.type !== "text") return;
+      const text = paragraph.children[0];
+      const match = /^\[!([\w-]+)\]([+-])?(?:[ \t]+([^\n]*))?(?:\n|$)/.exec(text.value);
+      if (!match) return;
+      const title = match[3] || match[1]!;
+      text.value = text.value.slice(match[0].length);
+      if (!text.value) paragraph.children.shift();
+      if (!paragraph.children.length) node.children.shift();
+      const header = { type: "paragraph", data: { hName: match[2] ? "summary" : "strong", hProperties: { className: ["callout-title"] } }, children: [{ type: "text", value: title }] } as RootContent;
+      node.children.unshift(header as never);
+      node.data = { ...node.data, hName: match[2] ? "details" : "aside", hProperties: { className: ["obsidian-callout", `callout-${match[1]!.toLowerCase()}`], ...(match[2] === "+" ? { open: true } : {}) } };
+    });
+    visit(tree, "text", (node: Text, index, parent) => {
+      if (index === undefined || !parent || parent.type === "link" || parent.type === "linkReference") return;
+      const pattern = /(!?)\[\[([^\]]+)\]\]|==([^=\n]+)==|~([^~\s]+)~|\^([^\^\s]+)\^|(^|\s)(#[\p{L}\p{N}_/-]+)/gu;
+      const replacements: Editable[] = [];
+      let last = 0;
+      for (const match of node.value.matchAll(pattern)) {
+        if (match.index! > last) replacements.push({ type: "text", value: node.value.slice(last, match.index) });
+        if (match[2]) {
+          const [target = "", alias] = match[2].split("|");
+          const label = alias || target;
+          if (match[1]) {
+            if (target === "folder-projects.png") replacements.push({ type: "image", url: folderImage, alt: "Ilustrasi folder proyek", data: { hProperties: { width: 240 } } } as Editable);
+            else if (target === "Dashboard#Permanent Link") replacements.push({ type: "text", value: "Dashboard — Permanent Link: contoh catatan lokal yang dapat disematkan.", data: { hName: "span", hProperties: { className: ["embedded-note"] } } });
+            else if (target === "#^syntax-block") replacements.push({ type: "text", value: "Paragraf ini memiliki block ID untuk pengujian referensi blok.", data: { hName: "span", hProperties: { className: ["embedded-note"] } } });
+            else replacements.push({ type: "text", value: `${options?.english ? "Embed unavailable" : "Embed tidak tersedia"}: ${target}` });
+          } else {
+            const destination = target.startsWith("#^") ? `#${slug(target.slice(2))}` : target.startsWith("#") ? `#${slug(target.slice(1))}` : options?.resolveLink ? options.resolveLink(target) : target === "Dashboard" || target === "Dashboard#Permanent Link" ? "#dashboard-permanent-link" : "#unavailable-note";
+            replacements.push({ type: "link", url: destination, children: [{ type: "text", value: label }] } as Editable);
+          }
+        } else if (match[3] || match[4] || match[5]) {
+          replacements.push({ type: "text", value: match[3] || match[4] || match[5], data: { hName: match[3] ? "mark" : match[4] ? "sub" : "sup" } });
+        } else {
+          if (match[6]) replacements.push({ type: "text", value: match[6] });
+          replacements.push({ type: "text", value: match[7], data: { hName: "span", hProperties: { className: ["vault-tag"] } } });
+        }
+        last = match.index! + match[0].length;
+      }
+      if (replacements.length) {
+        if (last < node.value.length) replacements.push({ type: "text", value: node.value.slice(last) });
+        parent.children.splice(index, 1, ...replacements as typeof parent.children);
+        return index + replacements.length;
+      }
+    });
+    visit(tree, "paragraph", (node) => {
+      const last = node.children.at(-1);
+      if (last?.type !== "text") return;
+      const match = /\s+\^([\w-]+)\s*$/.exec(last.value);
+      if (match) { last.value = last.value.slice(0, match.index); node.data = { ...node.data, hProperties: { id: slug(match[1]!) } }; }
+    });
+  };
+}
+
+const schema = { ...defaultSchema, tagNames: [...(defaultSchema.tagNames ?? []), "aside", "details", "summary", "kbd", "mark", "ins", "sub", "sup"], attributes: { ...defaultSchema.attributes, "*": [...(defaultSchema.attributes?.["*"] ?? []), "id", "className"], details: ["open"], img: [...(defaultSchema.attributes?.img ?? []), "width"] } };
+
+function resolveSanitizedFragments() {
+  return (tree: HtmlRoot) => {
+    const ids = new Set<string>();
+    visit(tree, "element", (node) => {
+      if (typeof node.properties.id !== "string") return;
+      node.properties.id = node.properties.id.replace(/^(?:user-content-){2,}/, "user-content-");
+      ids.add(node.properties.id);
+    });
+    visit(tree, "element", (node) => {
+      const href = node.properties.href;
+      if (typeof href !== "string" || !href.startsWith("#")) return;
+      let target = href.slice(1).replace(/^(?:user-content-){2,}/, "user-content-");
+      while (!ids.has(target) && target.startsWith("user-content-") && ids.has(target.slice("user-content-".length))) target = target.slice("user-content-".length);
+      if (!ids.has(target) && ids.has(`user-content-${target}`)) target = `user-content-${target}`;
+      node.properties.href = `#${target}`;
+    });
+    visit(tree, "element", (node) => {
+      if (node.tagName !== "a" || typeof node.properties.href !== "string" || node.properties.id) return;
+      const match = /^#user-content-fn-(.+)$/.exec(node.properties.href);
+      if (!match) return;
+      const referenceId = `user-content-fnref-${match[1]}`;
+      if (!ids.has(referenceId)) { node.properties.id = referenceId; ids.add(referenceId); }
+    });
+  };
+}
+
+function MermaidDiagram({ source, english = false }: { source: string; english?: boolean }) {
+  const [result, setResult] = useState<{ svg?: string; error?: string }>({});
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  useEffect(() => {
+    let active = true;
+    if (!trustedDiagrams.has(source.trim())) { setResult({ error: english ? "Only trusted bundled diagrams can render. Diagram source is shown below." : "Diagram tidak termasuk fixture tepercaya." }); return; }
+    void import("mermaid").then(async ({ default: mermaid }) => {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral", htmlLabels: false });
+      const rendered = await mermaid.render(`showcase${id}`, source);
+      const svg = DOMPurify.sanitize(rendered.svg, { USE_PROFILES: { svg: true, svgFilters: true }, FORBID_TAGS: ["foreignObject", "script", "a"], FORBID_ATTR: ["href", "xlink:href"] });
+      if (active) setResult({ svg });
+    }).catch(() => { if (active) setResult({ error: english ? "This diagram could not render. Diagram source is shown below." : "Diagram tidak dapat dirender; sumber ditampilkan." }); });
+    return () => { active = false; };
+  }, [id, source, english]);
+  if (result.error) return <div role="note">{result.error}<pre><code>{source}</code></pre></div>;
+  if (!result.svg) return <p aria-live="polite">{english ? "Loading diagram…" : "Memuat diagram…"}</p>;
+  return <figure className="mermaid-diagram"><img alt={english ? "Mermaid diagram from Markdown" : "Diagram Mermaid dari contoh Markdown"} src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`} /><figcaption>{english ? "Mermaid diagram from a trusted local fixture" : "Diagram Mermaid dari fixture lokal"}</figcaption></figure>;
+}
+
+export function renderShowcase(markdown: string, options?: { resolveLink?: (target: string) => string; english?: boolean }) {
+  return ReactMarkdown({ remarkPlugins: [[remarkGfm, { singleTilde: false }], remarkMath, [extendedSyntax, options]], rehypePlugins: [rehypeRaw, [rehypeSanitize, schema], rehypeKatex, readerHeadingIds, resolveSanitizedFragments], components: {
+    a: ({ href, children, node: _node, ...props }: ComponentProps<"a"> & { node?: unknown }) => {
+      const resolved = href && options?.resolveLink && /\.(?:md|html)(?:#|$)/i.test(href) && !/^[a-z]+:/i.test(href) ? options.resolveLink(href) : href;
+      const external = !!resolved && /^https:/i.test(resolved);
+      return <a {...props} href={resolved} target={external ? "_blank" : props.target} rel={external ? "noopener noreferrer" : props.rel}>{children}</a>;
+    },
+    input: ({ checked, type }) => type === "checkbox" ? <input type="checkbox" checked={checked} disabled aria-label={options?.english ? checked ? "Completed" : "Not completed" : checked ? "Selesai" : "Belum dikerjakan"} /> : null,
+    img: ({ src, alt, width }) => src === folderImage ? <img src={src} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>,
+    pre: ({ children, node }) => {
+      const child = node?.children[0];
+      if (child?.type === "element" && child.tagName === "code" && Array.isArray(child.properties.className) && child.properties.className.includes("language-mermaid")) {
+        const source = child.children.map((item) => item.type === "text" ? item.value : "").join("");
+        return <MermaidDiagram source={source} english={options?.english} />;
+      }
+      return <pre>{children}</pre>;
+    },
+    table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>
+  }, children: prepareShowcase(markdown) });
+}
+
+export function ShowcaseRenderer({ markdown }: { markdown: string }) { return renderShowcase(markdown); }

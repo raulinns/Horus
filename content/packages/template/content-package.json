@@ -1,0 +1,20 @@
+{
+  "schema_version": "learning-content-package/v1",
+  "id": "contoh-konsep",
+  "entry": "index.md",
+  "references": "references.json",
+  "graph": "graph.json",
+  "diagrams": [
+    {
+      "id": "concept-overview",
+      "manifest": "diagrams/concept-overview/diagram.json"
+    }
+  ],
+  "demos": [
+    {
+      "id": "process-trace",
+      "manifest": "demos/process-trace/demo.json"
+    }
+  ],
+  "media": []
+}

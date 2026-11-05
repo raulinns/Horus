@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-04T08:56:28+07:00",
+  "phase": "implementation",
+  "goal": "Prove a read-only learning package can traverse a thin importer boundary into a secure, accessible Note/Vault Viewer",
+  "scope": [
+    "canonical template fixture",
+    "corrected k-NN fixture",
+    "partial /v1 import checks for the two fixtures; full contract coverage pending",
+    "normalized read-only view model",
+    "reader and reference-derived navigation shell",
+    "Header-sized pages with nested Header 2, separate Daftar Isi/Daftar Materi, single/all view switch",
+    "cached parsed render models, active-only page DOM, explicit-start/unmounted demos",
+    "in-place Materi/Header/Sumber navigation, conditional footnote space, fragment history and keyboard target focus",
+    "standalone extended Markdown showcase and reference-derived reader styling",
+    "graph and outline from one graph.json",
+    "sanitized SVG and opaque-origin demos",
+    "failure, accessibility, responsive, security, and clean-build evidence"
+  ],
+  "out_of_scope": [
+    "authoring-skill changes",
+    "PRD edits",
+    "authentication",
+    "collaboration or editing",
+    "synchronization or cloud ingestion",
+    "analytics, AI chat, social features, or production search",
+    "production-readiness claims"
+  ],
+  "artifacts": {
+    "architecture": "ARCHITECTURE.md",
+    "adrs": "ADRS.md",
+    "acceptance": "ACCEPTANCE.md",
+    "skill_compatibility_audit": "SKILL_COMPATIBILITY_AUDIT.md"
+  },
+  "navigation_verification": {
+    "date": "2026-11-04",
+    "unit_tests_passed": 73,
+    "build": "passed; large-chunk warning remains",
+    "playwright_passed": 61,
+    "playwright_skipped": 1,
+    "repeated_navigation_checks_passed": 12,
+    "repeat_evidence": "app/evidence/header-anchor-stability-serial-2026-11-03.log",
+    "repeat_limit": "serial checks passed; earlier six-worker repetition had five worker SIGKILLs of unconfirmed cause",
+    "browser_scope": "Chromium desktop and mobile emulation only",
+    "evidence": "app/evidence/horus-verified-suite-2026-11-04.log",
+    "unit_evidence": "app/evidence/horus-unit-2026-11-04.log",
+    "build_evidence": "app/evidence/horus-final-build-2026-11-04.log",
+    "responsive_bounds": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "lifetime_policy": "cached render model; inactive DOM detached; disclosures and last Header in memory; demo state resets",
+    "payload_limit": "fixture JSON still eagerly bundled; large-vault performance and memory budgets unmeasured",
+    "independent_recheck": "not performed for these navigation changes",
+    "annotation_changes": "Materi-row Daftar Konten; restored topbar; material-colored Header tabs; reader metadata in Sumber; removed width slider; independent raw-source disclosures",
+    "branding": "Horus; course/material context aligned on shared text baseline"
+  },
+  "gates": {
+    "raw_contract_inspection": "complete",
+    "proposal": "complete",
+    "user_confirmation": "accepted: isolated prototype beside LearnHarness",
+    "implementation": "in_progress",
+    "independent_review": "fifth read-only review found fenced heading, nested fence callout, and invalid SVG viewBox defects; subsequent fixes not independently reviewed"
+  },
+  "open_decisions": [],
+  "blockers": [
+    "Full /v1 validation, media handling and media provenance, and negative fixture coverage remain incomplete",
+    "Sandbox alone permits iframe self-navigation and network requests; only one exact trusted demo fixture is allowed to execute, not arbitrary demos",
+    "SVG image-context isolation and allowlist lack a comprehensive adversarial security review; SVG theme-token inheritance is not implemented",
+    "Earlier fresh-copy install, tests and build passed; committed clean-checkout reproduction remains unproven because the prototype files are untracked in the host Git repository",
+    "Post-fix independent review is pending",
+    "Header pagination reduces mounted DOM, not initial fixture payload size; no large-vault or low-end-device performance budget is established",
+    "Reference viewer is adapted to arbitrary Markdown; full pixel equivalence and original Primary callout styling are not established",
+    "The showcase renderer is fixture-scoped, not a complete Obsidian vault parser; only the two pinned Mermaid inputs are rendered"
+  ],
+  "next_action": "Obtain approval for explicit Horus authoring profile; address documented consumer gaps and independently recheck before claiming general skill-output compatibility",
+  "skill_compatibility_audit": {
+    "date": "2026-11-04",
+    "mode": "read-only producer audit; no authoring skill or PRD modifications",
+    "profile_status": "proposed; not applied",
+    "observations": 13,
+    "protected_hashes_unchanged": true,
+    "evidence": "app/evidence/skill-compatibility-audit-2026-11-04.json",
+    "reproducer": "app/tests/skill-compatibility.audit.test.tsx",
+    "known_gaps": [
+      "No explicit H2/H3 Horus authoring profile",
+      "Graph UI still concept cards, not full relational visualization",
+      "Hardcoded fixture registration",
+      "Incomplete required-field and semantic-directive checks",
+      "H4 graph targets missing from page index",
+      "General demos, SVG variants, media unsupported or incomplete"
+    ],
+    "independent_review": false
+  }
+}

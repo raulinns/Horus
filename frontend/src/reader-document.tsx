@@ -1,0 +1,87 @@
+import { Children, cloneElement, Fragment, isValidElement, useLayoutEffect, useRef, type ReactNode } from "react";
+import type { Element, Root } from "hast";
+
+export interface ReaderHeading { id: string; title: string; level: 1 | 2 | 3 | 4 | 5 | 6 }
+export interface ReaderPageModel { id: string; title: string; headings: ReaderHeading[]; nodes: ReactNode[] }
+export interface ReaderDocument { pages: ReaderPageModel[]; headings: ReaderHeading[]; targets: Map<string, string> }
+type NodeProps = { children?: ReactNode; id?: string; node?: Element; "data-footnotes"?: unknown };
+
+const textOf = (node: { value?: string; children?: unknown[] }): string => node.value ?? (node.children ?? []).map((child) => textOf(child as typeof node)).join("");
+
+export function readerHeadingIds(options?: { usedIds: Set<string> }) {
+  return (tree: Root) => {
+    const ids = options?.usedIds ?? new Set<string>();
+    const collect = (node: Root | Element | Root["children"][number]) => {
+      if (node.type === "element" && typeof node.properties.id === "string") ids.add(node.properties.id);
+      if ("children" in node) node.children.forEach(collect);
+    };
+    collect(tree);
+    for (const node of tree.children) {
+      if (node.type !== "element" || !/^h[1-6]$/.test(node.tagName) || node.properties.id) continue;
+      const text = textOf(node);
+      const explicit = /\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/.exec(text);
+      const base = explicit?.[1] ?? `reader-${text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-") || "heading"}`;
+      let id = base;
+      let suffix = 2;
+      while (ids.has(id)) id = `${base}-${suffix++}`;
+      ids.add(id);
+      node.properties.id = id;
+    }
+  };
+}
+
+function flatNodes(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => isValidElement<NodeProps>(child) && child.type === Fragment ? flatNodes(child.props.children) : [child]);
+}
+
+function textFromReact(children: ReactNode): string {
+  return Children.toArray(children).map((child) => typeof child === "string" || typeof child === "number" ? String(child) : isValidElement<NodeProps>(child) ? textFromReact(child.props.children) : "").join("");
+}
+
+export function buildReaderDocument(content: ReactNode, options?: { english?: boolean }): ReaderDocument {
+  const pages: ReaderPageModel[] = [];
+  const headings: ReaderHeading[] = [];
+  const targets = new Map<string, string>();
+  let current: ReaderPageModel = { id: "reader-intro", title: options?.english ? "Introduction" : "Pengantar", headings: [], nodes: [] };
+  const indexTargets = (node: ReactNode, pageId: string) => {
+    if (!isValidElement<NodeProps>(node)) return;
+    if (node.props.id) targets.set(node.props.id, pageId);
+    Children.forEach(node.props.children, (child) => indexTargets(child, pageId));
+  };
+  for (const node of flatNodes(content)) {
+    const props = isValidElement<NodeProps>(node) ? node.props : undefined;
+    const tag = props?.node?.tagName ?? (isValidElement(node) && typeof node.type === "string" ? node.type : "");
+    const title = (props?.node ? textOf(props.node) : textFromReact(props?.children)).replace(/\s*\{#[^}]+\}\s*$/, "");
+    const footnotes = props?.["data-footnotes"] !== undefined;
+    if ((tag === "h2" && props?.id) || footnotes) {
+      if (current.nodes.some((child) => typeof child !== "string" || child.trim())) pages.push(current);
+      current = { id: footnotes ? "reader-footnotes" : props!.id!, title: footnotes ? options?.english ? "Footnotes" : "Catatan kaki" : title, headings: [], nodes: [] };
+    }
+    if (/^h[1-6]$/.test(tag) && props?.id) {
+      const heading = { id: props.id, title, level: Number(tag[1]) as ReaderHeading["level"] };
+      if (heading.level === 1 && current.id === "reader-intro") current.title = title;
+      current.headings.push(heading);
+      headings.push(heading);
+    } else if (footnotes) {
+      const heading = { id: current.id, title: current.title, level: 2 as const };
+      current.headings.push(heading);
+      headings.push(heading);
+    }
+    current.nodes.push(isValidElement(node) ? cloneElement(node, { key: `reader-node-${targets.size}-${current.nodes.length}` }) : node);
+    indexTargets(node, current.id);
+  }
+  if (current.nodes.length || !pages.length) pages.push(current);
+  for (const page of pages) targets.set(page.id, page.id);
+  return { pages, headings, targets };
+}
+
+export function ReaderPage({ page, memory, memoryKey }: { page: ReaderPageModel; memory: Map<string, boolean[]>; memoryKey: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current!;
+    const saved = memory.get(memoryKey);
+    if (saved) element.querySelectorAll("details").forEach((details, index) => { if (saved[index] !== undefined) details.open = saved[index]!; });
+    return () => { memory.set(memoryKey, [...element.querySelectorAll("details")].map((details) => details.open)); };
+  }, [memory, memoryKey]);
+  return <section ref={ref} id={page.id === "reader-intro" ? page.id : undefined} data-reader-page={page.id} aria-label={page.title}>{page.id === "reader-footnotes" && <h2 id={page.id}>{page.title}</h2>}{page.nodes}</section>;
+}

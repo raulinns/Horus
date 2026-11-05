@@ -1,0 +1,43 @@
+.horus-reading {
+  --paper: var(--horus-reading-surface); --ink: var(--horus-reading-text); --muted: var(--horus-reading-muted); --accent: var(--horus-reading-link);
+  --line: var(--horus-reading-border); --code: var(--horus-reading-code); --bg: var(--horus-reading-subtle);
+  background: var(--paper); color: var(--ink); font: 400 var(--horus-text-body)/var(--horus-leading-reading) var(--horus-font-ui);
+  max-width: var(--horus-reading-max); min-width: 0; margin: 0 auto; padding: 64px 64px 96px;
+  border: 1px solid var(--line); border-radius: var(--horus-paper-radius);
+}
+.horus-reading h1, .horus-reading h2, .horus-reading h3, .horus-reading h4, .horus-reading h5 { font-family: var(--horus-font-heading); font-weight: 650; line-height: 1.3; letter-spacing: -.03em; text-align: left; }
+.horus-reading h1 { font-size: var(--horus-text-title); line-height: 1.16; font-weight: 750; max-width: 19ch; margin: 0 0 32px; }
+.horus-reading h2 { font-size: 34px; margin: 48px 0 24px; max-width: 28ch; }
+.horus-reading h3 { font-size: 24px; margin: 0 0 24px; }
+.horus-reading h4 { font-size: 17px; margin: 32px 0 12px; }
+.horus-reading p { max-width: var(--horus-reading-measure); margin: 0 0 24px; text-align: justify; overflow-wrap: break-word; }
+.horus-reading a { color: var(--accent); text-underline-offset: 4px; }
+.horus-reading ul, .horus-reading ol { margin: 0 0 24px; padding-left: 24px; }
+.horus-reading li { margin: 8px 0; padding-left: 4px; overflow-wrap: anywhere; }
+.horus-reading table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.7; }
+.horus-reading th, .horus-reading td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.horus-reading th { text-align: left; background: var(--bg); }
+.horus-reading code { font: 400 .84em/1.65 var(--horus-font-code); background: var(--code); padding: 2px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.horus-reading pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code); padding: 20px 24px; margin: 24px 0; border: 1px solid var(--line); border-radius: 6px; }
+.horus-reading pre code { font: inherit; background: none; padding: 0; }
+.horus-reading blockquote { margin: 24px 0; padding: 0 24px; border-left: 3px solid var(--line); }
+.horus-reading .katex-display { overflow-x: auto; overflow-y: hidden; }
+.horus-reading .table-wrap { max-width: 100%; overflow-x: auto; margin: 24px 0; }
+.horus-reading .obsidian-callout { margin: 24px 0; padding: 20px 24px; border: 0; border-left: 4px solid var(--horus-callout-info); border-radius: 6px; background: var(--horus-callout-surface); overflow-wrap: anywhere; }
+.horus-reading .obsidian-callout .callout-title { display: block; margin-bottom: 8px; color: var(--horus-callout-title); font: 700 15px/1.5 var(--horus-font-heading); }
+.horus-reading .obsidian-callout p:last-child { margin-bottom: 0; }
+.horus-reading .callout-warning, .horus-reading .callout-caution, .horus-reading .callout-attention { border-color: var(--horus-callout-warning); background: var(--horus-callout-warning-surface); }
+.horus-reading .callout-danger, .horus-reading .callout-error, .horus-reading .callout-failure, .horus-reading .callout-fail, .horus-reading .callout-bug { border-color: var(--horus-callout-danger); background: var(--horus-callout-danger-surface); }
+.horus-reading .callout-success, .horus-reading .callout-check, .horus-reading .callout-done, .horus-reading .callout-pro { border-color: var(--horus-callout-success); background: var(--horus-callout-success-surface); }
+.horus-reading .callout-success .callout-title, .horus-reading .callout-celebrate .callout-title { background: linear-gradient(90deg, #236f59, #3564b1, #236f59); background-size: 200% auto; background-clip: text; color: transparent; animation: callout-gradient 5s linear infinite; }
+@keyframes callout-gradient { to { background-position: 200% center; } }
+@media (prefers-reduced-motion: reduce) { .horus-reading .callout-title { animation: none !important; } }
+.horus-reading .embedded-note { display: inline-block; padding: 14px 16px; background: var(--bg); border-left: 3px solid var(--accent); }
+.horus-reading .vault-tag { color: var(--accent); }
+.horus-reading .mermaid-diagram { max-width: 100%; overflow: auto; margin: 32px 0; }
+.horus-reading .mermaid-diagram img { display: block; width: 100%; height: auto; }
+.horus-reading figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
+.horus-reading details { margin: 16px 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.horus-reading summary { cursor: pointer; font-weight: 600; }
+.horus-reading img { max-width: 100%; height: auto; }
+@media (max-width: 760px) { .horus-reading { padding: 40px 24px 64px; font-size: 16px; } .horus-reading h1 { font-size: 36px; line-height: 1.18; } .horus-reading h2 { font-size: 28px; } .horus-reading h3 { font-size: 22px; } .horus-reading pre { padding: 16px; font-size: 12px; } }
