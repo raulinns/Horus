@@ -1,0 +1,47 @@
+{
+  "name": "@horus/frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "fixtures": "tsx scripts/build-fixtures.ts",
+    "dev": "vite",
+    "build": "npm run build:app",
+    "build:app": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run tests/import-package.test.ts tests/markdown.test.tsx tests/design-system.test.tsx tests/library.test.ts",
+    "test:e2e": "npm run design-system:reference && playwright test showcase-only.spec.ts design-system.spec.ts library.spec.ts sbd-demos.spec.ts",
+    "verify": "npm test && npm run build && npm run test:e2e",
+    "design-system:reference": "tsx --tsconfig tsconfig.node.json scripts/design-system-reference.tsx"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "dompurify": "^3.2.6",
+    "katex": "0.18.2",
+    "mermaid": "^12.2.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.2.0",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.55.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "jsdom": "^26.1.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3",
+    "vitest": "^4.1.12"
+  }
+}

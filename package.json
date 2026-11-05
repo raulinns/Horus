@@ -1,0 +1,21 @@
+{
+  "name": "horus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@horus/frontend --",
+    "frontend": "npm run dev --workspace=@horus/frontend --",
+    "fixtures": "npm run fixtures --workspace=@horus/frontend",
+    "test": "npm run fixtures && npm test --workspace=@horus/frontend",
+    "test:e2e": "npm run test:e2e --workspace=@horus/frontend --",
+    "build": "npm run build --workspace=@horus/frontend",
+    "build:app": "npm run build:app --workspace=@horus/frontend"
+  },
+  "overrides": {
+    "katex": "0.18.2"
+  }
+}
