@@ -1,0 +1,88 @@
+
+ RUN  v4.1.12 /home/raulin/.t3/projects/quatro-knowledge-management-system
+
+ ✓ frontend/tests/import-package.test.ts (51 tests) 358ms
+ ✓ docs/horus-contract/material-consumer.test.tsx (1 test) 66ms
+ ✓ frontend/tests/markdown.test.tsx (27 tests) 140ms
+ ✓ docs/skill-update/consumer.test.tsx (3 tests) 219ms
+
+ Test Files  4 passed (4)
+      Tests  82 passed (82)
+   Start at  16:54:49
+   Duration  3.00s (transform 489ms, setup 0ms, import 7.04s, tests 783ms, environment 1.44s)
+
+stderr | docs/horus-contract/material-consumer.test.tsx > keeps the Horus metadata extension out of narrative while preserving generic graph/assets
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+stderr | docs/skill-update/consumer.test.tsx > imports and statically renders final bytes: generic template (not browser or safety acceptance)
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > reader page model > renders graph relations as directed edges from the same graph as the outline
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > reader page model > only renders local note images through the confined API and blocks remote requests
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > leaves malformed directives as text rather than executing them
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > keeps directives inside ``` fenced code literal
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > keeps directives inside ~~~ fenced code literal
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 1 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 2 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 3 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 4 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 5 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | frontend/tests/markdown.test.tsx > Markdown directives > preserves formatted heading level 6 and its anchor
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `Markdown`. See https://react.dev/link/warning-keys for more information.
+
+stderr | docs/skill-update/consumer.test.tsx > imports and statically renders final bytes: corrected kNN (not browser or safety acceptance)
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+stderr | docs/skill-update/consumer.test.tsx > imports and statically renders final bytes: new Horus example (not browser or safety acceptance)
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+

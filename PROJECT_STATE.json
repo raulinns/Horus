@@ -1,0 +1,44 @@
+{
+  "project": "Horus",
+  "updatedAt": "2026-11-05",
+  "phase": "showcase-note-viewer-only",
+  "scope": ["repository-layout", "markdown-extended-syntax-test", "note-viewer"],
+  "activeEntry": "frontend/src/main.tsx",
+  "activeContent": "frontend/src/showcase.md",
+  "backendRequired": false,
+  "knowledgePagesEnabled": false,
+  "removedModules": ["knowledge-dashboard", "catalog-api", "source-scanner", "uploads", "go-runtime", "projects", "tasks", "meetings", "calendar", "library", "integrations", "runtime-package-viewer"],
+  "preservedAuditArtifacts": ["package-fixtures", "read-only-importer", "contracts", "historical-evidence"],
+  "requirements": "docs/requirements/prd-2026-11-04.txt",
+  "implementationReport": "docs/viewer-cleanup.md",
+  "independentReview": "docs/independent-review-2026-11-04.md",
+  "skillRevisionReport": "docs/skill-update/report.md",
+  "sourceWriteBack": false,
+  "productionReady": false,
+  "otherDomainModulesImplemented": false,
+  "authoringArchiveRebuilt": false,
+  "designSystem": {
+    "kind": "extracted-current-viewer",
+    "entry": "frontend/src/design-system/index.ts",
+    "stylesheet": "frontend/src/design-system/index.css",
+    "guide": "docs/design-system.md",
+    "catalog": "docs/design-system.html",
+    "figmaModified": false,
+    "newProductPages": false,
+    "visualRegressionCases": 12,
+    "accessibilityConformanceClaimed": false
+  },
+  "externalContentScope": {
+    "enabledInActiveApplication": false,
+    "scannerRemoved": true,
+    "materialProjectionImplemented": false,
+    "proposal": "docs/knowledge-content-options.md"
+  },
+  "horusMaterialContract": {
+    "version": "horus-material/v1",
+    "report": "docs/horus-contract/README.md",
+    "uniformAcrossCourses": true,
+    "runtimeDiscoveryImplemented": false
+  },
+  "next": "review note-viewer designs in Figma before expanding the application again"
+}

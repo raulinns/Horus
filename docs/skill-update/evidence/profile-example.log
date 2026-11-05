@@ -1,0 +1,31 @@
+{
+  "profile": "horus",
+  "scope": "offline structural self-check, not consumer acceptance",
+  "errors": [],
+  "concept_pages": [
+    {
+      "concept_id": "fondasi",
+      "heading_id": "fondasi",
+      "page_id": "fondasi",
+      "depth": 2
+    },
+    {
+      "concept_id": "syarat",
+      "heading_id": "syarat",
+      "page_id": "syarat-dan-penerapan",
+      "depth": 3
+    },
+    {
+      "concept_id": "penerapan",
+      "heading_id": "penerapan",
+      "page_id": "syarat-dan-penerapan",
+      "depth": 3
+    },
+    {
+      "concept_id": "konteks",
+      "heading_id": "konteks",
+      "page_id": "konteks",
+      "depth": 2
+    }
+  ]
+}

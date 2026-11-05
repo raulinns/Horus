@@ -1,0 +1,2433 @@
+﻿PRODUCT REQUIREMENT DOCUMENT
+HORUS
+Document Information
+	Status
+	Draft
+	Versi
+	0.2
+	Terakhir Diubah
+	Jumat, 23 Oktober 2026
+	Project Information
+	Project Name
+	Horus
+	Product Management
+	Narendra Dharma Wistara M.
+	Fullstack Developer
+	
+
+Alur Perancangan Perangkat Lunak
+
+
+
+
+  ________________
+Ringkasan Eksekutif
+Horus adalah aplikasi web terpadu untuk satu pengguna yang dirancang sebagai second brain dan sistem pengelolaan pengetahuan pribadi. Nama Horus terinspirasi dari dewa langit dalam mitologi Mesir yang kerap digambarkan sebagai elang atau manusia berkepala elang serta berkaitan dengan kerajaan dan perlindungan. Dalam identitas produk, Horus dimaknai sebagai kemampuan melihat pengetahuan pribadi secara menyeluruh, menjaga informasi tetap terorganisasi, dan membantu pengguna menentukan arah serta prioritas dengan jelas. Sistem menghubungkan Task, Project, Resource (termasuk Note), Dashboard, jadwal, dan hasil meeting dalam satu alur kerja yang mudah dipahami dan dapat diakses dari berbagai tempat. Keterhubungan antarinformasi memungkinkan tugas dikaitkan dengan proyek, catatan, resource, dan hasil meeting, sementara Dashboard menyajikan informasi relevan untuk mendukung perencanaan dan pekerjaan sehari-hari. Filosofi ini juga menjadi landasan visual website melalui simbol mata dan elang, horizon, matahari, geometri monumental, serta palet biru dan emas yang diterapkan secara modern. Horus dikembangkan sebagai solusi yang komprehensif, mudah digunakan, dan sesuai dengan cara kerja pengguna, dengan rancangan serta dokumentasi yang memungkinkan sistem berkembang secara bertahap dan tetap terintegrasi.
+
+
+Latar Belakang
+Aktivitas belajar dan pekerjaan pribadi melibatkan catatan, tugas, proyek, jadwal, serta hasil rapat yang perlu digunakan secara berkesinambungan. Informasi tersebut masih tersebar di berbagai aplikasi dan sulit diakses secara konsisten dari perangkat berbeda. Perpindahan aplikasi dan perangkat menambah langkah untuk menemukan, memindahkan, serta mengolah informasi sehingga menghambat aktivitas sehari-hari. Pengguna membutuhkan sistem yang sesuai dengan kebutuhan, kebiasaan kerja, dan preferensi tampilannya tanpa menuntut perubahan alur kerja secara berlebihan. Oleh karena itu, Horus dirancang sebagai fondasi sistem produktivitas dan pengetahuan pribadi yang saling terhubung serta memudahkan penyimpanan, akses, dan pemanfaatan informasi dalam berbagai konteks.
+Rumusan Masalah
+ID
+	Masalah
+	Dampak terhadap pengguna
+	P-01
+	Informasi tidak dapat diakses dengan mudah lintas perangkat.
+	Akses terhadap informasi–seperti catatan, daftar tugas, projek yang saat ini dipegang, dan lain-lain–memerlukan langkah tambahan pada saat informasi dibutuhkan.
+	P-02
+	Informasi pekerjaan tersebar di beberapa aplikasi.
+	Pengguna perlu berpindah aplikasi dan menjaga integritas data dan keterkaitan antar-informasi.
+	P-03
+	Hasil capture dalam kehidupan sehari-hari belum mudah diolah menjadi rencana tindak lanjut.
+	Pengguna memerlukan usaha tambahan untuk memahami hasil capture dari kehidupan sehari-hari, seperti rapat, tugas kuliah, dan lain-lain. Penentuan langkah selanjutnya pun terhambat.
+	P-04
+	Pengguna masih mengalami friction akibat aplikasi yang tersedia belum sepenuhnya sesuai dengan cara kerja pengguna.
+	Pengguna harus menyesuaikan kebiasaan kerja atau menggunakan beberapa aplikasi sekaligus.
+	Bagaimana menyediakan alur kerja pengelolaan pengetahuan dan produktivitas pribadi yang sesuai dengan kebutuhan pengguna, sehingga informasi dapat diakses dan dimanfaatkan lintas perangkat dengan lebih mudah, hasil capture dapat diolah menjadi tindak lanjut, dan langkah manual dalam aktivitas sehari-hari berkurang?
+	
+
+Tujuan Produk
+Produk ini dibuat dengan tujuan sebagai berikut.
+1. Meningkatkan produktivitas pribadi dengan membantu pengguna memahami prioritas, merencanakan pekerjaan, dan menggunakan informasi yang diperlukan untuk menyelesaikannya.
+2. Mengurangi overhead dalam pelaksanaan tugas sehari-hari, terutama waktu dan usaha yang digunakan untuk berpindah aplikasi, mencari ulang informasi, serta memindahkan data antarperangkat.
+3. Membantu mengubah hasil capture menjadi informasi yang dapat ditindaklanjuti, sambil mempertahankan keputusan akhir pada pengguna mengenai tindakan yang perlu dikerjakan.
+4. Menyediakan alur kerja yang sesuai dengan kebutuhan pengguna, sehingga penggunaan sistem sehari-hari terasa jelas, mudah dipahami, dan menghilangkan hambatan yang tidak diperlukan.
+Outcome Produk dan Metrik Keberhasilan
+Tujuan utama sistem adalah menyederhanakan alur kerja sehari-hari. Pengguna harus dapat mencatat, menemukan, memproses, dan menindaklanjuti informasi dari satu pusat kerja tanpa kehilangan manfaat dari aplikasi eksternal yang tetap digunakan.
+Outcome pendukungnya adalah informasi yang lebih mudah ditemukan, proses capture yang lebih tertib, dan pelaksanaan tugas yang lebih andal.
+Kode M-01 sampai M-13 merupakan identitas metrik, bukan tingkat prioritas. Definisi, target, dan cara mengukurnya dijelaskan langsung pada tabel berikut.
+Alur Kerja
+	Bukti Awal
+	Masalah yang Terukur
+	Definisi Metrik dan Target
+	Cara Verifikasi
+	Task Management
+	Dalam periode recall terakhir, pengguna menangani sekitar 14 task. Dampak kegagalan dinilai 4 dari 5. Selama 14 hari terakhir, 6–7 kewajiban tidak sempat dicatat, meskipun pada akhirnya tetap diselesaikan.
+	Sebagian kewajiban belum masuk ke sistem ketika pertama kali diterima. Estimasi awal tingkat task yang tidak tercatat adalah 28,6–33,3%. Angka ini masih bersifat indikatif karena jumlah seluruh kewajiban pada periode yang sama perlu dicatat secara konsisten.
+	M-01 mengukur persentase kewajiban yang seharusnya menjadi task tetapi tidak tercatat. Targetnya paling banyak 5% selama empat minggu. M-02 mengukur persentase pencarian task atau event operasional yang berhasil diselesaikan dalam satu menit. Targetnya sekurangnya 90%. M-12 mengukur jumlah perpindahan aplikasi dalam satu alur kerja. Targetnya paling banyak satu kali.
+	Catat seluruh kewajiban yang diterima selama empat minggu, lalu bandingkan dengan task yang masuk ke sistem. Lakukan sekurangnya 20 percobaan pencarian dan rekam perpindahan aplikasi.
+	Event / Meeting
+	Pengguna menangani sekitar 10 event atau meeting dalam periode recall. Dampak kegagalan dinilai 5 dari 5. Saat ini informasi tersebar antara Todoist dan Google Calendar.
+	Agenda umumnya dapat ditemukan dalam 3–5 menit, tetapi pengguna harus memastikan informasi pada dua aplikasi tetap sesuai. Kegagalan menampilkan perubahan kalender dapat menyebabkan agenda atau tanggung jawab terlewat.
+	M-02 juga digunakan untuk mengukur pencarian event operasional. Targetnya sekurangnya 90% event ditemukan dalam satu menit. M-12 membatasi perpindahan aplikasi menjadi paling banyak satu kali. Sebagai guardrail, tidak boleh ada kegagalan sinkronisasi yang tidak terlihat oleh pengguna.
+	Ukur waktu pencarian event. Uji perubahan, pembatalan, dan pemindahan jadwal dari Google Calendar, kemudian periksa status sinkronisasi yang ditampilkan sistem.
+	Knowledge Note
+	Dalam periode recall terdapat sekitar tujuh sesi pembuatan note. Dampak kegagalan dinilai 3 dari 5. Alur saat ini adalah sumber materi, Obsidian, AI, lalu kembali ke Obsidian. Memahami materi dan menyusun draft membutuhkan sekitar 2–3 jam.
+	Note biasanya dapat ditemukan kembali dalam 3–10 menit. Alur tersebut membutuhkan 3–4 perpindahan aplikasi. Waktu belajar belum dipisahkan secara konsisten dari waktu yang habis untuk memindahkan, memeriksa, memperbaiki, dan mengekspor hasil.
+	M-03 mengukur persentase pencarian Knowledge Note yang selesai dalam dua menit. Targetnya sekurangnya 90%. M-12 membatasi perpindahan aplikasi menjadi paling banyak satu kali. Setiap hasil AI yang mengubah isi note harus ditinjau sebelum ditetapkan sebagai versi final.
+	Ukur waktu pencarian note lama dan gunakan activity log untuk memisahkan waktu memahami materi dari overhead pengoperasian sistem.
+	Capture / Library
+	Dalam periode recall terdapat sekitar lima aktivitas capture. Dampak kegagalan dinilai 2 dari 5. Capture awal membutuhkan kurang dari tiga menit, tetapi pemrosesan aktif memerlukan 3–5 menit. Item dapat tertunda 7–30 hari; backlog berjumlah 11–19 item dan item tertua berumur 3–4 minggu. Pencarian ulang dapat membutuhkan 30–120 menit dan sering tidak berhasil.
+	Hambatan utama bukan menyimpan item, melainkan memproses dan menemukannya kembali. Backlog bertambah karena konteks dan kategori baru diberikan beberapa hari atau minggu setelah capture dibuat.
+	M-04 mengukur persentase Capture atau Resource yang ditemukan dalam dua menit; targetnya sekurangnya 90%. M-05 mengukur waktu Quick Capture; target p90 paling banyak 30 detik. M-06 mengukur waktu aktif pemrosesan; target p90 paling banyak tiga menit. M-07 mengukur usia Capture sebelum diproses; targetnya 80% selesai dalam tujuh hari dan seluruhnya dalam 14 hari. M-08 mengukur jumlah dan umur backlog; targetnya paling banyak lima item dan tidak ada item berumur lebih dari 14 hari. M-09 mengukur waktu pemeliharaan inbox; targetnya paling banyak 30 menit per minggu.
+	Gunakan diary capture dan event log selama empat minggu. Uji sedikitnya 20 Capture dari perangkat mobile dan laptop, termasuk item lama dan tautan yang sudah tidak tersedia.
+	Planning / Calendar
+	Pengguna melakukan planning sekitar 14 kali dalam periode recall. Dampak kegagalan dinilai 5 dari 5. Operasi aktif membutuhkan 5–10 menit dan pencarian konteks membutuhkan 3–5 menit. Alur saat ini berpindah dari Todoist ke Google Calendar lalu kembali ke Todoist.
+	Satu sesi planning membutuhkan sekitar 8–15 menit dan 3–5 perpindahan aplikasi. Informasi jadwal dan task belum dapat ditinjau dalam satu alur yang konsisten.
+	M-11 mengukur waktu dari mulai planning sampai rencana harian siap digunakan. Targetnya paling banyak lima menit. M-12 mengukur jumlah perpindahan aplikasi dalam sesi yang sama. Targetnya paling banyak satu kali.
+	Lakukan sesi planning terukur dan rekam waktu mulai, waktu selesai, kegagalan, serta setiap perpindahan aplikasi.
+	Action Plan / Execution Reliability
+	Dalam 40 minggu terakhir diperkirakan terdapat 4–7 meeting. Tiga meeting menghasilkan sekitar 10 action item. Hanya 4–5 action item yang kemudian dibuat sebagai task, biasanya 2–3 hari setelah meeting.
+	Action item yang perlu dikerjakan belum selalu segera masuk ke sistem task. Baseline konversi yang tepat belum tersedia karena belum ada penandaan konsisten mengenai action item mana yang benar-benar task-worthy.
+	M-10 mengukur persentase action item yang dinilai task-worthy dan dibuat sebagai task dalam 24 jam. Targetnya 100%. M-13 adalah kumpulan guardrail: false-success operation, hidden sync failure, dan kehilangan data permanen masing-masing harus bernilai nol; seluruh perubahan isi oleh AI harus melalui review pengguna.
+	Hubungkan event, action item, dan task melalui event log. Audit seluruh rantai tersebut setiap minggu selama empat minggu dan periksa setiap operasi yang dilaporkan berhasil.
+	
+
+User Profile
+User
+	Profile and Goal
+	Top Tasks
+	Access Model
+	Pengguna Utama
+	Mahasiswa informatika yang ingin mengelola pengetahuan dan produktivitas pribadi secara lebih efektif.
+	Mengelola tugas, proyek, jadwal, catatan, hasil rapat, action plan, dan dashboard.
+	Memiliki akses ke seluruh fungsi produktivitas dan data pribadi.
+	Administrator Sistem
+	Pemilik sistem yang memastikan aplikasi tetap aman, tersedia, dan sesuai dengan kebutuhan pengguna.
+	Mengelola autentikasi, konfigurasi, integrasi, sinkronisasi, pencadangan, dan pemantauan sistem.
+	Memiliki akses penuh ke konfigurasi dan fungsi administratif sistem.
+	
+
+Cakupan Sistem
+Modul
+	Tujuan
+	Cakupan yang Disertakan
+	Dashboard Personal
+	Menyajikan informasi utama untuk perencanaan, pemantauan, dan evaluasi aktivitas pribadi.
+	Ringkasan hari ini, agenda, proyek aktif, catatan terbaru, statistik produktivitas, serta daily, weekly, dan monthly review dengan bantuan Hermes.
+	Manajemen Tugas
+	Membantu pengguna mencatat, merencanakan, memprioritaskan, dan menyelesaikan pekerjaan.
+	Tugas dan subtugas dengan struktur serupa; setiap tugas wajib memiliki proyek dan subtugas mewarisi proyek tugas induk; tenggat dan waktu pengerjaan opsional; prioritas, pengingat, lokasi, perulangan, label, lampiran, pencarian, penyaringan, input cepat berbasis shortcut yang dapat diterima, diubah, atau dibatalkan, serta tampilan List, Tabel, Kanban Board 3 × 3, dan Kalender.
+	Manajemen Proyek
+	Mengorganisasikan seluruh tugas berdasarkan proyek dan tujuan terkait.
+	Pengelolaan proyek, proyek bawaan General, pengelompokan tugas, progres, pengarsipan proyek nonbawaan, serta tampilan daftar dan Kanban.
+	Akses Catatan/Knowledge
+	Memberikan akses baca, pencarian, dan konteks terhadap pengetahuan yang ditulis melalui Obsidian.
+	Sinkronisasi baca-saja dari Obsidian, unggah Markdown tanpa sinkronisasi, pencarian, pengelompokan, tautan antarnote, serta penayangan extended Markdown, tabel, callout, kode, rumus, dan media.
+	Manajemen Meeting
+	Membantu pengguna menjadwalkan meeting, mengelola konteks pelaksanaannya, serta menghasilkan catatan rapat dan tindak lanjut terstruktur.
+	Meeting sebagai komponen mandiri yang dapat berdiri sendiri atau dihubungkan dengan tugas dan proyek; judul, waktu pelaksanaan, durasi, deskripsi, lokasi, lampiran, perulangan, label, input cepat berbasis shortcut yang dapat diterima, diubah, atau dibatalkan, pemeriksaan benturan dengan meeting dan tugas belum selesai, konfirmasi ulang jadwal yang bertabrakan, meeting notes, pengolahan draf dengan AI, dan pembuatan tugas dari action plan.
+	Quick Capture
+	Memungkinkan informasi disimpan dengan cepat sebelum terlupakan.
+	Penerimaan teks, tautan, post, gambar, video, dokumen, dan berkas melalui web atau platform chat, beserta pratinjau, pengelompokan, dan pengolahan menjadi tugas, catatan, atau resource.
+	Resources/Library
+	Menyimpan dan mengorganisasikan referensi yang digunakan untuk belajar, bekerja, dan menjalankan proyek.
+	Artikel, paper, buku, video, website, repository, bookmark, dan file; metadata, label, status baca, pencarian, pengelompokan, dan hubungan dengan proyek, tugas, dan catatan.
+	Integrasi Kalender
+	Menyatukan agenda eksternal dengan meeting serta tugas dan subtugas yang memiliki waktu pengerjaan dalam sistem.
+	Koneksi layanan kalender, aturan sinkronisasi, penayangan agenda, sinkronisasi meeting serta tugas dan subtugas terjadwal, pembaruan jadwal, dan status sinkronisasi.
+	Admin Dashboard
+	Memberikan pusat pengelolaan integrasi, infrastruktur, logging, keamanan, dan operasional sistem.
+	Infrastructure Panel, Integration Center, Event Logging, Error Logging, konfigurasi, autentikasi, keamanan, backup, restore, monitoring, serta kontrol aman terhadap layanan.
+	
+
+________________
+Batasan Sistem
+Batasan
+	Penjelasan
+	Respons Produk
+	Akses lintas perangkat memerlukan internet
+	Data terbaru memerlukan koneksi dan sinkronisasi.
+	Sistem menampilkan status dan waktu pembaruan.
+	Ketergantungan pada layanan eksternal
+	Integrasi mengikuti ketersediaan dan kebijakan layanan eksternal.
+	Sistem mencatat kegagalan dan mencoba ulang.
+	Penulisan catatan dilakukan melalui Obsidian
+	Penyuntingan catatan tidak tersedia melalui web.
+	Sistem menyediakan akses, pencarian, dan penayangan.
+	Pratinjau resource dapat terbatas
+	Pratinjau bergantung pada format dan akses sumber.
+	Sistem tetap menyimpan metadata dan sumber.
+	Kualitas pengolahan AI bergantung masukan
+	Hasil bergantung pada kelengkapan konteks masukan.
+	Pengguna meninjau, menyunting, dan mengonfirmasi hasil.
+	Tindakan sensitif memerlukan persetujuan
+	AI tidak menjalankan tindakan sensitif otomatis.
+	Sistem meminta konfirmasi sebelum menjalankan tindakan.
+	Pengorganisasian dikendalikan pengguna
+	Sistem tidak memahami seluruh konteks pengguna.
+	Pengguna menentukan klasifikasi dan hubungan akhir.
+	Integrasi antarmodul dilakukan bertahap
+	Tidak semua integrasi tersedia pada versi awal.
+	Integrasi utama diprioritaskan sebelum pengembangan lanjutan.
+	Migrasi data memiliki keterbatasan
+	Perbedaan format dapat mengurangi kelengkapan migrasi.
+	Sistem memvalidasi data sebelum proses penyimpanan.
+	User Journey
+Modul
+	Tahap
+	Tujuan Pengguna
+	Tindakan Pengguna
+	Respons Sistem
+	Umum
+	Mengakses sistem
+	Menggunakan sistem dari perangkat tersedia.
+	Pengguna membuka aplikasi dan masuk melalui laptop atau perangkat seluler.
+	Sistem menampilkan antarmuka responsif dan memuat data terbaru.
+	Dashboard Personal
+	Membuka dashboard
+	Memahami kondisi aktivitas secara menyeluruh.
+	Pengguna membuka halaman dashboard.
+	Sistem menampilkan ringkasan informasi terbaru.
+	Meninjau aktivitas hari ini
+	Mengetahui pekerjaan yang perlu dilakukan.
+	Pengguna melihat tugas, tenggat, dan agenda hari ini.
+	Sistem menampilkan informasi berdasarkan waktu dan prioritas.
+	Meninjau proyek aktif
+	Memantau perkembangan pekerjaan utama.
+	Pengguna melihat proyek dan progres terkait.
+	Sistem menampilkan status dan progres proyek aktif.
+	Mengakses informasi terbaru
+	Membuka kembali informasi yang baru digunakan.
+	Pengguna memilih catatan, rapat, atau resource terbaru.
+	Sistem membuka detail informasi yang dipilih.
+	Meninjau produktivitas
+	Memahami perkembangan aktivitas pribadi.
+	Pengguna memilih periode statistik.
+	Sistem menampilkan ringkasan aktivitas pada periode tersebut.
+	Manajemen Tugas
+	Membuat tugas
+	Mencatat pekerjaan yang perlu dilakukan.
+	Pengguna memasukkan judul melalui formulir tugas.
+	Sistem membuat tugas baru.
+	
+
+	Menggunakan input cepat tugas
+	Mengisi detail tugas tanpa berpindah antarkolom.
+	Pengguna mengetik judul beserta shortcut tanggal, waktu, hari, perulangan, label, proyek, prioritas, atau pengingat.
+	Sistem mengenali shortcut, mengisi bidang terkait, dan menyediakan pilihan untuk membatalkan atau menolak hasil interpretasi sebelum tugas disimpan.
+	
+
+	Menentukan proyek
+	Mengelompokkan tugas berdasarkan konteks pekerjaan.
+	Pengguna memilih proyek atau melewati pilihannya.
+	Sistem menempatkan tugas pada proyek pilihan atau General.
+	Melengkapi tugas
+	Memberikan informasi pendukung pekerjaan.
+	Pengguna menambahkan deskripsi, label, dan lampiran.
+	Sistem menyimpan informasi pada tugas terkait.
+	Mengelola subtugas
+	Memecah tugas menjadi langkah pelaksanaan.
+	Pengguna menambahkan, mengurutkan, atau memperbarui subtugas.
+	Sistem mewariskan proyek induk dan menggunakan status subtugas untuk progres tugas.
+	Menentukan prioritas dan tenggat
+	Menentukan kepentingan dan batas penyelesaian.
+	Pengguna menetapkan prioritas, tanggal, dan waktu tenggat.
+	Sistem menyimpan dan menampilkan ketentuan tugas.
+	Menjadwalkan pengerjaan
+	Mengalokasikan waktu untuk mengerjakan tugas atau subtugas.
+	Pengguna menetapkan waktu mulai dan selesai pada tugas atau subtugas.
+	Sistem menampilkan jadwal pada tugas dan agenda.
+	Mengatur pengingat dan lokasi
+	Mendapatkan konteks sebelum tugas dikerjakan.
+	Pengguna menentukan pengingat dan lokasi tugas.
+	Sistem menjadwalkan pengingat dan menyimpan lokasi.
+	Mengatur perulangan
+	Menjadwalkan pekerjaan yang dilakukan rutin.
+	Pengguna memilih pola perulangan tugas.
+	Sistem menyimpan aturan perulangan.
+	
+
+	Menemukan tugas
+	Menemukan pekerjaan yang ingin ditinjau.
+	Pengguna mencari atau menyaring tugas.
+	Sistem menampilkan tugas yang sesuai.
+	Memperbarui progres
+	Mencatat perkembangan pekerjaan.
+	Pengguna menyelesaikan subtugas atau mengubah status.
+	Sistem menghitung progres tugas dari penyelesaian subtugas dan memperbarui proyek.
+	Melihat tugas dalam List
+	Meninjau tugas secara ringkas dan berurutan.
+	Pengguna memilih tampilan List.
+	Sistem menampilkan tugas dalam daftar.
+	Melihat tugas dalam Tabel
+	Membandingkan detail tugas secara terstruktur.
+	Pengguna memilih tampilan Tabel.
+	Sistem menampilkan tugas dalam baris dan kolom.
+	Melihat tugas dalam Kanban Board 3 × 3
+	Memantau tugas berdasarkan kelompok dan statusnya.
+	Pengguna memilih tampilan Kanban Board 3 × 3.
+	Sistem menampilkan tugas dalam matriks tiga kolom dan tiga baris.
+	Melihat tugas dalam Kalender
+	Meninjau tugas berdasarkan waktu pelaksanaannya.
+	Pengguna memilih tampilan Kalender.
+	Sistem menampilkan tugas berdasarkan tanggal dan waktu.
+	Menyelesaikan tugas
+	Menandai pekerjaan yang telah selesai.
+	Pengguna mengubah status tugas menjadi selesai.
+	Sistem meminta konfirmasi jika subtugas belum selesai, lalu memperbarui dashboard dan tugas berulang.
+	Manajemen Proyek
+	Membuat proyek
+	Mencatat proyek yang akan dijalankan.
+	Pengguna memasukkan nama dan informasi proyek.
+	Sistem membuat dan menampilkan proyek.
+	Mengatur proyek
+	Menyesuaikan informasi dan alur kerja proyek.
+	Pengguna mengubah detail, status, atau kolom Kanban.
+	Sistem menyimpan konfigurasi proyek.
+	Menambahkan tugas
+	Mengelompokkan pekerjaan berdasarkan proyek.
+	Pengguna membuat atau memindahkan tugas ke proyek.
+	Sistem menghubungkan tugas dengan proyek terkait.
+	Mengakses General
+	Meninjau tugas tanpa proyek khusus.
+	Pengguna membuka proyek General.
+	Sistem menampilkan seluruh tugas dalam proyek bawaan.
+	Memindahkan tugas General
+	Mengelompokkan tugas secara lebih spesifik.
+	Pengguna memilih tugas dan proyek tujuan.
+	Sistem memindahkan tugas dan memperbarui progres.
+	Akses Catatan/Knowledge
+	Memantau progres
+	Mengetahui perkembangan pelaksanaan proyek.
+	Pengguna meninjau tugas dan status proyek.
+	Sistem menampilkan progres proyek terbaru.
+	Mengarsipkan proyek
+	Menyimpan proyek yang sudah tidak aktif.
+	Pengguna mengarsipkan proyek selain General.
+	Sistem mengarsipkan proyek dan mempertahankan General.
+	Menyinkronkan catatan
+	Mendapatkan catatan terbaru dari Obsidian.
+	Pengguna menjalankan atau menunggu sinkronisasi sumber.
+	Sistem memperbarui salinan baca-saja catatan.
+	Mengunggah Markdown
+	Membaca catatan tanpa menghubungkan sumber sinkronisasi.
+	Pengguna mengunggah berkas .md.
+	Sistem menyimpan dan menampilkan berkas secara baca-saja.
+	Menelusuri knowledge
+	Menemukan catatan berdasarkan strukturnya.
+	Pengguna membuka folder, tag, atau kelompok catatan.
+	Sistem menampilkan catatan sesuai pengelompokan.
+	Mencari catatan
+	Menemukan informasi tertentu dengan cepat.
+	Pengguna memasukkan kata kunci pencarian.
+	Sistem mencari berdasarkan judul, isi, dan metadata.
+	Membuka catatan
+	Membaca informasi yang tersimpan.
+	Pengguna memilih catatan.
+	Sistem menampilkan extended Markdown, tabel, callout, kode, rumus, dan media.
+	Manajemen Meeting
+	Menelusuri hubungan
+	Memahami hubungan antarinformasi.
+	Pengguna memilih tautan catatan terkait.
+	Sistem membuka catatan dan konteks terkait.
+	Membuka sumber catatan
+	Melanjutkan pengolahan pada aplikasi penulis.
+	Pengguna memilih tautan sumber apabila tersedia.
+	Sistem membuka sumber catatan pada Obsidian atau layanan terkait.
+	Membuat meeting
+	Menjadwalkan pertemuan sebagai komponen mandiri.
+	Pengguna memasukkan judul, waktu pelaksanaan, dan durasi.
+	Sistem menyiapkan meeting baru dengan jadwal yang dimasukkan.
+	Menentukan konteks meeting
+	Menghubungkan meeting dengan pekerjaan tanpa mewajibkan relasi.
+	Pengguna memilih proyek atau tugas terkait, atau membiarkan meeting berdiri sendiri.
+	Sistem menyimpan relasi yang dipilih tanpa mengubah meeting menjadi tugas.
+	Melengkapi informasi meeting
+	Memberikan konteks dan bahan pendukung pertemuan.
+	Pengguna menambahkan deskripsi, lokasi, label, atau lampiran.
+	Sistem menyimpan informasi pada meeting terkait.
+	Menggunakan input cepat meeting
+	Menjadwalkan meeting melalui satu masukan ringkas.
+	Pengguna mengetik penanda meeting beserta shortcut tanggal, waktu, hari, perulangan, label, proyek, prioritas, atau pengingat.
+	Sistem mengenali meeting dan shortcut, lalu menyediakan pilihan untuk membatalkan atau menolak hasil interpretasi sebelum meeting disimpan.
+	Mengatur perulangan meeting
+	Menjadwalkan pertemuan yang berlangsung berkala.
+	Pengguna menentukan pola perulangan melalui bidang jadwal atau shortcut every.
+	Sistem menyimpan pola dan menyiapkan kemunculan meeting berikutnya.
+	
+
+	Memeriksa benturan jadwal
+	Mengetahui agenda lain yang menggunakan waktu meeting.
+	Pengguna membuat atau mengubah waktu pelaksanaan maupun durasi meeting.
+	Sistem memeriksa irisan terhadap meeting lain dan tugas belum selesai yang memiliki waktu pengerjaan atau tenggat terkait.
+	
+
+	Mengonfirmasi benturan jadwal
+	Tetap dapat menjadwalkan meeting setelah memahami benturannya.
+	Sistem menemukan benturan dengan meeting atau tugas belum selesai.
+	Sistem menampilkan item yang berbenturan dan meminta konfirmasi ulang sebelum meeting dapat disimpan.
+	
+
+	Menyimpan meeting
+	Mencatat agenda setelah jadwal ditinjau.
+	Pengguna menyimpan meeting tanpa benturan atau mengonfirmasi ulang jadwal yang berbenturan.
+	Sistem menyimpan meeting dan menampilkannya pada agenda.
+	
+
+	Menyimpan draf meeting notes
+	Mencatat informasi mentah yang terhubung dengan meeting.
+	Pengguna memasukkan atau menempelkan draf pada meeting.
+	Sistem menyimpan draf meeting notes pada meeting terkait.
+	
+
+	Mengolah meeting notes
+	Mengubah draf menjadi catatan rapat terstruktur.
+	Pengguna menjalankan pengolahan draf dengan bantuan AI.
+	Sistem menyusun ringkasan, keputusan, dan action plan tanpa mengganti draf asli.
+	
+
+	Meninjau meeting notes
+	Memastikan hasil sesuai konteks meeting.
+	Pengguna meninjau, menyunting, dan menyimpan hasil pengolahan.
+	Sistem menyimpan meeting notes yang telah dirapikan beserta perubahan pengguna.
+	
+
+	Membuat tugas dari action plan
+	Memasukkan tindak lanjut meeting ke sistem tugas.
+	Pengguna memilih action plan, melengkapi detail, dan mengonfirmasi proyek tujuan.
+	Sistem membuat tugas pada proyek pilihan atau General dan mempertahankan hubungan dengan meeting.
+	Quick Capture
+	Menangkap informasi
+	Menyimpan informasi sebelum terlupakan.
+	Pengguna mengirim teks, tautan, post, gambar, video, dokumen, atau berkas.
+	Sistem menyimpan konten sebagai capture.
+	Menggunakan kanal eksternal
+	Menyimpan informasi tanpa membuka aplikasi.
+	Pengguna mengirim konten melalui sebuah platform chat.
+	Sistem menerima konten beserta sumber dan metadata.
+	Menampilkan pratinjau
+	Memastikan konten berhasil disimpan.
+	Pengguna membuka hasil capture.
+	Sistem menampilkan pratinjau atau informasi sumber.
+	Mengelompokkan capture
+	Memberikan konteks pada informasi.
+	Pengguna memilih jenis, label, atau kelompok.
+	Sistem menyimpan klasifikasi pada capture.
+	Meninjau capture
+	Melihat informasi yang belum diproses.
+	Pengguna membuka daftar capture.
+	Sistem menampilkan capture berdasarkan jenis, waktu, dan status.
+	Mengolah capture
+	Mengubah informasi menjadi data terstruktur.
+	Pengguna memilih tugas, catatan, atau resource sebagai hasil.
+	Sistem membawa konten ke formulir tujuan.
+	Integrasi KalenderResources/Library
+	Mengonfirmasi hasil
+	Menyimpan hasil pengolahan.
+	Pengguna melengkapi dan mengonfirmasi informasi.
+	Sistem membuat data baru sesuai jeniResources/Librarys yang dipilih.
+	Menambahkan resource
+	Menyimpan referensi yang ingin digunakan kembali.
+	Pengguna memasukkan tautan atau mengunggah berkas.
+	Sistem membuat resource dan menyimpan sumbernya.
+	Melengkapi metadata
+	Memberikan konteks terhadap resource.
+	Pengguna menentukan judul, tipe, penulis, label, atau deskripsi.
+	Sistem menyimpan metadata resource.
+	Mengelompokkan resource
+	Mengorganisasikan referensi berdasarkan kebutuhan.
+	Pengguna memilih kategori atau koleksi.
+	Sistem menempatkan resource pada kelompok terkait.
+	Menghubungkan resource
+	Mengaitkan referensi dengan pekerjaan atau pengetahuan.
+	Pengguna memilih proyek, tugas, atau catatan terkait.
+	Sistem menyimpan hubungan antarinformasi.
+	Mencari resource
+	Menemukan referensi tertentu.
+	Pengguna mencari atau menyaring library.
+	Sistem menampilkan resource yang sesuai.
+	Membuka resource
+	Mengakses isi atau sumber referensi.
+	Pengguna memilih resource.
+	Sistem menampilkan pratinjau atau membuka sumber eksternal.
+	Memperbarui status resource
+	Mencatat progres penggunaan referensi.
+	Pengguna mengubah status baca, simpan, atau arsip.
+	Sistem memperbarui status resource.
+	Menghubungkan kalender
+	Mengintegrasikan jadwal dengan layanan kalender.
+	Pengguna memilih layanan dan memberikan izin.
+	Sistem menghubungkan akun kalender.
+	Mengatur sinkronisasi
+	Menentukan data yang disinkronkan.
+	Pengguna memilih kalender tujuan dan aturan sinkronisasi.
+	Sistem menyimpan konfigurasi sinkronisasi.
+	Menyinkronkan informasi
+	Menyamakan agenda sistem dengan kalender.
+	Pengguna menyinkronkan meeting serta tugas dan subtugas yang memiliki tenggat atau waktu pengerjaan.
+	Sistem membuat atau memperbarui informasi kalender untuk setiap jadwal terkait.
+	
+
+	Meninjau agenda
+	Melihat jadwal dalam satu tampilan.
+	Pengguna membuka agenda sistem.
+	Sistem menampilkan acara, meeting, serta tugas dan subtugas terjadwal.
+	
+
+	Memperbarui jadwal
+	Menyesuaikan jadwal dengan kondisi terbaru.
+	Pengguna mengubah jadwal yang tersinkron.
+	Sistem memperbarui data sesuai aturan sinkronisasi.
+	
+
+	Meninjau status sinkronisasi
+	Memastikan kalender telah diperbarui.
+	Pengguna melihat status sinkronisasi.
+	Sistem menampilkan waktu pembaruan dan kegagalan.
+	Admin Dashboard
+	Membuka ringkasan sistem
+	Memahami kondisi operasional sistem.
+	Administrator membuka Admin Dashboard.
+	Sistem menampilkan status layanan, integrasi, dan peringatan.
+	
+
+	Memantau infrastruktur
+	Mengetahui kondisi komponen sistem.
+	Administrator membuka Infrastructure Panel.
+	Sistem menampilkan status sistem, Hermes, 9Router, Oh My Pi, VPS, workers, dan scheduler.
+	
+
+	Mengontrol layanan
+	Menjalankan tindakan operasional berisiko rendah.
+	Administrator memilih start, stop, atau restart.
+	Sistem meminta konfirmasi dan menjalankan tindakan aman.
+	
+
+	Mengelola integrasi
+	Mengatur hubungan dengan layanan eksternal.
+	Administrator mengatur Google services, Telegram, Discord, GitHub, Obsidian, Hermes, atau API.
+	Sistem menyimpan konfigurasi dan menguji koneksi.
+	
+
+	Meninjau integrasi
+	Memastikan integrasi berfungsi dengan baik.
+	Administrator membuka status integrasi.
+	Sistem menampilkan koneksi, sinkronisasi, dan kegagalan terkait.
+	
+
+	Meninjau event log
+	Memahami aktivitas yang terjadi dalam sistem.
+	Administrator mencari atau menyaring kejadian.
+	Sistem menampilkan aktivitas pengguna, sistem, agen, dan integrasi.
+	
+
+	Meninjau error log
+	Menemukan penyebab kegagalan sistem.
+	Administrator membuka detail error.
+	Sistem menampilkan sumber, waktu, konteks, dan detail teknis.
+	
+
+	Menjalankan backup
+	Melindungi data dan konfigurasi sistem.
+	Administrator menjalankan atau menjadwalkan backup.
+	Sistem membuat backup dan mencatat hasilnya.
+	
+
+	Memulihkan data
+	Mengembalikan sistem dari backup.
+	Administrator memilih backup dan mengonfirmasi pemulihan.
+	Sistem menjalankan pemulihan serta mencatat hasilnya.
+	
+
+	Mengatur keamanan
+	Melindungi akses dan data pribadi.
+	Administrator mengatur autentikasi, sesi, dan konfigurasi keamanan.
+	Sistem menerapkan pengaturan dan mencatat perubahan.
+	
+
+	Menjalankan operasi kompleks
+	Melakukan administrasi yang tidak tersedia pada panel.
+	Administrator menggunakan SSH atau alat infrastruktur terkait.
+	Sistem tetap menyediakan log dan status setelah operasi.
+	
+
+User Story
+ID
+	User Story
+	US-01
+	Sebagai pengguna, Saya ingin mengakses sistem melalui perangkat yang tersedia, Sehingga saya dapat menggunakan informasi pribadi secara konsisten.
+	US-02
+	Sebagai pengguna, Saya ingin melihat ringkasan aktivitas dan informasi penting, Sehingga saya dapat memahami kondisi pekerjaan terkini.
+	US-03
+	Sebagai pengguna, Saya ingin melihat statistik aktivitas dalam periode tertentu, Sehingga saya dapat mengevaluasi perkembangan produktivitas pribadi.
+	US-04
+	Sebagai pengguna, Saya ingin membuat dan mengelola tugas beserta subtugasnya melalui formulir atau input cepat dalam proyek yang sesuai, Sehingga pekerjaan dapat dicatat dan diuraikan menjadi langkah yang jelas.
+	US-05
+	Sebagai pengguna, Saya ingin menetapkan tenggat dan waktu pengerjaan opsional pada tugas atau subtugas, Sehingga pekerjaan dapat direncanakan tanpa memerlukan sesi terpisah.
+	US-06
+	Sebagai pengguna, Saya ingin mencari, menyaring, dan melihat tugas dalam berbagai tampilan, Sehingga saya dapat meninjau pekerjaan sesuai kebutuhan perencanaan.
+	US-07
+	Sebagai pengguna, Saya ingin memperbarui progres tugas melalui status subtugas, Sehingga perkembangan pekerjaan dan proyek tetap tercatat.
+	US-08
+	Sebagai pengguna, Saya ingin membuat dan mengatur proyek, Sehingga pekerjaan dapat dikelola melalui alur yang sesuai.
+	US-09
+	Sebagai pengguna, Saya ingin mengorganisasikan tugas ke dalam proyek, Sehingga setiap pekerjaan memiliki konteks yang tepat.
+	US-10
+	Sebagai pengguna, Saya ingin memantau dan mengelola siklus hidup proyek, Sehingga proyek aktif dan tidak aktif tetap terorganisasi.
+	US-11
+	Sebagai pengguna, Saya ingin memasukkan catatan dari Obsidian atau berkas Markdown, Sehingga pengetahuan dapat diakses melalui sistem.
+	US-12
+	Sebagai pengguna, Saya ingin menelusuri, mencari, dan membaca catatan, Sehingga saya dapat menemukan serta menggunakan pengetahuan yang dibutuhkan.
+	US-13
+	Sebagai pengguna, Saya ingin menelusuri hubungan dan sumber catatan, Sehingga saya dapat memahami konteks informasi dan melanjutkan pengolahannya.
+	US-14
+	Sebagai pengguna, Saya ingin membuat dan mengelola meeting yang dapat berdiri sendiri atau terhubung dengan tugas dan proyek serta menerima peringatan saat jadwal bertabrakan, Sehingga saya dapat meninjau konflik sebelum mengonfirmasi agenda rapat.
+	US-15
+	Sebagai pengguna, Saya ingin menyimpan, mengolah, dan meninjau meeting notes dengan bantuan AI, Sehingga draf rapat dapat diubah menjadi catatan yang rapi dan terstruktur.
+	US-16
+	Sebagai pengguna, Saya ingin mengubah action plan dari meeting notes menjadi tugas, Sehingga tindak lanjut rapat dapat dilaksanakan dan dipantau.
+	US-17
+	Sebagai pengguna, Saya ingin menangkap berbagai jenis informasi melalui web atau platform chat, Sehingga informasi dapat disimpan dengan cepat sebelum terlupakan.
+	US-18
+	Sebagai pengguna, Saya ingin mengklasifikasikan dan meninjau hasil capture, Sehingga informasi yang tersimpan memiliki konteks dan status yang jelas.
+	US-19
+	Sebagai pengguna, Saya ingin mengolah capture menjadi tugas, catatan, atau resource, Sehingga informasi dapat diubah menjadi data yang dapat digunakan.
+	US-20
+	Sebagai pengguna, Saya ingin menyimpan dan mengorganisasikan resource, Sehingga referensi memiliki konteks dan dapat digunakan kembali.
+	US-21
+	Sebagai pengguna, Saya ingin mencari dan menghubungkan resource dengan informasi terkait, Sehingga referensi dapat ditemukan dalam konteks pekerjaan atau pengetahuan.
+	US-22
+	Sebagai pengguna, Saya ingin mengakses dan memperbarui status resource, Sehingga progres penggunaan referensi dapat dipantau.
+	US-23
+	Sebagai pengguna, Saya ingin menyinkronkan meeting serta tugas dan subtugas terjadwal dengan kalender, Sehingga agenda eksternal dan rencana pekerjaan tetap selaras.
+	US-24
+	Sebagai pengguna, Saya ingin meninjau dan memperbarui agenda terintegrasi, Sehingga saya dapat menggunakan jadwal terbaru dan mengetahui kondisi sinkronisasinya.
+	US-25
+	Sebagai Administrator Sistem, Saya ingin memantau kondisi layanan dan infrastruktur, Sehingga saya dapat mengetahui kesehatan operasional sistem.
+	US-26
+	Sebagai Administrator Sistem, Saya ingin menjalankan kontrol layanan yang aman, Sehingga tindakan operasional dasar dapat dilakukan melalui dashboard.
+	US-27
+	Sebagai Administrator Sistem, Saya ingin mengonfigurasi dan memantau integrasi, Sehingga hubungan dengan layanan eksternal tetap berfungsi.
+	US-28
+	Sebagai Administrator Sistem, Saya ingin meninjau aktivitas dan kegagalan sistem, Sehingga saya dapat memahami kejadian serta mendiagnosis masalah.
+	US-29
+	Sebagai Administrator Sistem, Saya ingin mencadangkan dan memulihkan data, Sehingga data serta konfigurasi sistem dapat dilindungi.
+	US-30
+	Sebagai Administrator Sistem, Saya ingin mengelola keamanan dan operasi administratif lanjutan, Sehingga sistem dapat dipelihara secara aman sesuai tingkat risikonya.
+	Functional Requirement
+FR ID
+	Module
+	US ID
+	Requirement
+	Acceptance Criteria
+	FR-001
+	Umum
+	US-01
+	Sistem harus menyediakan antarmuka responsif pada laptop dan perangkat seluler.
+	Diberikan pengguna mengakses sistem melalui laptop atau perangkat seluler, ketika halaman dimuat atau ukuran tampilan berubah, maka konten menyesuaikan ukuran layar, tetap terbaca, dan navigasi utama dapat digunakan tanpa elemen terpotong.
+	FR-002
+	Umum
+	US-01
+	Sistem harus memuat data terbaru setelah pengguna masuk.
+	Diberikan akun pengguna memiliki data yang telah tersimpan, ketika proses masuk berhasil diselesaikan, maka data terakhir yang tersimpan ditampilkan pada halaman awal.
+	FR-003
+	Dashboard Personal
+	US-02
+	Sistem harus menampilkan ringkasan informasi terbaru.
+	Diberikan tersedia data tugas, proyek, catatan, rapat, atau resource, ketika pengguna membuka Dashboard Personal, maka dashboard menampilkan ringkasan yang sesuai dengan data terakhir yang tersimpan.
+	FR-004
+	Dashboard Personal
+	US-02
+	Sistem harus menampilkan informasi berdasarkan waktu dan prioritas.
+	Diberikan tersedia tugas, tenggat, atau agenda dengan waktu dan prioritas berbeda, ketika pengguna membuka ringkasan aktivitas hari ini, maka informasi ditampilkan menurut waktu dan urutan prioritas yang tersimpan.
+	FR-005
+	Dashboard Personal
+	US-02
+	Sistem harus menampilkan status dan progres proyek aktif.
+	Diberikan terdapat proyek aktif yang memiliki tugas, ketika pengguna membuka ringkasan proyek, maka setiap proyek aktif menampilkan status dan progres yang sesuai dengan data tugasnya.
+	FR-006
+	Dashboard Personal
+	US-02
+	Sistem harus membuka detail informasi yang dipilih.
+	Diberikan ringkasan memuat catatan, rapat, atau resource yang dapat dipilih, ketika pengguna memilih salah satu item, maka halaman detail item terpilih ditampilkan beserta informasinya.
+	FR-007
+	Dashboard Personal
+	US-03
+	Sistem harus menampilkan ringkasan aktivitas pada periode tersebut.
+	Diberikan tersedia aktivitas pada lebih dari satu periode, ketika pengguna memilih periode statistik, maka ringkasan aktivitas berubah sesuai dengan periode yang dipilih.
+	FR-008
+	Manajemen Tugas
+	US-04
+	Sistem harus membuat tugas baru.
+	Diberikan pengguna sedang membuka formulir pembuatan tugas, ketika pengguna mengisi judul yang valid dan menyimpan formulir, maka tugas baru muncul dalam daftar tugas dengan judul yang dimasukkan.
+	FR-009
+	Manajemen Tugas
+	US-04
+	Sistem harus mengenali shortcut tanggal relatif, waktu, hari, perulangan, label, proyek, prioritas, dan pengingat pada input cepat tugas.
+	Diberikan pengguna sedang menulis tugas melalui input cepat, ketika pengguna memasukkan tom, waktu, mon–sun, every, @label, #proyek, p1–p3, atau !pengingat, maka sistem mengenali setiap shortcut sebagai nilai bidang tugas yang bersesuaian.
+	FR-010
+	Manajemen Tugas
+	US-04
+	Sistem harus mengizinkan pengguna menerima, mengubah, atau membatalkan hasil interpretasi shortcut tugas sebelum tugas disimpan.
+	Diberikan input cepat tugas memuat shortcut yang dikenali, ketika sistem menampilkan hasil interpretasi, maka pengguna dapat menerima nilai bidang, mengubahnya, atau membatalkan interpretasi agar token kembali menjadi teks biasa.
+	FR-011
+	Manajemen Tugas
+	US-04
+	Sistem harus menempatkan tugas pada proyek pilihan atau General/Umum.
+	Diberikan tugas baru sedang dibuat dan proyek bersifat opsional, ketika pengguna memilih proyek atau menyimpan tugas tanpa memilih proyek, maka tugas tercatat pada proyek yang dipilih atau pada General/Umum apabila proyek tidak dipilih.
+	FR-012
+	Manajemen Tugas
+	US-04
+	Sistem harus menyimpan informasi pada tugas terkait.
+	Diberikan sebuah tugas telah tersedia, ketika pengguna menambahkan deskripsi, label, atau lampiran lalu menyimpan perubahan, maka deskripsi, label, dan lampiran muncul pada detail tugas dan tetap tersedia setelah halaman dimuat ulang.
+	FR-013
+	Manajemen Tugas
+	US-04
+	Sistem harus mewariskan proyek tugas induk kepada setiap subtugas.
+	Diberikan sebuah tugas induk berada dalam suatu proyek, ketika pengguna membuat atau memperbarui subtugas pada tugas tersebut, maka setiap subtugas tercatat pada proyek yang sama dengan tugas induknya.
+	FR-014
+	Manajemen Tugas
+	US-05
+	Sistem harus menyimpan dan menampilkan ketentuan tugas.
+	Diberikan pengguna sedang membuka detail tugas, ketika pengguna menetapkan prioritas, tanggal, atau waktu tenggat lalu menyimpan perubahan, maka prioritas, tanggal, dan waktu tenggat muncul pada detail tugas sesuai nilai yang dimasukkan.
+	FR-015
+	Manajemen Tugas
+	US-05
+	Sistem harus menampilkan jadwal pada tugas dan agenda.
+	Diberikan sebuah tugas atau subtugas dapat dijadwalkan, ketika pengguna menetapkan waktu mulai dan selesai, maka waktu mulai dan selesai muncul pada detail tugas atau subtugas serta pada agenda.
+	FR-016
+	Manajemen Tugas
+	US-05
+	Sistem harus menyimpan konfigurasi pengingat tugas.
+	Diberikan pengguna sedang membuka pengaturan sebuah tugas, ketika pengguna menetapkan pengingat lalu menyimpan perubahan, maka pengingat muncul pada detail tugas sesuai pengaturan yang disimpan.
+	FR-017
+	Manajemen Tugas
+	US-05
+	Sistem harus menyimpan lokasi tugas.
+	Diberikan pengguna sedang membuka pengaturan sebuah tugas, ketika pengguna menetapkan lokasi lalu menyimpan perubahan, maka lokasi muncul pada detail tugas sesuai nilai yang disimpan.
+	FR-018
+	Manajemen Tugas
+	US-05
+	Sistem harus menyimpan aturan perulangan.
+	Diberikan pengguna sedang membuka pengaturan sebuah tugas, ketika pengguna memilih pola perulangan lalu menyimpan perubahan, maka pola perulangan muncul pada detail tugas dan tetap tersedia setelah halaman dimuat ulang.
+	FR-019
+	Manajemen Tugas
+	US-06
+	Sistem harus menampilkan tugas yang sesuai.
+	Diberikan daftar tugas memuat tugas dengan atribut yang berbeda, ketika pengguna memasukkan kata kunci atau menerapkan penyaring, maka daftar hanya memuat tugas yang memenuhi kata kunci atau kriteria penyaringan.
+	FR-020
+	Manajemen Tugas
+	US-07
+	Sistem harus menghitung progres tugas berdasarkan subtugas yang selesai.
+	Diberikan sebuah tugas memiliki beberapa subtugas dengan status berbeda, ketika pengguna mengubah status salah satu subtugas, maka nilai progres tugas berubah sesuai jumlah subtugas yang berstatus selesai.
+	FR-021
+	Manajemen Tugas
+	US-07
+	Sistem harus memperbarui progres proyek berdasarkan status tugas.
+	Diberikan sebuah proyek memiliki tugas dengan status berbeda, ketika pengguna mengubah status salah satu tugas, maka nilai progres proyek berubah sesuai perubahan status tugas di dalamnya.
+	FR-022
+	Manajemen Tugas
+	US-06
+	Sistem harus menampilkan tugas dalam daftar.
+	Diberikan tersedia tugas yang dapat ditampilkan, ketika pengguna memilih tampilan List, maka tugas disajikan sebagai daftar dan setiap item dapat dibuka.
+	FR-023
+	Manajemen Tugas
+	US-06
+	Sistem harus menampilkan tugas dalam baris dan kolom.
+	Diberikan tersedia tugas dengan informasi pada beberapa atribut, ketika pengguna memilih tampilan Tabel, maka tugas disajikan dalam baris dan kolom dengan data pada kolom yang sesuai.
+	FR-024
+	Manajemen Tugas
+	US-06
+	Sistem harus menampilkan tugas dalam matriks tiga kolom dan tiga baris.
+	Diberikan tersedia tugas yang dapat dikelompokkan pada Kanban, ketika pengguna memilih tampilan Kanban Board 3 × 3, maka tugas disajikan pada matriks tiga kolom dan tiga baris sesuai pengelompokannya.
+	FR-025
+	Manajemen Tugas
+	US-06
+	Sistem harus menampilkan tugas berdasarkan tanggal dan waktu.
+	Diberikan tersedia tugas yang memiliki tanggal atau waktu, ketika pengguna memilih tampilan Kalender, maka tugas ditempatkan pada tanggal dan waktu yang tersimpan di kalender.
+	FR-026
+	Manajemen Tugas
+	US-07
+	Sistem harus meminta konfirmasi ketika tugas memiliki subtugas yang belum selesai.
+	Diberikan sebuah tugas memiliki setidaknya satu subtugas yang belum selesai, ketika pengguna meminta perubahan status tugas menjadi selesai, maka dialog konfirmasi ditampilkan sebelum tugas dinyatakan selesai apabila masih terdapat subtugas yang belum selesai.
+	FR-027
+	Manajemen Tugas
+	US-07
+	Sistem harus menandai tugas sebagai selesai setelah konfirmasi pengguna.
+	Diberikan konfirmasi penyelesaian tugas sedang ditampilkan, ketika pengguna mengonfirmasi penyelesaian tugas, maka status tugas berubah menjadi selesai hanya setelah pengguna memberikan konfirmasi.
+	FR-028
+	Manajemen Tugas
+	US-07
+	Sistem harus membuat tugas periode berikutnya ketika tugas selesai memiliki aturan perulangan.
+	Diberikan sebuah tugas memiliki aturan perulangan aktif, ketika status tugas berubah menjadi selesai, maka tugas baru untuk periode berikutnya terbentuk sesuai aturan perulangan yang tersimpan.
+	FR-029
+	Manajemen Tugas
+	US-07
+	Sistem harus memperbarui Dashboard Personal setelah tugas diselesaikan.
+	Diberikan sebuah tugas ditampilkan dalam ringkasan Dashboard Personal, ketika status tugas berubah menjadi selesai, maka ringkasan tugas pada Dashboard Personal mencerminkan status tugas yang baru.
+	FR-030
+	Manajemen Proyek
+	US-08
+	Sistem harus membuat dan menampilkan proyek.
+	Diberikan pengguna sedang membuka formulir pembuatan proyek, ketika pengguna mengisi informasi yang diwajibkan dan menyimpan formulir, maka proyek baru muncul dalam daftar proyek dengan informasi yang dimasukkan.
+	FR-031
+	Manajemen Proyek
+	US-08
+	Sistem harus menyimpan konfigurasi proyek.
+	Diberikan sebuah proyek telah tersedia, ketika pengguna mengubah detail, status, atau susunan kolom Kanban lalu menyimpan perubahan, maka detail, status, dan susunan kolom Kanban proyek menampilkan perubahan yang disimpan.
+	FR-032
+	Manajemen Proyek
+	US-09
+	Sistem harus menghubungkan tugas dengan proyek terkait.
+	Diberikan sebuah tugas dapat ditempatkan pada proyek, ketika pengguna membuat tugas dalam proyek atau memindahkannya ke proyek lain, maka tugas muncul pada proyek tujuan dan hubungan proyeknya tercatat.
+	FR-033
+	Manajemen Proyek
+	US-09
+	Sistem harus menampilkan seluruh tugas dalam proyek bawaan.
+	Diberikan terdapat tugas yang belum ditempatkan pada proyek lain, ketika pengguna membuka proyek General/Umum, maka proyek General/Umum menampilkan seluruh tugas yang belum ditempatkan pada proyek lain.
+	FR-034
+	Manajemen Proyek
+	US-09
+	Sistem harus memindahkan tugas dan memperbarui progres.
+	Diberikan sebuah tugas terhubung dengan suatu proyek, ketika pengguna memilih proyek tujuan dan mengonfirmasi pemindahan, maka tugas muncul pada proyek tujuan, tidak lagi muncul pada proyek asal, dan progres kedua proyek diperbarui.
+	FR-035
+	Manajemen Proyek
+	US-10
+	Sistem harus menampilkan progres proyek terbaru.
+	Diberikan status tugas dalam sebuah proyek telah berubah, ketika pengguna membuka atau memuat ulang detail proyek, maka progres yang ditampilkan sesuai dengan status tugas terbaru di dalam proyek.
+	FR-036
+	Manajemen Proyek
+	US-10
+	Sistem harus mengarsipkan proyek selain General/Umum.
+	Diberikan sebuah proyek selain General/Umum berstatus aktif, ketika pengguna mengonfirmasi pengarsipan proyek, maka proyek tidak lagi muncul pada daftar proyek aktif dan tersedia pada daftar arsip.
+	FR-037
+	Manajemen Proyek
+	US-10
+	Sistem harus mempertahankan proyek General/Umum dalam status aktif.
+	Diberikan proyek General/Umum tersedia sebagai proyek bawaan, ketika pengguna mencoba mengarsipkan proyek tersebut, maka proyek General/Umum tetap tersedia pada daftar proyek aktif dan tidak dapat diarsipkan.
+	FR-038
+	Akses Catatan/Knowledge
+	US-11
+	Sistem harus memperbarui salinan baca-saja catatan.
+	Diberikan sebuah catatan memiliki sumber eksternal yang telah berubah, ketika proses sinkronisasi dijalankan oleh pengguna atau sistem, maka salinan baca-saja menampilkan perubahan terakhir dari sumber tanpa mengubah sumber tersebut.
+	FR-039
+	Akses Catatan/Knowledge
+	US-11
+	Sistem harus menyimpan dan menampilkan berkas secara baca-saja.
+	Diberikan pengguna memiliki berkas Markdown yang dapat diunggah, ketika pengguna mengunggah berkas tersebut, maka berkas muncul dalam daftar catatan dan isinya dapat dibaca tanpa fasilitas penyuntingan.
+	FR-040
+	Akses Catatan/Knowledge
+	US-12
+	Sistem harus menampilkan catatan sesuai pengelompokan.
+	Diberikan catatan telah dikelompokkan berdasarkan folder, tag, atau kelompok, ketika pengguna memilih salah satu pengelompokan, maka daftar hanya memuat catatan dalam folder, tag, atau kelompok yang dipilih.
+	FR-041
+	Akses Catatan/Knowledge
+	US-12
+	Sistem harus mencari berdasarkan judul, isi, dan metadata.
+	Diberikan tersedia catatan dengan judul, isi, atau metadata yang dapat dicari, ketika pengguna memasukkan kata kunci pencarian, maka hasil pencarian memuat catatan yang kata kuncinya ditemukan pada judul, isi, atau metadata.
+	FR-042
+	Akses Catatan/Knowledge
+	US-12
+	Sistem harus menampilkan extended Markdown, tabel, callout, kode, rumus, dan media.
+	Diberikan sebuah catatan memuat unsur extended Markdown, ketika pengguna membuka catatan tersebut, maka unsur Markdown, tabel, callout, kode, rumus, dan media dirender pada tampilan catatan.
+	FR-043
+	Akses Catatan/Knowledge
+	US-13
+	Sistem harus membuka catatan dan konteks terkait.
+	Diberikan sebuah catatan memiliki tautan ke catatan lain, ketika pengguna memilih tautan tersebut, maka catatan tujuan terbuka dan hubungan dengan catatan asal tetap terlihat.
+	FR-044
+	Akses Catatan/Knowledge
+	US-13
+	Sistem harus membuka sumber catatan pada Obsidian atau layanan terkait.
+	Diberikan sebuah catatan memiliki tautan sumber yang tersedia, ketika pengguna memilih tautan sumber, maka sumber catatan terbuka pada aplikasi atau layanan sumber yang tersedia.
+	FR-045
+	Manajemen Meeting
+	US-14
+	Sistem harus menyimpan meeting sebagai entitas yang berbeda dari tugas.
+	Diberikan pengguna membuat agenda baru dengan jenis meeting, ketika pengguna menyimpan agenda tersebut, maka meeting tercatat pada Manajemen Meeting tanpa dibuat sebagai tugas.
+	FR-046
+	Manajemen Meeting
+	US-14
+	Sistem harus menyimpan judul, waktu pelaksanaan, durasi, proyek, deskripsi, lokasi, label, dan lampiran meeting.
+	Diberikan pengguna sedang membuat atau menyunting meeting, ketika pengguna mengisi informasi meeting dan menyimpan perubahan, maka detail meeting menampilkan nilai yang disimpan pada bidang terkait.
+	FR-047
+	Manajemen Meeting
+	US-14
+	Sistem harus mengizinkan meeting berdiri sendiri atau dihubungkan dengan proyek dan tugas.
+	Diberikan sebuah meeting sedang dibuat atau disunting, ketika pengguna memilih proyek atau tugas terkait maupun membiarkan relasi kosong, maka meeting tersimpan dengan relasi yang dipilih tanpa mengubah jenis entitasnya.
+	FR-048
+	Manajemen Meeting
+	US-15
+	Sistem harus menghubungkan meeting notes dengan meeting pemiliknya.
+	Diberikan sebuah meeting telah tersedia, ketika pengguna membuka meeting notes dari meeting tersebut, maka meeting notes yang terhubung dengan meeting itu ditampilkan.
+	FR-049
+	Manajemen Meeting
+	US-14
+	Sistem harus mengenali penanda meeting serta shortcut tanggal relatif, waktu, hari, perulangan, label, proyek, prioritas, dan pengingat pada input cepat.
+	Diberikan pengguna sedang menulis agenda melalui input cepat, ketika pengguna memasukkan meeting beserta tom, waktu, mon–sun, every, @label, #proyek, p1–p3, atau !pengingat, maka sistem mengenali jenis meeting dan setiap shortcut sebagai nilai bidang yang bersesuaian.
+	FR-050
+	Manajemen Meeting
+	US-14
+	Sistem harus mengizinkan pengguna menerima, mengubah, atau membatalkan hasil interpretasi shortcut meeting sebelum meeting disimpan.
+	Diberikan input cepat meeting memuat penanda atau shortcut yang dikenali, ketika sistem menampilkan hasil interpretasi, maka pengguna dapat menerima nilai bidang, mengubahnya, atau membatalkan interpretasi agar token kembali menjadi teks biasa.
+	FR-051
+	Manajemen Meeting
+	US-14
+	Sistem harus menyimpan aturan perulangan meeting.
+	Diberikan sebuah meeting sedang dibuat atau disunting, ketika pengguna menetapkan pola perulangan melalui bidang jadwal atau shortcut every, maka pola tersebut muncul pada detail meeting dan digunakan untuk menentukan kemunculan berikutnya.
+	FR-052
+	Manajemen Meeting
+	US-14
+	Sistem harus memeriksa benturan jadwal meeting terhadap meeting lain serta tugas belum selesai yang memiliki waktu pengerjaan atau tenggat terkait.
+	Diberikan agenda memuat meeting atau tugas belum selesai dengan jadwal terkait, ketika pengguna membuat atau mengubah waktu pelaksanaan maupun durasi meeting, maka sistem mengidentifikasi meeting yang beririsan serta tugas belum selesai yang waktu pengerjaan atau tenggatnya berada dalam rentang meeting.
+	FR-053
+	Manajemen Meeting
+	US-14
+	Sistem harus menampilkan item yang berbenturan dan meminta konfirmasi ulang sebelum menyimpan meeting.
+	Diberikan jadwal meeting berbenturan dengan meeting lain atau tugas belum selesai, ketika pengguna mencoba menyimpan meeting, maka sistem menampilkan item penyebab benturan dan meminta pengguna mengonfirmasi ulang jadwal tersebut.
+	FR-054
+	Manajemen Meeting
+	US-14
+	Sistem harus menyimpan meeting setelah tidak ditemukan benturan atau pengguna mengonfirmasi ulang jadwal yang berbenturan.
+	Diberikan detail meeting telah lengkap, ketika pengguna menyimpan jadwal tanpa benturan atau mengonfirmasi ulang jadwal yang berbenturan, maka meeting tersimpan dan muncul pada agenda sesuai waktu pelaksanaan serta durasinya.
+	FR-055
+	Manajemen Meeting
+	US-15
+	Sistem harus menyimpan draf meeting notes pada meeting terkait.
+	Diberikan sebuah meeting telah tersedia, ketika pengguna memasukkan atau menempelkan draf meeting notes, maka draf tersimpan pada meeting tersebut dan tetap tersedia untuk diolah.
+	FR-056
+	Manajemen Meeting
+	US-15
+	Sistem harus menggunakan AI untuk menyusun ringkasan, keputusan, dan action plan dari draf meeting notes.
+	Diberikan meeting memiliki draf meeting notes, ketika pengguna menjalankan pengolahan dengan bantuan AI, maka hasil pengolahan menampilkan ringkasan, keputusan, dan action plan untuk ditinjau.
+	FR-057
+	Manajemen Meeting
+	US-15
+	Sistem harus mempertahankan draf asli dan menyimpan meeting notes hasil suntingan pengguna.
+	Diberikan hasil pengolahan meeting notes sedang ditampilkan, ketika pengguna menyunting dan menyimpan hasil tersebut, maka meeting notes yang telah dirapikan tersimpan sementara draf asli tetap tersedia.
+	FR-058
+	Manajemen Meeting
+	US-16
+	Sistem harus menyiapkan action plan terpilih sebagai calon tugas.
+	Diberikan meeting notes memuat satu atau lebih action plan, ketika pengguna memilih action plan untuk dijadikan tugas, maka formulir tugas terisi dengan informasi action plan dan dapat ditinjau sebelum disimpan.
+	FR-059
+	Manajemen Meeting
+	US-16
+	Sistem harus membuat tugas dari action plan dan mempertahankan hubungan dengan meeting asal.
+	Diberikan formulir tugas telah terisi dari action plan meeting, ketika pengguna mengonfirmasi detail dan proyek tujuan, maka tugas baru muncul pada proyek terkait serta menampilkan hubungan dengan meeting asal.
+	FR-060
+	Quick Capture
+	US-17
+	Sistem harus menyimpan konten sebagai capture.
+	Diberikan pengguna memiliki konten yang didukung untuk ditangkap, ketika pengguna mengirim konten melalui fitur Quick Capture, maka capture baru muncul dengan konten dan tipe berkas yang dikirim.
+	FR-061
+	Quick Capture
+	US-17
+	Sistem harus menyimpan konten yang diterima dari platform chat.
+	Diberikan platform chat telah terhubung dengan sistem, ketika pengguna mengirim konten melalui platform tersebut, maka konten yang dikirim melalui platform chat muncul sebagai capture di sistem.
+	FR-062
+	Quick Capture
+	US-17
+	Sistem harus menyimpan sumber dan metadata konten dari platform chat.
+	Diberikan sistem menerima konten beserta informasi sumber dari platform chat, ketika sistem memproses konten yang diterima, maka capture menampilkan identitas sumber dan metadata yang diterima dari platform chat.
+	FR-063
+	Quick Capture
+	US-17
+	Sistem harus menampilkan pratinjau atau informasi sumber.
+	Diberikan sebuah capture memiliki konten atau sumber yang dapat ditampilkan, ketika pengguna membuka detail capture, maka detail capture menampilkan pratinjau konten atau informasi sumber yang dapat diakses.
+	FR-064
+	Quick Capture
+	US-18
+	Sistem harus menyimpan klasifikasi pada capture.
+	Diberikan sebuah capture belum atau telah memiliki klasifikasi, ketika pengguna memilih jenis, label, atau kelompok lalu menyimpan perubahan, maka jenis, label, atau kelompok yang dipilih muncul pada detail capture.
+	FR-065
+	Quick Capture
+	US-18
+	Sistem harus menampilkan capture berdasarkan jenis, waktu, dan status.
+	Diberikan tersedia capture dengan jenis, waktu, atau status berbeda, ketika pengguna membuka daftar atau menerapkan penyaring capture, maka daftar capture tersusun atau tersaring sesuai jenis, waktu, dan status yang dipilih.
+	FR-066
+	Quick Capture
+	US-19
+	Sistem harus membawa konten ke formulir tujuan.
+	Diberikan sebuah capture dapat diolah menjadi tugas, catatan, atau resource, ketika pengguna memilih jenis data tujuan, maka formulir tujuan terbuka dengan konten capture yang telah dibawa ke bidang terkait.
+	FR-067
+	Quick Capture
+	US-19
+	Sistem harus membuat data baru sesuai jenis yang dipilih.
+	Diberikan formulir tujuan telah terisi dari sebuah capture, ketika pengguna melengkapi informasi dan mengonfirmasi penyimpanan, maka data baru muncul pada modul yang sesuai dengan jenis yang dipilih.
+	FR-068
+	Resources/Library
+	US-20
+	Sistem harus membuat resource dan menyimpan sumbernya.
+	Diberikan pengguna sedang membuka formulir pembuatan resource, ketika pengguna memasukkan tautan atau mengunggah berkas lalu menyimpan formulir, maka resource baru muncul dalam library dan sumbernya dapat diakses.
+	FR-069
+	Resources/Library
+	US-20
+	Sistem harus menyimpan metadata resource.
+	Diberikan sebuah resource sedang dibuat atau disunting, ketika pengguna mengisi metadata lalu menyimpan perubahan, maka detail resource menampilkan metadata sesuai nilai yang dimasukkan.
+	FR-070
+	Resources/Library
+	US-20
+	Sistem harus menempatkan resource pada kelompok terkait.
+	Diberikan kategori atau koleksi resource telah tersedia, ketika pengguna memilih kelompok tujuan lalu menyimpan resource, maka resource muncul pada kategori atau koleksi yang dipilih.
+	FR-071
+	Resources/Library
+	US-21
+	Sistem harus menyimpan hubungan antarinformasi.
+	Diberikan sebuah resource dapat dikaitkan dengan informasi lain, ketika pengguna memilih proyek, tugas, atau catatan terkait lalu menyimpan perubahan, maka detail informasi menampilkan hubungan dengan proyek, tugas, atau catatan yang dipilih.
+	FR-072
+	Resources/Library
+	US-21
+	Sistem harus menampilkan resource yang sesuai.
+	Diberikan library memuat resource dengan atribut yang berbeda, ketika pengguna memasukkan kata kunci atau menerapkan penyaring, maka daftar hanya memuat resource yang memenuhi kata kunci atau kriteria penyaringan.
+	FR-073
+	Resources/Library
+	US-22
+	Sistem harus menampilkan pratinjau atau membuka sumber eksternal.
+	Diberikan sebuah resource memiliki pratinjau atau sumber eksternal, ketika pengguna memilih resource tersebut, maka pratinjau resource ditampilkan atau sumber eksternalnya terbuka.
+	FR-074
+	Resources/Library
+	US-22
+	Sistem harus memperbarui status resource.
+	Diberikan sebuah resource telah tersedia dalam library, ketika pengguna mengubah status baca, simpan, atau arsip, maka status resource berubah sesuai pilihan pengguna dan tetap tersimpan setelah halaman dimuat ulang.
+	FR-075
+	Integrasi Kalender
+	US-23
+	Sistem harus menghubungkan akun kalender.
+	Diberikan pengguna memiliki akun kalender yang belum terhubung, ketika pengguna memilih layanan dan memberikan izin akses, maka akun kalender muncul sebagai akun terhubung dan dapat digunakan untuk sinkronisasi.
+	FR-076
+	Integrasi Kalender
+	US-23
+	Sistem harus menyimpan konfigurasi sinkronisasi.
+	Diberikan akun kalender telah terhubung, ketika pengguna memilih kalender tujuan dan aturan sinkronisasi lalu menyimpan konfigurasi, maka kalender tujuan dan aturan sinkronisasi tampil sesuai konfigurasi yang disimpan.
+	
+
+	
+
+	
+
+	
+
+	
+
+	FR-077
+	Integrasi Kalender
+	US-23
+	Sistem harus membuat atau memperbarui informasi kalender untuk meeting serta tugas dan subtugas terjadwal.
+	Diberikan sinkronisasi kalender aktif dan terdapat meeting atau tugas maupun subtugas terjadwal, ketika jadwal dibuat atau diubah pada sistem, maka entri kalender terkait terbentuk atau diperbarui sesuai waktu yang tersimpan.
+	FR-078
+	Integrasi Kalender
+	US-24
+	Sistem harus menampilkan acara, meeting, serta tugas dan subtugas terjadwal.
+	Diberikan tersedia acara kalender, meeting, serta tugas atau subtugas terjadwal, ketika pengguna membuka agenda sistem, maka seluruh jenis jadwal tersebut ditampilkan pada waktu yang sesuai.
+	FR-079
+	Integrasi Kalender
+	US-24
+	Sistem harus memperbarui data sesuai aturan sinkronisasi.
+	Diberikan sebuah jadwal telah tersinkron, ketika pengguna atau layanan kalender mengubah jadwal tersebut, maka perubahan jadwal tercermin pada data tujuan sesuai arah sinkronisasi yang dikonfigurasi.
+	FR-080
+	Integrasi Kalender
+	US-24
+	Sistem harus menampilkan waktu pembaruan dan kegagalan.
+	Diberikan sinkronisasi kalender pernah dijalankan, ketika pengguna membuka status sinkronisasi, maka status sinkronisasi menampilkan waktu pembaruan terakhir serta informasi kegagalan apabila terjadi.
+	FR-081
+	Admin Dashboard
+	US-25
+	Sistem harus menampilkan status layanan, integrasi, dan peringatan.
+	Diberikan administrator memiliki akses ke pemantauan sistem, ketika administrator membuka Admin Dashboard, maka Admin Dashboard menampilkan kondisi layanan dan integrasi serta peringatan untuk gangguan yang terdeteksi.
+	FR-082
+	Admin Dashboard
+	US-25
+	Sistem harus menampilkan status sistem, Hermes, 9Router, Oh My Pi, VPS, workers, dan scheduler.
+	Diberikan komponen infrastruktur telah terdaftar untuk dipantau, ketika administrator membuka Infrastructure Panel, maka Infrastructure Panel menampilkan status setiap komponen infrastruktur yang dipantau.
+	FR-083
+	Admin Dashboard
+	US-26
+	Sistem harus meminta konfirmasi sebelum menjalankan kontrol layanan.
+	Diberikan administrator memilih layanan yang dapat dikendalikan, ketika administrator memilih perintah start, stop, atau restart, maka dialog konfirmasi ditampilkan sebelum perintah kontrol layanan dijalankan.
+	FR-084
+	Admin Dashboard
+	US-26
+	Sistem harus menjalankan start, stop, atau restart setelah konfirmasi.
+	Diberikan dialog konfirmasi kontrol layanan sedang ditampilkan, ketika administrator mengonfirmasi perintah start, stop, atau restart, maka status layanan berubah sesuai perintah yang telah dikonfirmasi dan hasil operasinya ditampilkan.
+	FR-085
+	Admin Dashboard
+	US-27
+	Sistem harus menyimpan konfigurasi integrasi.
+	Diberikan administrator sedang membuka konfigurasi suatu integrasi, ketika administrator mengubah nilai konfigurasi lalu menyimpannya, maka nilai konfigurasi integrasi ditampilkan kembali sesuai perubahan yang disimpan.
+	FR-086
+	Admin Dashboard
+	US-27
+	Sistem harus menguji koneksi integrasi setelah konfigurasi disimpan.
+	Diberikan konfigurasi integrasi telah disimpan, ketika sistem menjalankan pengujian koneksi, maka hasil pengujian menunjukkan koneksi berhasil atau menampilkan informasi kegagalan yang terjadi.
+	FR-087
+	Admin Dashboard
+	US-27
+	Sistem harus menampilkan koneksi, sinkronisasi, dan kegagalan terkait.
+	Diberikan satu atau lebih integrasi telah dikonfigurasi, ketika administrator membuka halaman status integrasi, maka halaman status integrasi menampilkan kondisi koneksi, sinkronisasi terakhir, dan kegagalan yang tercatat.
+	FR-088
+	Admin Dashboard
+	US-28
+	Sistem harus menampilkan aktivitas pengguna, sistem, agen, dan integrasi.
+	Diberikan log aktivitas memuat kejadian dari berbagai sumber, ketika administrator memasukkan kata kunci atau menerapkan penyaring, maka daftar aktivitas hanya memuat kejadian yang memenuhi kata kunci atau kriteria penyaringan.
+	FR-089
+	Admin Dashboard
+	US-28
+	Sistem harus menampilkan sumber, waktu, konteks, dan detail teknis.
+	Diberikan terdapat kejadian error yang tercatat, ketika administrator membuka detail error, maka detail error menampilkan sumber, waktu, konteks, dan informasi teknis yang tercatat.
+	FR-090
+	Admin Dashboard
+	US-29
+	Sistem harus membuat backup data dan konfigurasi.
+	Diberikan administrator telah menentukan cakupan backup, ketika administrator menjalankan backup atau jadwal backup terpicu, maka backup baru tersedia dan memuat data serta konfigurasi pada saat proses dijalankan.
+	FR-091
+	Admin Dashboard
+	US-29
+	Sistem harus mencatat hasil proses backup.
+	Diberikan proses backup telah dimulai, ketika proses backup selesai atau mengalami kegagalan, maka riwayat backup menampilkan waktu, status, dan hasil proses yang dijalankan.
+	FR-092
+	Admin Dashboard
+	US-29
+	Sistem harus memulihkan data dan konfigurasi dari backup terpilih.
+	Diberikan tersedia backup yang dapat dipulihkan, ketika administrator memilih backup dan mengonfirmasi pemulihan, maka data dan konfigurasi aktif sesuai dengan isi backup yang dipilih setelah pemulihan selesai.
+	FR-093
+	Admin Dashboard
+	US-29
+	Sistem harus mencatat hasil proses pemulihan.
+	Diberikan proses pemulihan telah dimulai, ketika proses pemulihan selesai atau mengalami kegagalan, maka riwayat pemulihan menampilkan waktu, status, dan hasil proses yang dijalankan.
+	FR-094
+	Admin Dashboard
+	US-30
+	Sistem harus menerapkan konfigurasi autentikasi, sesi, dan keamanan.
+	Diberikan administrator sedang membuka pengaturan keamanan, ketika administrator mengubah konfigurasi autentikasi, sesi, atau keamanan lalu menyimpannya, maka pengaturan autentikasi, sesi, dan keamanan yang tersimpan berlaku pada penggunaan berikutnya.
+	FR-095
+	Admin Dashboard
+	US-30
+	Sistem harus mencatat perubahan konfigurasi keamanan.
+	Diberikan konfigurasi keamanan sebelumnya telah tersimpan, ketika administrator menyimpan perubahan konfigurasi keamanan, maka riwayat perubahan mencatat nilai yang diubah, waktu perubahan, dan administrator yang melakukan perubahan.
+	FR-096
+	Admin Dashboard
+	US-30
+	Sistem harus tetap menyediakan log dan status setelah operasi.
+	Diberikan administrator telah menjalankan operasi melalui SSH atau alat infrastruktur, ketika operasi selesai atau dihentikan, maka log operasi dan status akhir layanan tetap dapat dilihat setelah operasi selesai.
+	
+
+Non-Functional Requirement
+ID
+	Kategori
+	Requirement
+	Acceptance Criteria
+	Verifikasi
+	NFR-001
+	Performance
+	Sistem harus menampilkan konten utama halaman pada LCP paling banyak 2,5 detik pada persentil ke-75.
+	Diberikan pengguna membuka halaman utama pada perangkat dan jaringan yang didukung, ketika halaman selesai memuat, maka LCP persentil ke-75 tidak melebihi 2,5 detik.
+	Uji performa; acuan Core Web Vitals LCP.
+	NFR-002
+	Performance
+	Sistem harus merespons interaksi pengguna dengan INP paling banyak 200 milidetik pada persentil ke-75.
+	Diberikan pengguna menjalankan interaksi utama seperti membuka tugas, mencari, atau menyimpan data, ketika interaksi diproses, maka INP persentil ke-75 tidak melebihi 200 milidetik.
+	Uji performa; acuan Core Web Vitals INP.
+	NFR-003
+	Reliability
+	Sistem harus mempertahankan data yang telah tersimpan ketika operasi gagal dengan irreversible data loss = 0.
+	Diberikan operasi penyimpanan atau perubahan gagal pada skenario yang diuji, ketika sistem kembali tersedia, maka seluruh data committed tetap tersedia, tidak ada data hilang permanen, dan kegagalan ditampilkan dengan tindakan pemulihan.
+	Uji skenario kegagalan dan inspeksi data.
+	NFR-004
+	Data Integrity
+	Sistem harus menjaga konsistensi hubungan antara tugas, subtugas, proyek, meeting, catatan, dan action plan setelah perubahan atau sinkronisasi.
+	Diberikan entitas memiliki hubungan dengan entitas lain, ketika salah satu entitas diubah atau sinkronisasi selesai, maka hubungan yang sah tetap dapat ditelusuri dan tidak terbentuk duplikasi atau relasi yatim.
+	Uji integrasi dan inspeksi konsistensi data.
+	NFR-005
+	Security
+	Sistem harus menerapkan autentikasi, pengelolaan sesi, otorisasi, dan perlindungan data sesuai kontrol keamanan web tingkat dasar.
+	Diberikan pengguna atau administrator mengakses sistem, ketika identitas, sesi, atau hak akses tidak memenuhi aturan, maka akses ditolak dan kejadian keamanan tercatat tanpa membocorkan data sensitif.
+	Uji keamanan; acuan OWASP ASVS 5.0 Level 1.
+	NFR-006
+	Accessibility
+	Sistem harus memenuhi kriteria aksesibilitas WCAG 2.2 Level AA untuk fungsi inti.
+	Diberikan pengguna menggunakan keyboard atau teknologi bantu, ketika menjalankan fungsi inti, maka kontrol dapat ditemukan, difokuskan, dioperasikan, dan dipahami tanpa kehilangan fungsi atau informasi.
+	Uji aksesibilitas; acuan WCAG 2.2 Level AA.
+	NFR-007
+	Compatibility
+	Sistem harus mempertahankan fungsi inti pada perangkat desktop dan mobile serta browser modern yang didukung.
+	Diberikan pengguna mengakses sistem pada ukuran layar dan browser yang didukung, ketika menjalankan fungsi inti, maka konten tidak terpotong dan fungsi utama tetap dapat digunakan.
+	Uji kompatibilitas pada matriks perangkat dan browser yang ditetapkan proyek.
+	NFR-008
+	Backup & Recovery
+	Sistem harus menyediakan backup data milik sistem yang dapat dipulihkan dan mencatat setiap hasil backup serta restore.
+	Diberikan snapshot representatif, ketika restore drill dijalankan pada lingkungan bersih sebelum rilis dan secara berkala setelahnya, maka seluruh entity, relasi, dan konfigurasi kembali ke titik backup yang dipilih tanpa kehilangan permanen.
+	Restore drill pada lingkungan bersih; verifikasi entity, relasi, konfigurasi, log hasil, serta RPO/RTO yang ditetapkan.
+	NFR-009
+	Maintainability & Observability
+	Sistem harus mencatat error dan operasi kritis dengan correlation ID, status, waktu percobaan, sumber, dan konteks diagnosis tanpa menyimpan rahasia atau data sensitif secara tidak perlu.
+	Diberikan operasi kritis atau error terjadi, ketika log ditinjau, maka correlation ID, sumber, waktu, status, percobaan terakhir, konteks, dan detail diagnosis tersedia sesuai hak akses.
+	Inspeksi log dan uji penanganan error.
+	NFR-010
+	Usability
+	Sistem harus memungkinkan Quick Capture diselesaikan dengan waktu p90 paling banyak 30 detik pada perangkat desktop dan mobile yang didukung.
+	Diberikan sedikitnya 20 percobaan capture representatif, ketika pengguna menyimpan teks, tautan, atau file, maka waktu dari pemicu sampai konfirmasi tersimpan memiliki p90 ≤30 detik.
+	Uji waktu terukur dan telemetry lokal pada sedikitnya 20 percobaan.
+	NFR-011
+	Workflow Efficiency
+	Sistem harus memungkinkan pemrosesan aktif Capture diselesaikan dengan p90 paling banyak 3 menit serta menjaga backlog tidak lebih dari 5 item dan tidak memiliki item berumur lebih dari 14 hari.
+	Diberikan sedikitnya 20 Capture, ketika pengguna memberi konteks, kategori, dan status akhir, maka waktu aktif p90 ≤3 menit; ≥80% diproses dalam 7 hari dan 100% dalam 14 hari.
+	Diary study, event log, dan inspeksi umur backlog selama 4 minggu.
+	NFR-012
+	Information Retrieval
+	Sistem harus memungkinkan Task ditemukan dalam ≤1 menit serta Knowledge Note dan Resource dalam ≤2 menit pada sekurangnya 90% percobaan.
+	Diberikan sedikitnya 30 item campuran termasuk item lama, ketika pengguna mencari item yang ditentukan, maka ambang waktu dan success rate terpenuhi tanpa mengandalkan urutan terbaru.
+	Timed retrieval test dan event log start–success–abandonment.
+	NFR-013
+	Integration Reliability
+	Setiap operasi lintas sistem harus memiliki correlation ID, idempotency key, status terakhir, waktu percobaan, dan error yang dapat ditindaklanjuti; retry tidak boleh membuat duplikat.
+	Diberikan timeout, token kedaluwarsa, atau retry berulang, ketika operasi dilanjutkan, maka jumlah duplikat = 0, status akhir dapat ditelusuri, Calendar dapat di-resync, dan kegagalan parser Obsidian menampilkan Markdown mentah.
+	Fault injection, inspeksi log, uji resync Calendar, dan uji fallback Obsidian.
+	NFR-014
+	State & Recovery
+	Sistem harus menampilkan state loading, stale, conflict, retry, cancel, partial-success, dan recovery; konflik tidak boleh diselesaikan dengan silent overwrite.
+	Diberikan operasi belum selesai atau hanya sebagian berhasil, ketika state berubah, maka pengguna melihat bagian yang berhasil dan gagal, timestamp sinkronisasi terakhir, serta tindakan yang tersedia; cancel hanya menghentikan pekerjaan yang belum committed.
+	Uji state UI, conflict simulation, partial-success test, cancel test, dan recovery test.
+	External Systems Contract
+Bagian ini menetapkan peran sistem eksternal yang tetap digunakan, batas tanggung jawab sistem, serta informasi yang dipindahkan antarsistem.
+Sistem / Aplikasi
+	Kegunaan
+	Batasan dan Kepemilikan
+	Pemindahan Informasi
+	Failure Mode / Fallback
+	Sistem
+	Pusat kerja untuk task, capture processing, relasi, tampilan note, dan proyeksi jadwal.
+	Memiliki Task, status Capture/Resource, relasi, metadata, dan mapping Calendar Projection; bukan pemilik event eksternal atau file Markdown sumber.
+	Mengirim jadwal Task ke Google Calendar; membaca event, Markdown, file, dan hasil pemrosesan yang disetujui.
+	Operasi gagal harus menampilkan status, retry, cancel, partial success, dan recovery; backup data milik Sistem harus dapat di-restore.
+	Google Calendar
+	Source of truth untuk event eksternal, undangan, dan tampilan agenda lintas perangkat.
+	Sistem tidak menggantikan kalender atau mengubah event eksternal secara diam-diam. Calendar Projection hanya representasi Task terjadwal.
+	Event dan perubahan event dibaca ke sistem; jadwal Task yang dipilih dikirim sebagai Calendar Projection.
+	Tampilkan last sync; sediakan resync; retry idempotent; kegagalan proyeksi tidak boleh menghapus Task.
+	Obsidian
+	Source of truth untuk file Markdown lokal dan proses authoring catatan.
+	Akses sistem bersifat read-only pada MVP; tidak ada write-back ke vault.
+	Markdown dan metadata yang diizinkan dibaca untuk pencarian, pemrosesan, dan rendering.
+	Jika parser gagal, tampilkan Markdown mentah dan error yang dapat ditindaklanjuti; file sumber tidak diubah.
+	AI Provider
+	Merapikan draft, mengekstrak metadata, membuat outline, dan membantu memproses Capture atau Note.
+	Bukan source of truth. Input dibatasi pada data yang diizinkan; output harus mengikuti schema berversi dan selalu dapat ditinjau pengguna.
+	Konten sumber dan konteks yang diizinkan dikirim; hasil terstruktur kembali ke sistem setelah validasi.
+	Timeout, quota, output tidak lengkap, tidak faithful, atau schema invalid menghasilkan error eksplisit dan fallback manual.
+	WhatsApp/Platform Chat
+	Kanal capture manual sementara dari mobile atau percakapan.
+	Bukan inbox otoritatif dan otomasi tidak termasuk cakupan saat ini.
+	Teks, tautan, gambar, atau dokumen dipindahkan secara manual ke sistem dengan konteks sumber.
+	Jika kanal tidak tersedia, pengguna memakai Quick Capture web; item tidak dianggap tersimpan sebelum sistem mengonfirmasi.
+	Google Drive/Alternatif Penyimpanan
+	Sumber file pendukung bila diperlukan.
+	Bukan database utama sistem dan dapat diganti oleh layanan lain yang memenuhi kontrak akses file yang sama.
+	File, link, metadata, dan izin akses yang relevan dibaca atau dirujuk oleh sistem.
+	Jika file hilang atau izin dicabut, sistem mempertahankan metadata yang sah, menandai sumber tidak tersedia, dan meminta pengguna memperbarui sumber.
+	
+
+System Architecture
+  
+
+https://www.figma.com/board/e2J1POi7tCqisnplJQo2fY/Idealisme-Takkan-Pernah-Mati--?node-id=432-5205&t=mwF07E6y2CwK8SP0-4 
+Arsitektur-Sistem.png
+Layer
+	Module
+	Component
+	Responsibility
+	Presentation Layer
+	Authentication UI
+	Menyediakan antarmuka login dan registrasi.
+	Dashboard UI
+	Menampilkan ringkasan dan agenda pengguna.
+	Project UI
+	Menampilkan serta mengelola proyek dan progresnya.
+	Task UI
+	Menampilkan serta mengelola task, subtask, dan quick add.
+	Meeting UI
+	Mengelola meeting, meeting notes, dan informasi konflik jadwal.
+	Knowledge UI
+	Menampilkan notes, folder, tag, dan resource knowledge.
+	Calendar UI
+	Menampilkan agenda dan status sinkronisasi kalender.
+	Form State Manager
+	Mengelola state draft form dan validasi pada UI.
+	API Client
+	Mengirim request terautentikasi dari UI ke application layer.
+	UI Feedback Handler
+	Menampilkan loading state, error, konfirmasi, dan feedback pengguna.
+	Application Layer
+	Authentication Module
+	Authentication Service
+	Mengelola alur kredensial dan identitas pengguna.
+	Session Manager
+	Mengelola siklus hidup session pengguna.
+	Authorization Policy
+	Menentukan keputusan akses berdasarkan izin pengguna.
+	User & Session Domain
+	Menjaga aturan domain user serta session.
+	Dashboard Module
+	Dashboard Service
+	Menyusun data utama untuk dashboard.
+	Agenda Aggregator
+	Menggabungkan meeting, task, subtask, dan event ke agenda.
+	Progress Aggregator
+	Menghitung ringkasan progres task dan proyek.
+	Summary Query Service
+	Menyediakan query read model untuk ringkasan dashboard.
+	Project Module
+	Project Service
+	Mengelola command dan query proyek.
+	Project Domain
+	Menegakkan aturan lifecycle proyek.
+	Project Progress Calculator
+	Menghitung progres proyek berdasarkan task terkait.
+	Project Status Manager
+	Mengelola perubahan status proyek.
+	Task Module
+	Task Service
+	Mengelola command dan query task.
+	Subtask Service
+	Mengelola task turunan dan koordinasinya dengan parent task.
+	Task & Subtask Domain
+	Menegakkan aturan inheritance proyek dan completion task/subtask.
+	Task Status Manager
+	Mengelola perubahan status task dan subtask.
+	Shortcut Command Handler
+	Menginterpretasi, menampilkan preview, dan menerima/membatalkan shortcut quick add.
+	Task Schedule Service
+	Mengelola aturan due date, work time, dan jadwal task.
+	Meeting Module
+	Meeting Service
+	Mengelola command dan query meeting.
+	Meeting Domain
+	Menegakkan aturan meeting sebagai entitas mandiri.
+	Meeting Notes Service
+	Mengelola draft raw note dan structured meeting note.
+	Meeting Conflict Detector
+	Mendeteksi konflik meeting dengan meeting lain dan task belum selesai.
+	Action Plan Service
+	Mengelola hasil action plan dari AI sebelum digunakan.
+	Meeting-to-Task Converter
+	Membuat task dari action plan sambil mempertahankan referensi meeting asal.
+	Knowledge Module
+	Knowledge Service
+	Mengelola command dan query knowledge.
+	Note Service
+	Mengelola lifecycle note.
+	Knowledge Domain
+	Menegakkan model dan aturan notes serta resources.
+	Folder & Tag Manager
+	Mengelola organisasi folder dan klasifikasi tag.
+	Resource Link Service
+	Mengelola relasi resource dengan knowledge item.
+	Knowledge Search Service
+	Menyediakan pencarian sumber knowledge maupun data lokal.
+	Calendar Module
+	Calendar Service
+	Mengelola command dan query kalender.
+	Calendar Domain
+	Menegakkan aturan mapping event kalender.
+	Calendar Agenda Aggregator
+	Menggabungkan data temporal sistem menjadi agenda terpadu.
+	Calendar Synchronization Service
+	Mengorkestrasi proses sinkronisasi kalender.
+	Event Mapping Service
+	Memetakan model sistem ke model event provider kalender dan sebaliknya.
+	Processing Layer
+	File Validator
+	Memvalidasi tipe, ukuran, dan keamanan file.
+	Document Parser
+	Mengekstrak teks dari dokumen atau attachment yang didukung.
+	Markdown Parser
+	Mengekstrak struktur dari konten Markdown.
+	Attachment Parser
+	Mengekstrak metadata dari attachment.
+	Processing Job Manager
+	Mengelola status job processing dan retry.
+	AI Extraction Service
+	Meminta ekstraksi AI untuk ringkasan, keputusan, dan action plan.
+	Structured Output Validator
+	Memvalidasi schema dan kelengkapan output AI.
+	Extraction Normalizer
+	Memetakan output AI tervalidasi ke entitas sistem.
+	Processing Result Manager
+	Mengelola lifecycle hasil processing.
+	Manual Fallback Handler
+	Menyediakan review, edit manual, atau retry jika hasil tidak valid.
+	Cross-Cutting Components
+	Authentication Guard
+	Memastikan request memiliki identitas terautentikasi.
+	Authorization Guard
+	Memastikan pengguna memiliki izin untuk aksi atau data terkait.
+	Input Validator
+	Memvalidasi command atau input sebelum diproses.
+	Error Handler
+	Menerjemahkan kegagalan internal atau external menjadi error konsisten.
+	Logging & Audit Service
+	Mencatat aktivitas operasional dan audit trail.
+	Notification Service
+	Mengelola pengiriman reminder atau notifikasi.
+	Configuration Manager
+	Mengelola konfigurasi runtime aplikasi.
+	Persistence Layer
+	Repositories
+	User Repository
+	Menyediakan port persistensi untuk data user.
+	Project Repository
+	Menyediakan port persistensi untuk data proyek.
+	Task Repository
+	Menyediakan port persistensi untuk task dan subtask.
+	Meeting Repository
+	Menyediakan port persistensi untuk data meeting.
+	Meeting Notes Repository
+	Menyediakan port persistensi untuk raw dan structured meeting notes.
+	Knowledge Repository
+	Menyediakan port persistensi untuk notes, folders, tags, dan resources.
+	Calendar Event Repository
+	Menyediakan port persistensi untuk event yang telah dipetakan.
+	Audit Log Repository
+	Menyediakan port persistensi untuk audit log.
+	Transaction Manager
+	Mengkoordinasikan write yang harus bersifat atomik.
+	Database Sistem
+	Menyimpan data sistem yang terstruktur.
+	Search Index Repository
+	Menyimpan indeks untuk pencarian konten lokal.
+	File Storage
+	Attachment Storage
+	Menyimpan file attachment yang diunggah.
+	Markdown File Storage
+	Menyimpan atau mencerminkan file Markdown secara read-only.
+	File Metadata Manager
+	Mengelola metadata dan record file.
+	File Path Resolver
+	Memetakan lokasi file secara aman.
+	Backup Storage
+	Menyimpan salinan file yang dapat dipulihkan.
+	External Dependencies
+	AI
+	AI Provider Adapter
+	Menjadi batas integrasi terhadap provider AI.
+	AI Request Builder
+	Membentuk prompt dan context sesuai format provider AI.
+	AI Response Mapper
+	Memetakan response provider menjadi format internal sistem.
+	AI Error Handler
+	Menerjemahkan kegagalan provider AI ke error internal.
+	AI Provider
+	Menyediakan kemampuan ekstraksi AI eksternal.
+	Calendar
+	Calendar Provider Adapter
+	Menjadi batas integrasi terhadap provider kalender.
+	External Event Reader
+	Membaca event dari provider kalender.
+	Event Synchronizer
+	Menjalankan perubahan atau sinkronisasi event ke provider.
+	Calendar Error Handler
+	Menerjemahkan kegagalan provider kalender ke error internal.
+	Calendar Provider
+	Menyediakan layanan kalender eksternal.
+	Knowledge Source
+	Knowledge Source Adapter
+	Menjadi batas akses ke sumber knowledge read-only.
+	Markdown Reader
+	Membaca file Markdown dari sumber knowledge.
+	Source File Scanner
+	Menemukan file dan perubahan pada sumber knowledge.
+	Read-only Source Guard
+	Mencegah perubahan terhadap sumber knowledge eksternal.
+	Knowledge Source
+	Menyediakan sumber Obsidian atau file Markdown eksternal.
+	Identifikasi Layar
+ID Layar
+	Deskripsi Layar
+	FR ID
+	Required Elements
+	Optional Elements
+	Negative State
+	Capabilities
+	Trigger
+	AUTH-01
+	Login
+	FR-001, FR-002, FR-094
+	Metode login; tombol Masuk; loading; error
+	Remember session; privacy notice
+	Workspace tampil sebelum session valid
+	Validasi akses; masuk ke dashboard
+	Aplikasi/protected route dibuka tanpa session
+	AUTH-02
+	Login Failed
+	FR-001, FR-002
+	Form login; pesan error; Coba Lagi
+	Recovery link
+	Credential ditampilkan; session dibuat
+	Retry autentikasi
+	Submit login gagal
+	AUTH-03
+	Session Expired / Access Denied
+	FR-001, FR-094
+	Pesan akses; tombol ke Login
+	Waktu session berakhir
+	Data workspace tetap terlihat
+	Memutus akses tidak valid
+	Session berakhir/akses ditolak
+	AUTH-04
+	Logout Confirmation
+	FR-094
+	Konfirmasi; Logout; Batal
+	Info autosave
+	Logout langsung tanpa konfirmasi
+	Mengakhiri session
+	Tombol Logout dipilih
+	DASH-01
+	Personal Dashboard
+	FR-003–FR-006
+	Ringkasan hari ini; agenda; task; proyek aktif; item terbaru
+	Quick Add; review Hermes
+	Data fiktif atau widget gagal menutup dashboard
+	Membuka module dan detail terkait
+	Login berhasil; navigasi Dashboard
+	DASH-02
+	Productivity Period
+	FR-007
+	Selector periode; ringkasan aktivitas
+	Grafik tren; perbandingan periode
+	Periode kosong ditampilkan sebagai data valid
+	Meninjau statistik per periode
+	Periode statistik diubah
+	DASH-03
+	Dashboard Data Unavailable
+	FR-002–FR-007
+	Status gagal; last updated; retry
+	Cached data; link integrasi
+	Data stale disebut terbaru
+	Menjelaskan kegagalan data
+	Sumber dashboard gagal dimuat
+	TASK-01
+	Task List
+	FR-019, FR-022
+	Daftar task; status; project; priority; tenggat; search/filter
+	Bulk action; saved filter
+	Task di luar filter/akses tampil
+	Mencari dan membuka task
+	Navigasi Task
+	TASK-02
+	Task Table View
+	FR-023
+	Tabel task; kolom status/project/priority/tanggal
+	Atur kolom; inline edit
+	Kolom wajib hilang tanpa alternatif
+	Membandingkan task
+	View Table dipilih
+	TASK-03
+	Task Kanban 3 × 3
+	FR-024
+	Matriks 3 × 3; kartu task
+	Drag and drop; filter
+	Task hilang karena tidak cocok matriks
+	Memantau status/kelompok task
+	View Kanban dipilih
+	TASK-04
+	Task Calendar View
+	FR-025
+	Kalender task; kontrol periode
+	Drag reschedule; filter project
+	Task tanpa waktu diberi slot fiktif
+	Meninjau task berdasarkan waktu
+	View Calendar dipilih
+	TASK-05
+	Task Search / Filter Results
+	FR-019
+	Query; filter; hasil; empty state
+	Saved search
+	Hasil di luar akses tampil
+	Mencari dan menyaring task
+	Search/filter digunakan
+	TASK-06
+	Create Task
+	FR-008, FR-011
+	Judul; project/General; validasi; Simpan/Batal
+	Deskripsi; label; lampiran; jadwal
+	Judul invalid atau duplicate submit tersimpan
+	Membuat task
+	Add Task dipilih
+	TASK-07
+	Task Detail / Edit
+	FR-012, FR-014
+	Detail; status; project; priority; subtasks; Simpan
+	Linked meeting/note/resource
+	Nilai tersimpan hilang saat edit
+	Membaca dan mengubah task
+	Task dipilih
+	TASK-08
+	Project Picker
+	FR-011, FR-032, FR-034
+	Daftar project; General; Apply/Batal
+	Search; create project inline
+	Project archived dipilih
+	Memilih/memindahkan project task
+	Field Project atau Move dipilih
+	TASK-09
+	Subtask Panel
+	FR-013, FR-020
+	Daftar subtasks; add/edit/reorder; progress
+	Jadwal subtugas; bulk complete
+	Subtask memiliki project berbeda dari induk
+	Mengelola subtasks
+	Tombol Subtasks dipilih
+	TASK-10
+	Schedule Panel
+	FR-015
+	Start/end time; validasi; save/clear
+	Timezone; availability preview
+	End sebelum start tersimpan
+	Menjadwalkan task/subtask
+	Tombol Schedule dipilih
+	TASK-11
+	Reminder and Location Panel
+	FR-016, FR-017
+	Reminder; lokasi; save/batal
+	Multiple reminder; peta
+	Reminder invalid tersimpan
+	Menyimpan reminder/lokasi
+	Tombol Reminder/Location dipilih
+	TASK-12
+	Recurrence Panel
+	FR-018, FR-028
+	Pola recurrence; kondisi akhir; preview
+	Excluded date; timezone
+	Pola invalid tersimpan
+	Mengatur task berulang
+	Tombol Repeat dipilih
+	TASK-13
+	Complete Task Confirmation
+	FR-026, FR-027
+	Task target; status subtasks; lanjut/batal
+	Completion note
+	Task selesai sebelum konfirmasi
+	Mengonfirmasi task selesai
+	Status diubah ke Completed
+	TASK-14
+	Incomplete Subtask Warning
+	FR-026
+	Daftar subtasks terbuka; Confirm/Batal
+	Complete all
+	Warning dilewati diam-diam
+	Menangani subtasks yang belum selesai
+	TASK-13 mendeteksi subtasks terbuka
+	TASK-15
+	Task Save Error
+	FR-008–FR-029
+	Pesan error; data editable; retry
+	Draft lokal
+	Task dianggap tersimpan saat gagal
+	Memulihkan proses edit
+	Simpan task/panel gagal
+	TASK-16
+	Quick Add Type Picker
+	FR-009–FR-010, FR-049–FR-050
+	Pilihan Task/Meeting; input cepat; lanjut/batal
+	Parsing natural language
+	Interpretasi langsung tersimpan
+	Memilih jenis input cepat
+	Quick Add dipilih
+	TASK-17
+	Quick Add Task Interpretation
+	FR-009, FR-010
+	Teks asli; token; hasil interpretasi; Accept/Edit/Cancel
+	Shortcut help
+	Token ambigu dipaksakan; cancel tidak memulihkan teks
+	Meninjau shortcut task
+	Shortcut task dikenali
+	PROJ-01
+	Project List
+	FR-030, FR-035–FR-037
+	Project aktif; General; progres; Add Project
+	Search; cards
+	General diarsip/dihapus
+	Menemukan project
+	Navigasi Project
+	PROJ-02
+	Create Project
+	FR-030
+	Nama; info wajib; status; Simpan/Batal
+	Target date; template
+	Nama invalid tersimpan
+	Membuat project
+	Add Project dipilih
+	PROJ-03
+	Project Detail
+	FR-031–FR-035
+	Detail project; progres; task; Add Task; Edit
+	Kanban; milestone; linked data
+	Progres menghitung task tidak terkait
+	Mengelola project
+	Project dipilih
+	PROJ-04
+	General Project
+	FR-033, FR-034, FR-037
+	Task tanpa project khusus; Move
+	Suggested project
+	General diarsip; task lain tampil tanpa filter
+	Mengelola task General
+	General dipilih
+	PROJ-05
+	Project Settings / Kanban Config
+	FR-031
+	Detail; status; kolom Kanban; Simpan/Batal
+	Icon; template
+	Kolom aktif dihapus tanpa migrasi
+	Mengubah workflow project
+	Settings dipilih
+	PROJ-06
+	Move Task to Project
+	FR-032, FR-034
+	Task target; project tujuan; Confirm/Batal
+	Bulk move
+	Project invalid dipilih
+	Memindahkan task
+	Move dipilih
+	PROJ-07
+	Archive Project Confirmation
+	FR-036, FR-037
+	Nama; dampak; Archive/Batal
+	Pindahkan task aktif
+	General diarsip
+	Mengonfirmasi archive
+	Archive dipilih
+	PROJ-08
+	Archived Project List
+	FR-036
+	Daftar archive; waktu archive; restore
+	Search/filter
+	Project aktif tampil sebagai archive
+	Meninjau project archive
+	Archived Projects dibuka
+	PROJ-09
+	Project Save Error
+	FR-030–FR-037
+	Error; retry; data editable
+	Draft recovery
+	Project dianggap tersimpan
+	Memulihkan edit project
+	Create/edit/archive gagal
+	KNOW-01
+	Knowledge Home / Source Selection
+	FR-038, FR-039
+	Pilihan sumber; last sync; Sync; Upload; Explore
+	Statistik source
+	Note read-only dapat diedit
+	Memilih sync/upload/explore
+	Navigasi Knowledge
+	KNOW-02
+	Sync In Progress
+	FR-038
+	Progress; source; item diproses
+	Detail file
+	Sync belum selesai disebut selesai
+	Memantau sync
+	Sync dimulai
+	KNOW-03
+	Sync Result / Error
+	FR-038
+	Hasil berhasil/gagal; waktu; retry
+	Detail file
+	File gagal dianggap tersimpan
+	Meninjau hasil sync
+	Sync selesai/gagal
+	KNOW-04
+	Markdown Upload Picker
+	FR-039
+	File picker; .md; batas file; Upload/Batal
+	Multi-file upload
+	File invalid diimpor
+	Upload Markdown
+	Upload dipilih
+	KNOW-05
+	Markdown Validation / Import Result
+	FR-039
+	File valid/invalid; parsing error; Confirm/Batal
+	Frontmatter mapping
+	File invalid/duplikat diimpor
+	Validasi import
+	File dipilih
+	KNOW-06
+	Knowledge Explorer
+	FR-040
+	Tree folder/tag; daftar note; search
+	Breadcrumb; favorites
+	Note gagal sync dianggap valid
+	Menelusuri knowledge
+	Explore dibuka
+	KNOW-07
+	Knowledge Search Results
+	FR-041
+	Query; hasil; highlight; empty state
+	Filter source/tag
+	Note di luar akses tampil
+	Mencari note
+	Search digunakan
+	KNOW-08
+	Note Reader
+	FR-042
+	Metadata; Markdown; tabel; callout; kode; rumus; media
+	TOC; copy link
+	Note read-only seolah bisa diedit
+	Membaca note
+	Note dipilih
+	KNOW-09
+	Related Notes / Context
+	FR-043
+	Daftar relasi; konteks; kembali
+	Graph; backlinks
+	Link rusak membuka layar kosong
+	Menelusuri hubungan note
+	Tautan terkait dipilih
+	KNOW-10
+	External Source Handoff
+	FR-044
+	Source; URL; konfirmasi buka
+	Copy link
+	URL invalid dibuka
+	Membuka Obsidian/sumber eksternal
+	Open Source dipilih
+	KNOW-11
+	Source Unavailable
+	FR-038–FR-044
+	Status source; last sync; retry
+	Link integrasi
+	Salinan lama disebut terbaru
+	Akses knowledge saat source gagal
+	Source tidak tersedia
+	KNOW-12
+	Knowledge Empty State
+	FR-039, FR-040
+	Penjelasan; Sync/Upload; panduan
+	Sample note
+	Empty state menutupi load error
+	Memulai input knowledge
+	Tidak ada note valid
+	MEET-01
+	Meeting List
+	FR-045–FR-047
+	Daftar meeting; waktu; durasi; status; Add Meeting
+	Calendar view
+	Draft dianggap processed
+	Menemukan meeting
+	Navigasi Meeting
+	MEET-02
+	Create Meeting / Raw Draft
+	FR-045–FR-047, FR-051, FR-055
+	Judul; waktu; durasi; draft; relasi; lokasi; label; lampiran
+	Participants; prefill Quick Add
+	Meeting berubah menjadi task; draft hilang
+	Membuat meeting dan draf
+	Add Meeting/Quick Add
+	MEET-03
+	Meeting Conflict Review
+	FR-052–FR-054
+	Daftar benturan; Save Anyway/Edit/Cancel
+	Suggested slot
+	Konflik menghalangi save; task selesai dianggap konflik
+	Mengonfirmasi jadwal bentrok
+	Simpan meeting dengan konflik
+	MEET-04
+	AI Processing
+	FR-056
+	Status proses; raw draft; status AI; back
+	Estimasi waktu
+	AI gagal menghapus draft
+	Mengolah meeting notes dengan AI
+	Process with AI dipilih
+	MEET-05
+	Structured Result Review
+	FR-056, FR-057
+	Raw draft; summary; decisions; action plan; Edit/Reprocess
+	Confidence; version history
+	Hasil AI dianggap final tanpa review
+	Meninjau hasil AI
+	Processing selesai
+	MEET-06
+	Edit Structured Result
+	FR-057
+	Field editable; save/cancel/accept
+	Revert; side-by-side draft
+	Edit mengubah raw draft
+	Menyunting hasil AI
+	Edit pada hasil dipilih
+	MEET-07
+	Action Plan Selection
+	FR-058
+	Action items; pilihan; detail task; Continue/Batal
+	Batch select
+	Item jadi task tanpa pilihan
+	Memilih action plan
+	Convert Action Plan dipilih
+	MEET-08
+	Confirm Create Tasks
+	FR-058, FR-059
+	Ringkasan task; project/General; Confirm/Back
+	Preview jadwal
+	Task duplikat; project invalid
+	Membuat task terkait meeting
+	Continue dari action plan
+	MEET-09
+	Meeting Save / AI Error
+	FR-045–FR-059
+	Error; draft tetap tersedia; retry
+	Export draft
+	AI error memblokir raw draft
+	Fallback manual
+	Save/process/convert gagal
+	MEET-10
+	Quick Add Meeting Interpretation
+	FR-049, FR-050
+	Teks; penanda meeting; shortcut; Accept/Edit/Cancel
+	Conflict preview
+	Meeting menjadi task; shortcut ambigu dipaksa
+	Meninjau shortcut meeting
+	Shortcut meeting dikenali
+	CAP-01
+	Capture Input
+	FR-060
+	Teks/attachment; tipe file; metadata; Capture
+	Paste preview
+	File invalid dianggap tersimpan
+	Menangkap informasi cepat
+	Quick Capture dibuka
+	CAP-02
+	External Channel Capture Received
+	FR-061, FR-062
+	Source platform; isi; metadata; waktu; status
+	Sender metadata
+	Payload invalid diproses
+	Menampilkan capture dari chat
+	Platform terintegrasi mengirim capture
+	CAP-03
+	Capture Preview
+	FR-063
+	Isi; source; waktu; preview; status
+	Open original source
+	Preview mengubah source; media gagal tanpa fallback
+	Meninjau capture
+	Capture berhasil/item dipilih
+	CAP-04
+	Capture Classification
+	FR-064
+	Jenis; label; kelompok; Simpan/Batal
+	Suggested classification
+	Klasifikasi menghapus capture
+	Mengelompokkan capture
+	Classify dipilih
+	CAP-05
+	Capture Inbox
+	FR-065
+	Daftar capture; filter jenis/waktu/status
+	Bulk select; sort
+	Capture gagal tampil ready
+	Meninjau capture belum diproses
+	Navigasi Capture
+	CAP-06
+	Transform Target Picker
+	FR-066
+	Pilihan Task/Note/Resource; preview; Continue/Batal
+	Suggested target
+	Target invalid dipilih
+	Memilih hasil transformasi
+	Process dipilih
+	CAP-07
+	Prefilled Destination Form
+	FR-066
+	Form target; prefill; capture source; Simpan/Batal
+	AI suggestion
+	Prefill dianggap final
+	Memeriksa hasil transformasi
+	Target dipilih
+	CAP-08
+	Confirm Capture Conversion
+	FR-067
+	Ringkasan data; jenis target; Confirm/Back
+	Archive capture
+	Data duplikat; capture dihapus sebelum sukses
+	Membuat data domain
+	Confirm conversion dipilih
+	RES-01
+	Resource Library
+	FR-068, FR-072
+	Daftar resource; metadata dasar; search/filter; Add Resource
+	Collections; grid/list
+	Resource tanpa source tidak ditandai
+	Mencari resource
+	Navigasi Resources
+	RES-02
+	Add Resource
+	FR-068
+	Link/file; tipe; validasi; Simpan/Batal
+	Auto-fetch metadata
+	Link/file invalid tersimpan
+	Membuat resource
+	Add Resource dipilih
+	RES-03
+	Resource Metadata Editor
+	FR-069
+	Judul; tipe; author; label; deskripsi; source
+	Cover; custom metadata
+	Source berubah diam-diam
+	Mengedit metadata
+	Edit Metadata dipilih
+	RES-04
+	Resource Detail / Preview
+	FR-071, FR-073, FR-074
+	Metadata; preview/source; status; linked context
+	Highlights; notes
+	Source unavailable tidak ditandai
+	Membuka resource
+	Resource dipilih
+	RES-05
+	Collection Picker
+	FR-070
+	Kategori/collection; Apply/Batal
+	Create collection
+	Resource hilang saat collection dihapus
+	Mengelompokkan resource
+	Collection dipilih
+	RES-06
+	Link Resource to Context
+	FR-071
+	Pilihan project/task/note; search; Apply/Batal
+	Suggested relation
+	Target invalid/link duplikat
+	Menghubungkan resource
+	Link dipilih
+	RES-07
+	Resource Search Results
+	FR-072
+	Query; filter; hasil
+	Saved search
+	Resource di luar akses tampil
+	Mencari resource
+	Search digunakan
+	RES-08
+	Resource Status Update
+	FR-074
+	Status baca/simpan/arsip; Simpan/Batal
+	Status history
+	Archive menghapus resource
+	Mengubah status resource
+	Status dipilih
+	CAL-01
+	Calendar Integration Setup
+	FR-075
+	Provider; permission; Connect; status
+	Provider comparison
+	Connected sebelum authorization
+	Menghubungkan kalender
+	Calendar dibuka tanpa koneksi
+	CAL-02
+	Calendar Authorization Result
+	FR-075
+	Provider; hasil authorization; Retry/Back
+	Revoke access
+	Token tampil; gagal dianggap connected
+	Menyelesaikan authorization
+	Callback provider diterima
+	CAL-03
+	Calendar Sync Settings
+	FR-076
+	Calendar tujuan; rules; sync direction; Save/Sync Now
+	Conflict policy
+	Rule invalid tersimpan
+	Mengatur sinkronisasi
+	Setup selesai/Settings dipilih
+	CAL-04
+	Integrated Agenda
+	FR-077, FR-078
+	Event eksternal; meeting; task/subtask terjadwal; filter periode
+	List view; drag reschedule
+	Event stale tidak ditandai; item tanpa waktu diberi slot
+	Meninjau agenda terpadu
+	Calendar/agenda dibuka
+	CAL-05
+	Reschedule Review
+	FR-077, FR-079
+	Perubahan; source; konflik; Confirm/Batal
+	Suggested free time
+	Perubahan eksternal tanpa konfirmasi
+	Meninjau reschedule
+	Item agenda diedit/dragged
+	CAL-06
+	Sync In Progress / Result
+	FR-077, FR-079
+	Status; sukses/gagal; waktu; retry
+	Detail per item
+	Item gagal disebut synced; event duplikat
+	Menjalankan sync
+	Sync Now/perubahan jadwal
+	CAL-07
+	Sync Status Detail
+	FR-080
+	Last sync; provider; status; error
+	History; error-log link
+	Error disembunyikan
+	Meninjau status sync
+	Status sync dipilih
+	ADMIN-01
+	Admin Dashboard Summary
+	FR-081
+	Status layanan/integrasi; alerts; navigasi admin
+	Metrics; aktivitas terbaru
+	Non-admin mengakses; unknown disebut healthy
+	Pusat operasi admin
+	Admin membuka dashboard
+	ADMIN-02
+	Infrastructure Panel
+	FR-082
+	Status sistem, Hermes, 9Router, Oh My Pi, VPS, workers, scheduler
+	Resource usage; refresh
+	Service unavailable disebut healthy; secret tampil
+	Memantau infrastruktur
+	Infrastructure dipilih
+	ADMIN-03
+	Service Control Confirmation
+	FR-083, FR-084
+	Target; start/stop/restart; risiko; Confirm/Batal
+	Maintenance reason
+	Operasi berjalan sebelum confirm
+	Mengontrol layanan aman
+	Service action dipilih
+	ADMIN-04
+	Integration Center
+	FR-085–FR-087
+	Provider; status; Configure/Test/Disconnect
+	Scope; quota; last sync
+	Secret tampil; disconnected dianggap connected
+	Mengelola integrasi
+	Integration Center dibuka
+	ADMIN-05
+	Integration Configuration
+	FR-085
+	Provider; authorization/config; rules; Save/Test/Batal
+	Retry policy
+	Credential invalid/secret tersimpan plaintext
+	Menyimpan konfigurasi
+	Configure dipilih
+	ADMIN-06
+	Integration Test Result
+	FR-086
+	Hasil test; waktu; error aman; Retry/Back
+	Correlation ID
+	Test gagal dianggap connected
+	Menguji koneksi
+	Test Connection dipilih
+	ADMIN-07
+	Event Log
+	FR-088
+	Event user/system/agent/integration; waktu; filter/search
+	Export; retention
+	Log dapat diedit; data sensitif terlihat
+	Meninjau aktivitas
+	Event Log dibuka
+	ADMIN-08
+	Error Log Detail
+	FR-089
+	Source; waktu; konteks; detail teknis
+	Suggested remediation
+	Secret/data privat tampil
+	Mendiagnosis error
+	Error dipilih
+	ADMIN-09
+	Backup Center
+	FR-090, FR-091
+	Riwayat; status; scope; Run Backup; Schedule
+	Checksum; retention
+	Backup belum tervalidasi disebut sukses
+	Menjalankan backup
+	Backup Center dibuka
+	ADMIN-10
+	Backup Running / Result
+	FR-090, FR-091
+	Progress; scope; hasil; retry
+	Manifest
+	Partial backup disebut complete
+	Meninjau hasil backup
+	Backup dijalankan/terjadwal
+	ADMIN-11
+	Restore Backup Selection
+	FR-092, FR-093
+	Daftar backup valid; scope; Select/Continue
+	Preview; checksum
+	Backup invalid dipilih
+	Memilih backup restore
+	Restore dipilih
+	ADMIN-12
+	Restore Confirmation / Result
+	FR-092, FR-093
+	Backup; dampak; Confirm/Batal; status
+	Maintenance mode
+	Restore tanpa konfirmasi
+	Menjalankan restore
+	Continue dari pemilihan backup
+	ADMIN-13
+	Security Configuration
+	FR-094, FR-095
+	Authentication/session/security settings; Save; audit
+	Timeout; retention
+	Perubahan invalid diterapkan; non-admin akses
+	Mengatur keamanan
+	Security dibuka
+	ADMIN-14
+	Advanced Operation Warning / Result
+	FR-096
+	Deskripsi; risiko; target; handoff SSH; log/status
+	Command reference
+	Operasi kompleks dijalankan di panel tanpa dukungan
+	Mengarahkan operasi lanjutan aman
+	Advanced Operation dipilih
+	
+
+Tech Stack dan Software Architecture
+Tech Stack
+Area
+	Teknologi
+	Peran
+	Frontend
+	TypeScript + React + Vite
+	Membangun antarmuka sistem yang responsif, component-based, dan mudah dipelihara.
+	Backend
+	Go
+	Menyediakan API, authentication, application logic, dan integrasi eksternal.
+	Database
+	PostgreSQL
+	Menyimpan data inti sistem: pengguna, task, project, meeting, knowledge metadata, resource, calendar configuration, dan audit log.
+	Rekomendasi Supporting Stack
+Area
+	Rekomendasi
+	Alasan
+	API
+	REST API berbasis JSON dengan kontrak OpenAPI
+	Sederhana untuk React dan Go, mudah diuji, serta jelas untuk integrasi.
+	File Storage
+	S3-compatible object storage
+	Memisahkan file dari database dan mudah dipindahkan antar-environment.
+	Authentication
+	Secure session berbasis cookie
+	Cocok untuk aplikasi web personal dengan protected routes.
+	Observability
+	Structured logging, health check, audit log, dan error tracking
+	Memudahkan Admin Dashboard menampilkan status, event, error, dan hasil operasi.
+	Testing
+	Vitest untuk frontend, Go test untuk backend, Playwright untuk end-to-end
+	Memastikan flow layar, API, dan integrasi utama bekerja.
+	Database Migration
+	SQL migration versioned
+	Menjaga perubahan schema PostgreSQL tetap aman dan dapat ditelusuri.
+	Pendekatan Arsitektur
+Sistem menggunakan pendekatan modular monolith dengan asynchronous processing.. Satu aplikasi backend Go menangani seluruh API dan business rules, tetapi kode dibagi berdasarkan module domain. Go Workers menangani pekerjaan yang dapat berjalan di belakang layar, seperti sinkronisasi Obsidian, unggah dan parsing Markdown, pemrosesan AI meeting notes, sinkronisasi kalender, serta pembuatan reminder.
+Layer Architecture
+Layer
+	Tanggung Jawab
+	Presentation Layer
+	React pages, UI components, form state, loading state, error state, modal, dan navigasi antar-layar.
+	API Layer
+	Route handler, request validation, session checking, authorization, dan response API.
+	Application Layer
+	Mengatur use case lintas domain, misalnya membuat task dari action plan meeting atau menyinkronkan task terjadwal ke kalender.
+	Domain Layer
+	Menyimpan aturan bisnis inti, seperti project General, pewarisan project subtasks, conflict checking meeting, dan recurrence.
+	Persistence Layer
+	Repository untuk PostgreSQL dan akses metadata file.
+	Processing Layer
+	Worker untuk proses background yang tidak boleh memblokir interaksi pengguna.
+	Integration Layer
+	Adapter untuk AI API, Calendar API, serta sumber Markdown/Obsidian read-only.
+	Cross-Cutting Layer
+	Authentication, session, validation, logging, error handling, audit trail, dan observability.
+	Module Boundary
+Module
+	Tanggung Jawab Utama
+	Authentication
+	Session, protected route, login, logout, dan keamanan akses.
+	Dashboard
+	Ringkasan aktivitas, agenda, project aktif, statistik, dan review.
+	Task
+	Task, subtasks, priority, schedule, reminder, recurrence, pencarian, serta berbagai view.
+	Project
+	Project, General, progres, konfigurasi Kanban, archive, dan pemindahan task.
+	Meeting
+	Meeting mandiri, conflict checking, meeting notes, AI processing, dan action plan.
+	Knowledge
+	Sinkronisasi Obsidian read-only, upload Markdown, pencarian, reader, dan link antarnote.
+	Quick Capture
+	Menangkap informasi dari web atau platform chat dan mengubahnya ke bentuk data domain.
+	Resources / Library
+	Mengelola link, file, metadata, status baca, collection, dan relasi resource.
+	Calendar
+	Koneksi kalender, aturan sync, agenda terpadu, dan status sinkronisasi.
+	Admin
+	Infrastructure, integration, event/error log, backup, restore, dan security configuration.
+	Internal Application Architecture dan Repository Structure
+Struktur repository backend menggunakan Clean Architecture. Pendekatan ini memisahkan aturan bisnis dari framework, database, file storage, AI API, dan integrasi eksternal sehingga setiap module tetap mudah diuji dan dikembangkan.
+
+
+backend/
+├── cmd/
+│   ├── api/                 # Entry point HTTP API
+│   └── worker/              # Entry point background worker
+├── internal/
+│   ├── domain/              # Entity dan business rule inti
+│   │   ├── task/
+│   │   ├── project/
+│   │   ├── meeting/
+│   │   ├── knowledge/
+│   │   └── ...
+│   ├── application/         # Use case dan orchestration lintas domain
+│   ├── interfaces/          # HTTP handler, request/response DTO, middleware
+│   ├── infrastructure/      # PostgreSQL, file storage, AI, calendar, Obsidian adapter
+│   └── platform/            # Config, logging, session, validation, observability
+├── migrations/              # Versioned PostgreSQL migrations
+└── tests/                   # Integration dan end-to-end backend tests
+
+
+Aturan dependensi:
+Interfaces → Application → Domain
+Infrastructure → Application / Domain contracts
+* Domain tidak bergantung pada React, HTTP, PostgreSQL, file storage, maupun layanan AI.
+* Application menjalankan use case, misalnya membuat task dari action plan meeting atau sinkronisasi jadwal.
+* Interfaces menerima request dari frontend dan mengubahnya menjadi input use case.
+* Infrastructure mengimplementasikan kebutuhan teknis seperti repository PostgreSQL, object storage, AI API, Calendar API, dan sumber Obsidian/Markdown.
+* Worker menggunakan use case yang sama dengan API, tetapi menjalankannya secara asynchronous.
+
+
+Frontend juga diorganisasi secara feature-based agar selaras dengan module sistem:
+frontend/src/
+├── app/                     # Routing, provider, application shell
+├── features/                # Task, Project, Meeting, Knowledge, dan module lain
+├── components/              # UI reusable
+├── services/                # API client dan external client
+├── hooks/                   # Shared React hooks
+├── lib/                     # Utility dan helper
+└── types/                   # Shared TypeScript types
+
+
+________________
+Referensi
+Referensi
+	Kategori
+	Deskripsi penggunaan dan hal yang dipelajari
+	Craft Learn
+	Knowledge workspace / dokumentasi
+	Menggunakan struktur dokumentasi yang rapi, navigasi yang jelas, hierarchy konten yang kuat, serta tampilan yang mudah dipindai.
+	Hostinger
+	UI References
+	Menggunakan clean UI references melalui website
+	Fanout
+	Knowledge Workspace
+	Menggunakan struktur dokumentasi yang rapi, navigasi yang jelas, hierarchy konten yang kuat, serta tampilan yang mudah dipindai.
+	Fayazara
+	Personal website / visual reference
+	Referensi arah personal branding, komposisi visual, dan cara menyajikan identitas personal melalui website.
+	Chaitanya Bajpai
+	Portfolio personal
+	Menggabungkan personal identity, portfolio, storytelling, dan presentasi karya dalam satu pengalaman website.
+	Curr
+	Portfolio / creative website
+	Referensi untuk layout editorial, presentasi karya, whitespace, dan interaksi yang memberi karakter pada personal website.
+	Syed Subhan
+	Portfolio personal
+	Menggunakan struktur personal portfolio yang fokus pada profil, karya, dan navigasi yang ringkas.
+	iBuild
+	Personal website / visual reference
+	Referensi untuk eksplorasi visual, personal presentation, dan cara membangun kesan website yang khas.
+	Nooc
+	Personal / creative website
+	Menjadi referensi untuk pendekatan visual yang personal, storytelling, dan penggunaan motion atau transisi dalam pengalaman browsing.
+	Huly
+	Product / workspace website
+	Referensi untuk struktur product website, komunikasi fitur, layout aplikasi, dan cara menyajikan workspace yang kompleks agar tetap mudah dipahami.
+	Pankaj
+	Personal website / visual reference
+	Referensi tambahan untuk arah visual, portfolio presentation, dan pola interaksi pada website personal.
+	Scroll World
+	Experimental web / interaction
+	Referensi untuk pengalaman scrolling, world-building, dan interaksi visual yang membuat halaman terasa eksploratif.
+	Curated Design
+	Web design gallery
+	Kumpulan inspirasi layout, composition, visual hierarchy, dan pola desain website modern.
+	Designer.xyz
+	Web design inspiration
+	Referensi eksplorasi visual untuk layout, typography, landing page, dan presentasi desain.
+	Landing Love
+	Landing page gallery
+	Referensi untuk hero section, storytelling, value proposition, struktur halaman awal, dan penyusunan CTA.
+	SaaSpo
+	SaaS website gallery
+	Referensi untuk struktur website produk, penyajian fitur, feature sections, value proposition, dan komunikasi manfaat produk.
+	Navbar Gallery
+	Navigation pattern
+	Referensi pola navbar, navigasi desktop/mobile, menu behavior, dan cara membangun information architecture yang mudah dipahami.
+	CTA Gallery
+	CTA pattern
+	Referensi penempatan dan penyajian call-to-action agar tetap jelas tanpa mengganggu alur membaca konten.
+	App Motion
+	Motion design
+	Referensi motion, transition, timing, dan feedback yang dapat membantu orientasi pengguna tanpa menjadi dekorasi berlebihan.
+	Mobbin
+	Mobile UI pattern
+	Referensi pola mobile interaction, responsive behavior, navigation, onboarding, dan detail UI pada perangkat kecil.
+	Rebrand Gallery
+	Brand identity
+	Referensi identitas visual, sistem warna, typography, imagery, dan cara menerapkan brand secara konsisten di berbagai halaman.
+	Hugeicons
+	Icon library
+	Referensi gaya iconography dan konsistensi ikon untuk navigasi, action, card, dan fitur aplikasi.
+	Component Gallery
+	Design system
+	Referensi komponen UI, variasi pattern, dan cara membangun sistem komponen yang konsisten.
+	Visual Vault
+	Visual / background reference
+	Referensi background, texture, visual accent, dan material visual yang dapat digunakan secara selektif untuk memperkuat identitas website.
+	Premium AI Backgrounds
+	Background / visual direction
+	Referensi eksplorasi background dan visual atmosphere untuk landing page atau area tertentu, dengan tetap menjaga keterbacaan konten.
+	Infinify Design System / Atomic Design UI Kit
+	Design system / UI kit
+	Referensi struktur design system, atomic components, hubungan antar-komponen, dan penyusunan UI kit yang konsisten.
+	Canva Font Combination
+	Typography
+	Referensi kombinasi font untuk membangun personal identity dan membedakan heading, body text, label, serta elemen pendukung.
+	Gradient Reference
+	Color / gradient
+	Referensi penggunaan gradient sebagai accent atau pembentuk depth visual pada landing page dan elemen brand.
+	Emil Design Engineering
+	Design engineering
+	Referensi kualitas detail visual, interaction, spacing, polish, dan penerjemahan desain ke implementasi.
+	Make Interfaces Feel Better
+	Interaction quality
+	Referensi feedback, micro-interaction, empty state, loading state, dan detail kecil yang membuat interface terasa matang.
+	12 Principles of Animation
+	Animation
+	Referensi dasar motion, timing, easing, continuity, dan penggunaan animasi untuk memperjelas perubahan state.
+	Fixing Accessibility
+	Accessibility
+	Referensi untuk menjadikan keyboard navigation, contrast, semantic structure, focus state, dan readable content sebagai bagian dari kualitas website.
+	shadcn
+	UI component implementation
+	Referensi pendekatan komponen UI yang modular, dapat dikustomisasi, dan tetap memiliki struktur design system.
+	Vercel React Best Practices
+	Frontend engineering
+	Referensi praktik React, struktur aplikasi, performa rendering, dan pola implementasi frontend.
+	React Doctor
+	Frontend quality
+	Referensi pemeriksaan kualitas dan potensi masalah pada implementasi React.
+	Vitest
+	Testing
+	Referensi tooling untuk unit test dan integration test pada aplikasi web.
+	pnpm
+	Package management
+	Referensi pengelolaan dependency dan workflow package manager untuk project web.
+	Playwright CLI
+	Browser verification
+	Referensi pengujian browser dan end-to-end verification. URL sumber dipertahankan sesuai input awal dan perlu dilengkapi apabila alamat resminya tersedia.

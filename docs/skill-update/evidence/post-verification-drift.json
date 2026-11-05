@@ -1,0 +1,99 @@
+{
+  "observed_at": "2026-11-04T09:44:41.376114+07:00",
+  "tested_snapshot_at": "2026-11-04T09:43:28.349711+07:00",
+  "skill_final_bytes_still_match": true,
+  "consumer_snapshot_is_current": false,
+  "consumer_changes_after_run": {
+    "backend/modules/knowledge/markdown.go": {
+      "tested": {
+        "bytes": 6438,
+        "sha256": "35af02c2887f1bb17f11cf554c18d37827aaf40ba55e268da2834891e002cf30"
+      },
+      "observed_now": {
+        "bytes": 6613,
+        "sha256": "6bd5663476904546f1a6af3984d082c78dcb2cffeee5a01a5159e442efc4c12d"
+      }
+    },
+    "backend/modules/knowledge/package.go": {
+      "tested": {
+        "bytes": 15034,
+        "sha256": "f26db6b3b2382f4bd4b256b3bf1adad48f3d37a7b5a67110cf99b693d20fc9ac"
+      },
+      "observed_now": {
+        "bytes": 15509,
+        "sha256": "07740e4a59b77666c39f17463341f43f548a5686570915db0916ec437d117929"
+      }
+    },
+    "backend/modules/knowledge/scanner.go": {
+      "tested": {
+        "bytes": 14238,
+        "sha256": "979cdeee5b540258d89416b17bae0178c02f662aa684513ec308fc4a50d7da8a"
+      },
+      "observed_now": {
+        "bytes": 14831,
+        "sha256": "20830b9c1a366abd5ce08824e471517798788eb03675049203915f0b5f457f00"
+      }
+    },
+    "frontend/src/features/knowledge/knowledge.css": {
+      "tested": {
+        "bytes": 7221,
+        "sha256": "54e0e697ba9b9c40869e7e44ee6f2133633bd3c1864138df9ecd76fad8dd1432"
+      },
+      "observed_now": {
+        "bytes": 7460,
+        "sha256": "2b75c908e06bbdbe2ff92e5ca50e57f4edeffe7cc181251bdbe292c1d2440c3c"
+      }
+    },
+    "frontend/src/main.tsx": {
+      "tested": {
+        "bytes": 345,
+        "sha256": "f73b16e3d2bceae3dc828035c0f77c2480dbda9a4f04189eed57e19c4d02fe0f"
+      },
+      "observed_now": {
+        "bytes": 590,
+        "sha256": "b5eb9fb5b15ceb0bb3940def9abda06c1e0f6dce93bd974bea3f820667ac8fbf"
+      }
+    },
+    "backend/modules/knowledge/model.go": {
+      "tested": {
+        "bytes": 3067,
+        "sha256": "de80384e18936994396f2d1fe5a43959e9a2f38c4645ec70116c17b9a6ddf1ae"
+      },
+      "observed_now": {
+        "bytes": 3618,
+        "sha256": "6c1930b627d3f32a6627a568d3fef28ad8c01db3ffe0d1d156e1ab1a34ab7bcc"
+      }
+    },
+    "frontend/package.json": {
+      "tested": {
+        "bytes": 1404,
+        "sha256": "8811a8cc45468c9e036fc03f12f6cdbc04840bc3745d5da46fb34121f9646454"
+      },
+      "observed_now": {
+        "bytes": 1466,
+        "sha256": "9d09390c7abc08ea62d9c611b82ecb150f85513aa5d563caf64c8079f3c76ce1"
+      }
+    },
+    "backend/modules/knowledge/http.go": {
+      "tested": {
+        "bytes": 9207,
+        "sha256": "cd3ae97b87ca9cb942bd7034340972a3e6e17ea84a100f0585047ded0af45511"
+      },
+      "observed_now": {
+        "bytes": 9432,
+        "sha256": "49b3e85f048584202bddb02f7fd548e4480be78b948357721489c4ea67c2df04"
+      }
+    },
+    "frontend/src/App.tsx": {
+      "tested": {
+        "bytes": 28643,
+        "sha256": "a83aea2dc25b73da280661fc6de1772de875f15bcb8657c115796d4e7922ec72"
+      },
+      "observed_now": {
+        "bytes": 28456,
+        "sha256": "e8d5ee289b6241a7cb2bde1995253214bd639299c6bc73457afd1c3c569eb639"
+      }
+    }
+  },
+  "limitation": "Concurrent application work changed consumer bytes after successful verification. Results remain pinned characterization of the recorded snapshot, not acceptance of the current application. Rerun after consumer work stabilizes."
+}

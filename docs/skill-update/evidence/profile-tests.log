@@ -1,0 +1,14 @@
+test_corrected_knn_is_not_silently_flattened (test_profile.HorusProfileTests.test_corrected_knn_is_not_silently_flattened) ... ok
+test_example_has_stable_h2_h3_mapping (test_profile.HorusProfileTests.test_example_has_stable_h2_h3_mapping) ... ok
+test_fenced_directives_do_not_satisfy_display_requirement (test_profile.HorusProfileTests.test_fenced_directives_do_not_satisfy_display_requirement) ... ok
+test_generic_template_is_unchanged_and_passes_subset (test_profile.HorusProfileTests.test_generic_template_is_unchanged_and_passes_subset) ... ok
+test_graph_order_uses_ready_entry_then_array_order (test_profile.HorusProfileTests.test_graph_order_uses_ready_entry_then_array_order) ... ok
+test_heading_and_directive_mutations (test_profile.HorusProfileTests.test_heading_and_directive_mutations) ... ok
+test_outline_mutations (test_profile.HorusProfileTests.test_outline_mutations) ... ok
+test_parallel_outline_is_rejected (test_profile.HorusProfileTests.test_parallel_outline_is_rejected) ... ok
+test_title_edit_preserves_identity_and_fenced_code_is_not_navigation (test_profile.HorusProfileTests.test_title_edit_preserves_identity_and_fenced_code_is_not_navigation) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.030s
+
+OK

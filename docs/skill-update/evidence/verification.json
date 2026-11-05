@@ -1,0 +1,641 @@
+{
+  "verified_at": "2026-11-04T09:43:28.349711+07:00",
+  "self_check_only": true,
+  "passed": true,
+  "inputs_stable_during_run": true,
+  "protected_inputs_unchanged_since_pre_edit": {
+    "generic_template": true,
+    "corrected_knn": true,
+    "original_forward": true,
+    "archive": true
+  },
+  "consumer_version": "0.1.0",
+  "consumer_revision": "074158d51988ac44175bc244409bfe1308fea0a3",
+  "commands": [
+    {
+      "name": "revision",
+      "command": [
+        "rtk",
+        "proxy",
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/revision.log"
+    },
+    {
+      "name": "python-version",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "--version"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/python-version.log"
+    },
+    {
+      "name": "profile-tests",
+      "command": [
+        "rtk",
+        "proxy",
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/skill-update",
+        "-p",
+        "test_profile.py",
+        "-v"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/profile-tests.log"
+    },
+    {
+      "name": "profile-example",
+      "command": [
+        "rtk",
+        "proxy",
+        "python",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow/scripts/check_horus_profile.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow/assets/examples/horus-materi"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/profile-example.log"
+    },
+    {
+      "name": "skill-validator",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "/home/raulin/.codex/skills/.system/skill-creator/scripts/quick_validate.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/skill-validator.log"
+    },
+    {
+      "name": "consumer-tests",
+      "command": [
+        "rtk",
+        "proxy",
+        "node_modules/.bin/vitest",
+        "run",
+        "--config",
+        "docs/skill-update/vitest.config.ts"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/consumer-tests.log"
+    },
+    {
+      "name": "generic-contract",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/tools/check_contract.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow/assets/templates/note-package",
+        "--output",
+        "/home/raulin/.t3/projects/quatro-knowledge-management-system/docs/skill-update/evidence/generic-contract.json"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/generic-contract.log",
+      "assertions": 200,
+      "failures": 0
+    },
+    {
+      "name": "knn-contract",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/tools/check_contract.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/rewrite-forward-v2/package",
+        "--output",
+        "/home/raulin/.t3/projects/quatro-knowledge-management-system/docs/skill-update/evidence/knn-contract.json"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/knn-contract.log",
+      "assertions": 184,
+      "failures": 0
+    },
+    {
+      "name": "example-contract",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/tools/check_contract.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow/assets/examples/horus-materi",
+        "--output",
+        "/home/raulin/.t3/projects/quatro-knowledge-management-system/docs/skill-update/evidence/example-contract.json"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/example-contract.log",
+      "assertions": 169,
+      "failures": 0
+    },
+    {
+      "name": "skill-tree-contract",
+      "command": [
+        "rtk",
+        "proxy",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/.venv/bin/python",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/audit-learning-workflow-2026-10-30/tools/check_contract.py",
+        "/home/raulin/Documents/Codex/2026-10-29/files-pasted-by-the-user-baik/outputs/learning-workflow",
+        "--output",
+        "/home/raulin/.t3/projects/quatro-knowledge-management-system/docs/skill-update/evidence/skill-tree-contract.json",
+        "--tree"
+      ],
+      "cwd": "/home/raulin/.t3/projects/quatro-knowledge-management-system",
+      "exit_status": 0,
+      "log": "evidence/skill-tree-contract.log",
+      "assertions": 102,
+      "failures": 0
+    }
+  ],
+  "final": {
+    "skill": {
+      ".obsidian/app.json": {
+        "bytes": 2,
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      ".obsidian/appearance.json": {
+        "bytes": 2,
+        "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      ".obsidian/core-plugins.json": {
+        "bytes": 666,
+        "sha256": "79985eff638a8a3f7fe2946dca1ed0872116d31028bb1498b0efb7ac4e11077b"
+      },
+      ".obsidian/workspace.json": {
+        "bytes": 5313,
+        "sha256": "82847427ea26bcc7ac6b84613c816baf2b0f9b73d0dca86d3f71a4c67ad70e48"
+      },
+      "SKILL.md": {
+        "bytes": 12100,
+        "sha256": "cf236a78f929a65070ade9ac5d1405f819517ec9cf767564fad309a70d109e71"
+      },
+      "assets/branding/Stiker-IF.png": {
+        "bytes": 1958529,
+        "sha256": "08cda4ccafd8ef13fd295388c2e7c6048c759e22c024e082a2431997e19157c6"
+      },
+      "assets/examples/horus-materi/content-package.json": {
+        "bytes": 218,
+        "sha256": "4b61e80bc833cdd0127cdcb171218bab147aea2e5dbb28550f5e69ac96801733"
+      },
+      "assets/examples/horus-materi/graph.json": {
+        "bytes": 1819,
+        "sha256": "31f09d02238698e5543f5a495be13c375bf4af3360d87a62af722fb2acf4cc6a"
+      },
+      "assets/examples/horus-materi/index.md": {
+        "bytes": 2463,
+        "sha256": "2db69dbeb94120e3a3e5513ee2a6bde9984393d4013c3633264557f74c0d7d0d"
+      },
+      "assets/examples/horus-materi/references.json": {
+        "bytes": 593,
+        "sha256": "895d2fcb6b719ce163fdb9c308ac665770e3e880d364138d84941033dfcef69a"
+      },
+      "assets/templates/PROJECT_LOG.md": {
+        "bytes": 1258,
+        "sha256": "3ec725f2f720519c83ba137dbed9876c2fe770eb9491df92f058f58ace003d02"
+      },
+      "assets/templates/PROJECT_STATE.json": {
+        "bytes": 793,
+        "sha256": "133f9778e75d03e685558a492c2226488da1524960ebcbce2a1b8b97ae845c26"
+      },
+      "assets/templates/assignment.json": {
+        "bytes": 560,
+        "sha256": "87f676a4a0fa1c999796cf6e9ddf953ced977ca4553bf0d4a96231c6bc6a1990"
+      },
+      "assets/templates/handoff.json": {
+        "bytes": 421,
+        "sha256": "9a49bacdacf3388748526270196916a82cf66f91ee68945a6e6eb9aa633bd267"
+      },
+      "assets/templates/identitas-sesi.md": {
+        "bytes": 1216,
+        "sha256": "322efc10a951b61aa2b594673dbff0c30b21b987958e3add37404802869a3b78"
+      },
+      "assets/templates/note-package/content-package.json": {
+        "bytes": 410,
+        "sha256": "99290a4db4d9b20773fb6f72a6c7df15dcf8be1ad72135f98905e1202683c19c"
+      },
+      "assets/templates/note-package/demos/process-trace/demo.json": {
+        "bytes": 577,
+        "sha256": "3c6480d4a7509d44903c696dd6c3f879815235a36b6160e4b06716a2ed7b77ca"
+      },
+      "assets/templates/note-package/demos/process-trace/index.html": {
+        "bytes": 2942,
+        "sha256": "597c06681552a708638584280aa2f937355d697a947966ac67bf94a3e2a2650d"
+      },
+      "assets/templates/note-package/diagrams/concept-overview/diagram.json": {
+        "bytes": 497,
+        "sha256": "3fc83d6de34c897c53a26825ed379ba337d8ab7a760038ea3afc686894a8d5d9"
+      },
+      "assets/templates/note-package/diagrams/concept-overview/diagram.svg": {
+        "bytes": 1234,
+        "sha256": "a47d2aa8c75277677efc6500668088bc6263f82fd5ae3e09764ef6bccaa653e5"
+      },
+      "assets/templates/note-package/graph.json": {
+        "bytes": 704,
+        "sha256": "dc066527045587aec5049771d92c507fa7cbc816cca76991e81d8b246d36a527"
+      },
+      "assets/templates/note-package/index.md": {
+        "bytes": 1123,
+        "sha256": "ce1474f965f43f3c81e8321b0eaa3c54d6e6645317463c3d84aca1399cd9994d"
+      },
+      "assets/templates/note-package/references.json": {
+        "bytes": 429,
+        "sha256": "4c258c78e40ed85d720ab614e9a57c2be9c123779b4220783d4ecb2dc0467a7d"
+      },
+      "provenance/catatan-ujian.json": {
+        "bytes": 717,
+        "sha256": "72405956305129251adc586c8a448a0808541cf7398ac1458cf11e61c9f56b5b"
+      },
+      "provenance/learnharness.json": {
+        "bytes": 2470,
+        "sha256": "7b6d42c7e65e7736ef81ecf96d49bf107fc74b5743b818b1792033fcc71bf28b"
+      },
+      "references/content-package.md": {
+        "bytes": 17451,
+        "sha256": "44822870f02a28af925a19013235164b985d2ab651c8c72f7b0c9c2176a1b7e0"
+      },
+      "references/content-quality.md": {
+        "bytes": 15883,
+        "sha256": "192eb77310545f58e1cda4ac7b0898c0da5172854e11e6ce8db2e0e013fb8115"
+      },
+      "references/horus-profile.md": {
+        "bytes": 7438,
+        "sha256": "fddd93389901f3fc596d7452dd1570d0bcd6b7734845f997d8b02f3e11accb5d"
+      },
+      "references/workflow.md": {
+        "bytes": 15727,
+        "sha256": "83e2a80b0090529a3e255a3652fb8bd114921d614d5cc51888545496e4d244d9"
+      },
+      "roles/author.md": {
+        "bytes": 7505,
+        "sha256": "68f747f77df7269e7326b57382961676762f9d14eff1e33073cb138ff9404871"
+      },
+      "roles/demo-builder.md": {
+        "bytes": 4620,
+        "sha256": "9e4e2d2c4624036a8a5514c370cb7a0d0dff5fa736ec5e478b79f21f7209aa98"
+      },
+      "roles/diagram-maker.md": {
+        "bytes": 4169,
+        "sha256": "6d58a54f38f73d298805fbd3714e11a96690227e4ce8f7f985dffe16c250b6c4"
+      },
+      "roles/orchestrator.md": {
+        "bytes": 6740,
+        "sha256": "ceba9bcc60953d420adfa3c5e27bbef38a7dce2eb28bcc3423049679ec9f912f"
+      },
+      "roles/package-reviewer.md": {
+        "bytes": 7711,
+        "sha256": "a01dbd1cb0880545b3dacbed5a3adcf2b5ecc3ed13dbd363d254d294e0881da4"
+      },
+      "roles/pdf-reader.md": {
+        "bytes": 5843,
+        "sha256": "f5a96d240128de226df2a1d128b3251cc2e6dbf8e764f5c7999b78b209848120"
+      },
+      "roles/planner.md": {
+        "bytes": 7935,
+        "sha256": "cfcdd5313fe34b9fa3e95e563f0ef79eef42f06781adaf0f4508730bb140f409"
+      },
+      "roles/researcher.md": {
+        "bytes": 5042,
+        "sha256": "69306ee2445c285e537a2c960f759651a53141a35bf2009c03087cfe73254e4c"
+      },
+      "scripts/check_horus_profile.py": {
+        "bytes": 7700,
+        "sha256": "8f988bf10d7ccd92bd7e56c63c57b2d0c29dbd1456e58bdd44e617b5fd8a1b5c"
+      },
+      "scripts/inspect_sources.py": {
+        "bytes": 1915,
+        "sha256": "4b77324901fe67c74bf88c6ae23572bd5d420a1a83f2638e87946faeb1e16f12"
+      }
+    },
+    "consumer": {
+      "frontend/src/App.tsx": {
+        "bytes": 28643,
+        "sha256": "a83aea2dc25b73da280661fc6de1772de875f15bcb8657c115796d4e7922ec72"
+      },
+      "frontend/src/components/KnowledgeGraph.tsx": {
+        "bytes": 6432,
+        "sha256": "3f1452f594f6c43bda7a671c28c12f20c7d708ac4167d76184a27881a27fd1e9"
+      },
+      "frontend/src/components/knowledge-graph.css": {
+        "bytes": 1618,
+        "sha256": "7fd8d0796c3fb31f69c2373b3a15c237b9bbca5aac745049c8666d054f4091a3"
+      },
+      "frontend/src/features/knowledge/KnowledgeApp.tsx": {
+        "bytes": 17585,
+        "sha256": "25ab0f921d0488bcd4d34475eda09ec682dc21439a22e88a8942519ec84ba09d"
+      },
+      "frontend/src/features/knowledge/api.ts": {
+        "bytes": 2970,
+        "sha256": "0202f8ddb04f5bcec7ac58fa9c2576e63915d28018414bd8faac23f626ffa7d3"
+      },
+      "frontend/src/features/knowledge/catalog.ts": {
+        "bytes": 4704,
+        "sha256": "741a538a6eb8ae3a20a213202e114722b32bd30611fc8ffa12b9a6f682a16263"
+      },
+      "frontend/src/features/knowledge/index.ts": {
+        "bytes": 104,
+        "sha256": "b63c0d1b74741062e644bf0ab5a831676a5d9a8e966e7c10a4795219cdcc198a"
+      },
+      "frontend/src/features/knowledge/knowledge.css": {
+        "bytes": 7221,
+        "sha256": "54e0e697ba9b9c40869e7e44ee6f2133633bd3c1864138df9ecd76fad8dd1432"
+      },
+      "frontend/src/generated/fixtures.json": {
+        "bytes": 34862,
+        "sha256": "6157184b1ec1c19026bc97ef2fc60980c487e5bdf44074c46f74f485bc26cb28"
+      },
+      "frontend/src/main.tsx": {
+        "bytes": 345,
+        "sha256": "f73b16e3d2bceae3dc828035c0f77c2480dbda9a4f04189eed57e19c4d02fe0f"
+      },
+      "frontend/src/markdown.ts": {
+        "bytes": 39,
+        "sha256": "44e99fb2acc5f98e299c1607f50a5b7c26f921a751a971a11b6c0d2836fda35b"
+      },
+      "frontend/src/model.ts": {
+        "bytes": 40,
+        "sha256": "26dd9d5489c2e4e70a638cd51533c65575cbbdaaaef432351d641bf217a7cd6f"
+      },
+      "frontend/src/reader-document.tsx": {
+        "bytes": 4665,
+        "sha256": "e8a689c2586581e1f4e48841b1f08923c9412a3e3010b40bee77e305b89ae4d4"
+      },
+      "frontend/src/reference-fonts.css": {
+        "bytes": 156354,
+        "sha256": "9dad6407a6660933deafee9921d8572bf1235e0680f7aa5cc3a8c83b5d0e5c87"
+      },
+      "frontend/src/reference-viewer.css": {
+        "bytes": 5095,
+        "sha256": "9cc4a96b0c46324580b9130ad18296cdd508b4a1d86203d8984dd45620e4f59a"
+      },
+      "frontend/src/shell.css": {
+        "bytes": 13398,
+        "sha256": "b563d1371ea332fa1533c1000226a40b968f328e9bf602ff26c671cd910607d9"
+      },
+      "frontend/src/showcase-folder.svg": {
+        "bytes": 490,
+        "sha256": "167a1c4a122d39c63fb33973553598b94762703f85f6e85d3449187bfa733e9e"
+      },
+      "frontend/src/showcase-renderer.tsx": {
+        "bytes": 11022,
+        "sha256": "77ce009143ba6f213cec15069c3c18eb45efa0920add23c059f2838ba0985a10"
+      },
+      "frontend/src/showcase.md": {
+        "bytes": 7021,
+        "sha256": "dd7c4ab35e965b094ee114674b9a6c1cc657eb5617bebda756ba8d0670728837"
+      },
+      "frontend/src/styles.css": {
+        "bytes": 14156,
+        "sha256": "bed029e21cbf52f402525d7ac2533d643b76f580483aa989f30d2613ef456f8d"
+      },
+      "frontend/src/vite-env.d.ts": {
+        "bytes": 38,
+        "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+      },
+      "frontend/scripts/build-fixtures.ts": {
+        "bytes": 1580,
+        "sha256": "9c28440925dd0709e3ec2b4d7205468eb2337716cece11335f81f2cad04f5688"
+      },
+      "frontend/scripts/import-package.ts": {
+        "bytes": 67,
+        "sha256": "71f8a4c8fc41f5d97ada91257a5162f6f47931099848e536df71be2a85728889"
+      },
+      "backend/modules/knowledge/README.md": {
+        "bytes": 725,
+        "sha256": "3de917d41a363e3990d02e9ee31c9b3d6d336930f8f90c4cb4dff34e76e879d0"
+      },
+      "backend/modules/knowledge/http.go": {
+        "bytes": 9207,
+        "sha256": "cd3ae97b87ca9cb942bd7034340972a3e6e17ea84a100f0585047ded0af45511"
+      },
+      "backend/modules/knowledge/import-package.ts": {
+        "bytes": 22325,
+        "sha256": "1719727abacb87d83341e5ad0b433c803cfc281dcca9940f6522dba2a029f326"
+      },
+      "backend/modules/knowledge/markdown.go": {
+        "bytes": 6438,
+        "sha256": "35af02c2887f1bb17f11cf554c18d37827aaf40ba55e268da2834891e002cf30"
+      },
+      "backend/modules/knowledge/model.go": {
+        "bytes": 3067,
+        "sha256": "de80384e18936994396f2d1fe5a43959e9a2f38c4645ec70116c17b9a6ddf1ae"
+      },
+      "backend/modules/knowledge/package.go": {
+        "bytes": 15034,
+        "sha256": "f26db6b3b2382f4bd4b256b3bf1adad48f3d37a7b5a67110cf99b693d20fc9ac"
+      },
+      "backend/modules/knowledge/scanner.go": {
+        "bytes": 14238,
+        "sha256": "979cdeee5b540258d89416b17bae0178c02f662aa684513ec308fc4a50d7da8a"
+      },
+      "shared/knowledge-catalog.ts": {
+        "bytes": 1197,
+        "sha256": "376c9fe1ab7c9993588ec5fa8d14358bbe5c6636e340fccb1ee27f57bd343bf0"
+      },
+      "shared/knowledge.ts": {
+        "bytes": 2219,
+        "sha256": "5c6bf6ff319ba7545cafbd8050ae4882805ad2e4c5ebc8f27c7590e0b43346c1"
+      },
+      "shared/markdown.ts": {
+        "bytes": 1025,
+        "sha256": "bca17ab5a362e9bd69236668a461abd1f83cb9b8b06245aaecaef73eb3a088ec"
+      },
+      "frontend/package.json": {
+        "bytes": 1404,
+        "sha256": "8811a8cc45468c9e036fc03f12f6cdbc04840bc3745d5da46fb34121f9646454"
+      },
+      "package-lock.json": {
+        "bytes": 222162,
+        "sha256": "52cae7350339571780f08880b074e11ceb55c931419997ae0ad780802ba4053b"
+      },
+      "frontend/tests/import-package.test.ts": {
+        "bytes": 14393,
+        "sha256": "04a8b8f52fac8a499bcb0bae78394b28e12333f7b34765f76593dd011eab153a"
+      },
+      "frontend/tests/markdown.test.tsx": {
+        "bytes": 7861,
+        "sha256": "1b63e4b7cbf4a1e94a743befd38e8ba14bba798229802d18ff2107d390b05583"
+      },
+      "docs/prototype/SKILL_COMPATIBILITY_AUDIT.md": {
+        "bytes": 14946,
+        "sha256": "fe49f80a1d430f35f119b3eb684cc9afeb5ef09b769c5b76f3dbed8ee5600172"
+      }
+    },
+    "generic_template": {
+      "content-package.json": {
+        "bytes": 410,
+        "sha256": "99290a4db4d9b20773fb6f72a6c7df15dcf8be1ad72135f98905e1202683c19c"
+      },
+      "demos/process-trace/demo.json": {
+        "bytes": 577,
+        "sha256": "3c6480d4a7509d44903c696dd6c3f879815235a36b6160e4b06716a2ed7b77ca"
+      },
+      "demos/process-trace/index.html": {
+        "bytes": 2942,
+        "sha256": "597c06681552a708638584280aa2f937355d697a947966ac67bf94a3e2a2650d"
+      },
+      "diagrams/concept-overview/diagram.json": {
+        "bytes": 497,
+        "sha256": "3fc83d6de34c897c53a26825ed379ba337d8ab7a760038ea3afc686894a8d5d9"
+      },
+      "diagrams/concept-overview/diagram.svg": {
+        "bytes": 1234,
+        "sha256": "a47d2aa8c75277677efc6500668088bc6263f82fd5ae3e09764ef6bccaa653e5"
+      },
+      "graph.json": {
+        "bytes": 704,
+        "sha256": "dc066527045587aec5049771d92c507fa7cbc816cca76991e81d8b246d36a527"
+      },
+      "index.md": {
+        "bytes": 1123,
+        "sha256": "ce1474f965f43f3c81e8321b0eaa3c54d6e6645317463c3d84aca1399cd9994d"
+      },
+      "references.json": {
+        "bytes": 429,
+        "sha256": "4c258c78e40ed85d720ab614e9a57c2be9c123779b4220783d4ecb2dc0467a7d"
+      }
+    },
+    "corrected_knn": {
+      "content-package.json": {
+        "bytes": 220,
+        "sha256": "e41577700924d960f9caf31af8d7783a71fd9f862a50d7b7b37c941604cdca02"
+      },
+      "graph.json": {
+        "bytes": 3580,
+        "sha256": "7c1542fab4685020b79bbd0744f8b155c6233b21c228b72e5bafce759735bdf7"
+      },
+      "index.md": {
+        "bytes": 4685,
+        "sha256": "3374e8c2a0ec60b70277904aa8fcf94754649373330e1d7a2fba95dcc9107324"
+      },
+      "references.json": {
+        "bytes": 727,
+        "sha256": "fadf35f8a272f04a337a631bdd30cd27a4e26b3ec1a1601c76cee558d1578f91"
+      }
+    },
+    "original_forward": {
+      "content-package.json": {
+        "bytes": 324,
+        "sha256": "8968f06a3264144561c425ad1773053359654c5fd5e8db78b4aa091fe674cbf9"
+      },
+      "demos/knn-vote-explorer/demo.json": {
+        "bytes": 592,
+        "sha256": "5141a77b9fdf255bdf6c8e1a0bedfe0af51acb2c19e4258c9a1fc71d2d8433c8"
+      },
+      "demos/knn-vote-explorer/index.html": {
+        "bytes": 3642,
+        "sha256": "861e1cf25a484c92e2f23efc4d70412ac1ce0f024569c3ea2a3ae276c6310d62"
+      },
+      "diagrams/knn-pipeline/diagram.json": {
+        "bytes": 622,
+        "sha256": "f26fa20ec69da2b854bac60acbf8e4373aefc34c8712126010013e48987b8284"
+      },
+      "diagrams/knn-pipeline/diagram.svg": {
+        "bytes": 2180,
+        "sha256": "8b48c20fd491d33030a00bbe4eb325a81da643cfeb0ec25b497e48ea943a7b76"
+      },
+      "diagrams/knn-pipeline/source-map.json": {
+        "bytes": 157,
+        "sha256": "becc3c4c36758c50d3196859e0e60f76b6a021ba247fff693a8c60eb940a9e5a"
+      },
+      "graph.json": {
+        "bytes": 1487,
+        "sha256": "2620089d4defc45f39b3df0b28e6b82fb95218150ab2ca5b8130f3fdaa1a7fd7"
+      },
+      "index.md": {
+        "bytes": 4837,
+        "sha256": "e4499fa3c187dd768c2232665c063aeae9f217d7faa6e4d71a87c693108f852d"
+      },
+      "references.json": {
+        "bytes": 423,
+        "sha256": "62c4ead29b6b82743db9db1eb0a7d127b1940cd4dcb1f793fd92546ddd1c5bdf"
+      }
+    },
+    "horus_example": {
+      "content-package.json": {
+        "bytes": 218,
+        "sha256": "4b61e80bc833cdd0127cdcb171218bab147aea2e5dbb28550f5e69ac96801733"
+      },
+      "graph.json": {
+        "bytes": 1819,
+        "sha256": "31f09d02238698e5543f5a495be13c375bf4af3360d87a62af722fb2acf4cc6a"
+      },
+      "index.md": {
+        "bytes": 2463,
+        "sha256": "2db69dbeb94120e3a3e5513ee2a6bde9984393d4013c3633264557f74c0d7d0d"
+      },
+      "references.json": {
+        "bytes": 593,
+        "sha256": "895d2fcb6b719ce163fdb9c308ac665770e3e880d364138d84941033dfcef69a"
+      }
+    },
+    "archive_sha256": "43d9f06f2bb21d6c5a833d42562ee9407484300664e4e377b943f8dc4d99e67c",
+    "checker_sha256": "8730fcce2f2200ede89e6c7aad94951c67de1ec46131ed80128b5e480d35bf31",
+    "verification_tools": {
+      "verify.py": "a4391ecb5afa6bd5ddc43282e2572d1c8f498a3b49fa6ec1ea17a17b58c84335",
+      "test_profile.py": "f1d8d471dc9ef449cc787f4418e2fde8cf6b64dbff7b3fb3ae5a701da7a26bb0",
+      "consumer.test.tsx": "33468c1b78c6de45955ad7708bd6b02f81759099e383e4a392d41f9269ac14b2",
+      "vitest.config.ts": "b6ae027ea4062dc74eb898714960721f16f69849b7ccfde14b4b475788cdcc2d"
+    }
+  },
+  "skill_changes": {
+    "added": [
+      "assets/examples/horus-materi/content-package.json",
+      "assets/examples/horus-materi/graph.json",
+      "assets/examples/horus-materi/index.md",
+      "assets/examples/horus-materi/references.json",
+      "references/horus-profile.md",
+      "scripts/check_horus_profile.py"
+    ],
+    "modified": [
+      "SKILL.md",
+      "references/content-package.md",
+      "references/workflow.md",
+      "roles/author.md",
+      "roles/orchestrator.md",
+      "roles/package-reviewer.md",
+      "roles/planner.md"
+    ],
+    "removed": []
+  },
+  "skill_tree_sha256": "c4a3e1a608dfcb2338c75537944c7242e7bb4a30cdb4cf783286f4c69fd30eb4",
+  "archive": {
+    "rebuilt": false,
+    "stale": true,
+    "archive_files": 33,
+    "active_files": 39,
+    "different_or_missing": [
+      "SKILL.md",
+      "assets/examples/horus-materi/content-package.json",
+      "assets/examples/horus-materi/graph.json",
+      "assets/examples/horus-materi/index.md",
+      "assets/examples/horus-materi/references.json",
+      "references/content-package.md",
+      "references/horus-profile.md",
+      "references/workflow.md",
+      "roles/author.md",
+      "roles/orchestrator.md",
+      "roles/package-reviewer.md",
+      "roles/planner.md",
+      "scripts/check_horus_profile.py"
+    ]
+  }
+}
