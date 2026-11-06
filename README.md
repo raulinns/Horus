@@ -13,7 +13,7 @@ The Note Viewer prototype is a library and reader for Markdown notes. It runs in
 - One search bar that matches title, content, metadata, folder, and tag.
 - Reader that splits a note into pages at each H2 heading. H3 stays on the parent page.
 - Links between notes keep the note you came from. Source links open when the note lists them.
-- Rendering of tables, callouts, code, math, and images, plus a limited set of Mermaid diagrams.
+- Rendering of tables, callouts, code, and math, plus a limited set of Mermaid diagrams. Local media is not imported yet.
 - Bundled sample content under `content/knowledge/`.
 
 Limits: storage is local to one browser. There is no backend, editing, AI, login, or vault sync yet.
