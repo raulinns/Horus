@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 468" width="780" height="468" role="img" aria-labelledby="t d">
+<title id="t">RBAC pada solusi dvdrental</title>
+<desc id="d">Setiap user login menjadi anggota satu role, dan setiap role menerima privilege pada tabel atau view. mas_der anggota staff_finance yang membaca payment, rental, inventory, film, view_finance_pelanggan, dan view_finance_store serta menulis payment. mike dan jon anggota staff_marketing yang membaca view_marketing_pelanggan. bu_kanzy anggota staff_rental yang membaca dan menulis rental serta mengubah kolom return_date dan last_update. ms_daniel, yang berlaku sampai 2027-05-20, anggota customer_service yang membaca, menulis, dan mengubah rental, membaca film, serta membaca sebagian kolom customer dan mengubah email. ms_lia anggota staff_hr yang membaca view_hr_staff. pak_kingel anggota manager_jerman yang membaca film dan language, menulis melalui view_film_jerman, serta menulis dan menghapus melalui view_bahasa_jerman.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59687d"/></marker></defs>
+<rect x="1" y="1" width="778" height="466" rx="12" fill="#ffffff" stroke="#dce2e9"/>
+<text x="24" y="40" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="start" fill="#59687d">USER LOGIN</text>
+<text x="234" y="40" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="start" fill="#59687d">ROLE</text>
+<text x="454" y="40" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="start" fill="#59687d">OBJEK YANG DIBERI PRIVILEGE</text>
+<rect x="24" y="60" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="89.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">mas_der</text>
+<path d="M194 84L232 84" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="60" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="89.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">staff_finance</text>
+<path d="M404 84L452 84" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="60" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="80" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">payment, rental, inventory, film</text>
+<text x="605.0" y="98" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">view_finance_pelanggan, view_finance_store</text>
+<rect x="24" y="124" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="153.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">mike, jon</text>
+<path d="M194 148L232 148" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="124" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="153.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">staff_marketing</text>
+<path d="M404 148L452 148" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="124" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="153" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">view_marketing_pelanggan</text>
+<rect x="24" y="188" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="217.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">bu_kanzy</text>
+<path d="M194 212L232 212" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="188" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="217.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">staff_rental</text>
+<path d="M404 212L452 212" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="188" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="208" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">rental</text>
+<text x="605.0" y="226" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">sequence rental_rental_id_seq</text>
+<rect x="24" y="252" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="272" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">ms_daniel</text>
+<text x="109.0" y="289" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">berlaku sampai 2027-05-20</text>
+<path d="M194 276L232 276" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="252" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="281.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">customer_service</text>
+<path d="M404 276L452 276" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="252" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="272" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">rental, film, customer per kolom</text>
+<text x="605.0" y="290" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">sequence rental_rental_id_seq</text>
+<rect x="24" y="316" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="345.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">ms_lia</text>
+<path d="M194 340L232 340" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="316" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="345.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">staff_hr</text>
+<path d="M404 340L452 340" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="316" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="345" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">view_hr_staff</text>
+<rect x="24" y="380" width="170" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="109.0" y="409.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">pak_kingel</text>
+<path d="M194 404L232 404" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="234" y="380" width="170" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="319.0" y="409.0" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">manager_jerman</text>
+<path d="M404 404L452 404" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="454" y="380" width="302" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="605.0" y="400" font-family="Inter, system-ui, sans-serif" font-size="14" text-anchor="middle" fill="#18212f">film, language</text>
+<text x="605.0" y="418" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">view_film_jerman, view_bahasa_jerman</text>
+</svg>

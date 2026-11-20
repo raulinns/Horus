@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 772" width="760" height="772" role="img" aria-labelledby="t d">
+<title id="t">Authorization graph sebelum dan sesudah REVOKE CASCADE</title>
+<desc id="d">Panel atas: sebelum pencabutan. DBA memberikan SELECT dengan grant option kepada U1 dan U2. U1 meneruskan kepada U3 dan U5, U2 juga meneruskan kepada U3, dan U3 meneruskan kepada U4. Semua pengguna memegang SELECT. Panel bawah: sesudah REVOKE SELECT FROM U1 CASCADE. Sisi DBA ke U1, U1 ke U3, dan U1 ke U5 hilang. U1 dan U5 tidak lagi memegang SELECT karena tidak ada jalur dari DBA. U3 dan U4 tetap memegang SELECT karena masih ada jalur DBA ke U2 ke U3 ke U4.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59687d"/></marker></defs>
+<rect x="1" y="1" width="758" height="770" rx="12" fill="#ffffff" stroke="#dce2e9"/>
+<text x="24" y="32" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="start" fill="#59687d">SEBELUM PENCABUTAN</text>
+<path d="M380 112L230 150" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M380 112L530 150" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M230 200L380 238" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M530 200L380 238" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M380 288L380 326" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M230 200L110 238" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="316.0" y="64" width="128" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="380.0" y="84" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">DBA</text>
+<text x="380.0" y="101" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">pemilik objek</text>
+<rect x="166.0" y="152" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="230.0" y="172" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U1</text>
+<text x="230.0" y="189" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="466.0" y="152" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="530.0" y="172" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U2</text>
+<text x="530.0" y="189" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="46.0" y="240" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="110.0" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U5</text>
+<text x="110.0" y="277" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="316.0" y="240" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="380.0" y="260" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U3</text>
+<text x="380.0" y="277" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="316.0" y="328" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="380.0" y="348" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U4</text>
+<text x="380.0" y="365" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<path d="M24 392H736" stroke="#dce2e9" stroke-width="1"/>
+<text x="24" y="420" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="start" fill="#59687d">SESUDAH REVOKE SELECT FROM U1 CASCADE</text>
+<path d="M380 500L530 538" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M530 588L380 626" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M380 676L380 714" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="316.0" y="452" width="128" height="48" rx="8" fill="#e9f6f0" stroke="#205c4a" stroke-width="2"/>
+<text x="380.0" y="472" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">DBA</text>
+<text x="380.0" y="489" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">pemilik objek</text>
+<rect x="166.0" y="540" width="128" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="230.0" y="560" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U1</text>
+<text x="230.0" y="577" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">tanpa SELECT</text>
+<rect x="466.0" y="540" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="530.0" y="560" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U2</text>
+<text x="530.0" y="577" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="46.0" y="628" width="128" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="110.0" y="648" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U5</text>
+<text x="110.0" y="665" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">tanpa SELECT</text>
+<rect x="316.0" y="628" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="380.0" y="648" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U3</text>
+<text x="380.0" y="665" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+<rect x="316.0" y="716" width="128" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="380.0" y="736" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">U4</text>
+<text x="380.0" y="753" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">memegang SELECT</text>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "id": "if3140-sistem-basis-data-praktikum",
+  "name": "IF3140 Sistem Basis Data - Praktikum",
+  "version": 3,
+  "noteIdPrefix": "sbdp",
+  "order": {
+    "materials": [
+      "siklus-transaksi-acid",
+      "isolation-level-anomali",
+      "lock-based-protocol",
+      "kontrol-akses-dac-mac-rbac",
+      "otorisasi-sql-postgresql",
+      "access-control-matrix",
+      "function-procedure-trigger-akses",
+      "keamanan-statistik-enkripsi-aplikasi",
+      "cheat-sheet-sql"
+    ],
+    "demos": [
+      "lock-schedule",
+      "grant-graph"
+    ]
+  }
+}
