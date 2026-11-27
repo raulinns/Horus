@@ -1,10 +1,16 @@
 {
   "id": "if2120-probabilitas-statistika",
   "name": "IF2120 Probabilitas dan Statistika",
-  "version": 8,
+  "version": 10,
   "noteIdPrefix": "ps",
   "order": {
-    "materials": ["distribusi-sampel", "estimasi-parameter-populasi"],
+    "materials": [
+      "distribusi-sampel",
+      "estimasi-parameter-populasi",
+      "pengujian-hipotesis",
+      "simple-linear-regression",
+      "cheat-sheet-rumus"
+    ],
     "demos": []
   }
 }
