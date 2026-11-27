@@ -2494,3 +2494,366 @@ Data $D=\{\langle[52,41],0\rangle,\langle[62,58],1\rangle\}$, $b=[0,0,0]$, $\eta
 > Urutan contoh mengubah bobot akhir.
 >
 > Feature berskala puluhan dengan $\eta=0{,}1$ membuat setiap langkah melompat jauh, sehingga satu epoch belum memisahkan kedua kelas.
+
+## Latihan Support Vector Machine
+
+### Soal dari slide
+
+#### Soal 1: dua titik data
+
+Diberikan $x_1=(3,1)$ berkelas $+1$ dan $x_2=(1,1)$ berkelas $-1$. Tentukan $\alpha$, $w$, $b$, persamaan bidang pemisah, margin, lalu klasifikasikan titik $(2{,}5;\,5)$.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> Langkah: dua titik berbeda kelas pasti keduanya support vector, dan kendala $\sum_i\alpha_iy_i=0$ memberi $\alpha_1=\alpha_2=\alpha$.
+>
+> $$
+> w=\alpha_1y_1x_1+\alpha_2y_2x_2=\alpha(x_1-x_2)=\alpha(2,0)
+> $$
+>
+> **(b)**
+>
+> Langkah: kedua titik memenuhi syarat support vector.
+>
+> $$
+> \begin{aligned}
+> w^Tx_1+b&=3w_1+b=1\\
+> w^Tx_2+b&=w_1+b=-1
+> \end{aligned}
+> $$
+>
+> Hasil: $w_1=1$ dan $b=-2$, sehingga $w=(1,0)$ dan $\alpha=0{,}5$.
+>
+> **(c)**
+>
+> Bidang pemisah $x_1-2=0$, dan margin $2/\|w\|=2$.
+>
+> **(d)**
+>
+> Substitusi titik $(2{,}5;\,5)$:
+>
+> $$
+> f=2{,}5-2=0{,}5>0
+> $$
+>
+> Hasil: titik masuk kelas $+1$.
+
+#### Soal 2: pengaruh C dan pemetaan fitur
+
+Jelaskan efek menaikkan $C$ dari 0,1 menjadi 1000 terhadap margin dan risiko overfitting. Kemudian, untuk kelas A dengan $x=1,5$ dan kelas B dengan $x=2,3,4$, cari $\varphi(x)$ agar data terpisah linear dan tentukan batasnya.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> $C$ besar menghukum pelanggaran margin dengan keras, sehingga margin menyempit, hampir tidak ada titik di dalam margin, dan risiko overfitting naik.
+>
+> **(b)**
+>
+> Pilih pemetaan berikut.
+>
+> $$
+> \varphi(x)=\left(x,(x-3)^2\right)
+> $$
+>
+> Hasil: A menjadi $(1,4)$ dan $(5,4)$, sedangkan B menjadi $(2,1)$, $(3,0)$, dan $(4,1)$. Batas $(x-3)^2=2{,}5$ memisahkan keduanya secara linear.
+>
+> Pemetaan lain yang memisahkan data juga benar.
+
+#### Soal 3: banyak model multi-class
+
+Klasifikasi lima kelas diselesaikan dengan multi-class SVM. Berapa banyak model biner pada one-against-all dan one-against-one?
+
+> [!example]- Jawaban
+> Rumus one-against-one:
+>
+> $$
+> \frac{k(k-1)}{2}=\frac{5\cdot4}{2}=10
+> $$
+>
+> Hasil: one-against-all memerlukan 5 model dan one-against-one memerlukan 10 model.
+
+### Latihan tambahan
+
+#### Soal 4: margin dan klasifikasi
+
+Diketahui $w=(2,-1)$ dan $b=1$. Hitung margin dan kelas titik $(0,3)$.
+
+> [!example]- Jawaban
+> Rumus:
+>
+> $$
+> m=\frac{2}{\|w\|}=\frac{2}{\sqrt5}\approx0{,}894
+> $$
+>
+> Substitusi titik:
+>
+> $$
+> f(0,3)=2(0)-3+1=-2<0
+> $$
+>
+> Hasil: titik masuk kelas $-1$.
+
+#### Soal 5: titik yang bukan support vector
+
+Mengapa menghapus data latih yang bukan support vector tidak mengubah model SVM?
+
+> [!example]- Jawaban
+> Data yang bukan support vector memiliki $\alpha_i=0$, sehingga tidak muncul dalam $w=\sum_i\alpha_iy_ix_i$ maupun dalam $f(x)$.
+
+## Latihan Pengukuran Kinerja Model
+
+### Latihan tambahan
+
+#### Soal 1: metrik dari confusion matrix
+
+Diketahui $TP=40$, $FP=10$, $FN=20$, dan $TN=130$. Hitung akurasi, precision, recall, dan F1-score.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> $$
+> \text{Akurasi}=\frac{40+130}{200}=0{,}85
+> $$
+>
+> **(b)**
+>
+> $$
+> \text{Precision}=\frac{40}{40+10}=0{,}80
+> $$
+>
+> **(c)**
+>
+> $$
+> \text{Recall}=\frac{40}{40+20}\approx0{,}667
+> $$
+>
+> **(d)**
+>
+> $$
+> F_1=\frac{2(0{,}8)(0{,}667)}{0{,}8+0{,}667}\approx0{,}727
+> $$
+
+#### Soal 2: uji McNemar
+
+Dua model dibandingkan pada data yang sama. Model pertama benar dan model kedua salah pada 6 kasus, sedangkan kebalikannya terjadi pada 16 kasus. Apakah perbedaannya signifikan pada $\alpha=0{,}01$?
+
+> [!example]- Jawaban
+> Rumus:
+>
+> $$
+> \chi^2=\frac{(b-c)^2}{b+c}
+> $$
+>
+> Substitusi:
+>
+> $$
+> \chi^2=\frac{(6-16)^2}{6+16}=4{,}55
+> $$
+>
+> Hasil: $4{,}55\le6{,}635$, sehingga $H_0$ diterima dan perbedaannya tidak signifikan.
+
+#### Soal 3: threshold dengan biaya kesalahan berbeda
+
+False positive dua kali lebih mahal daripada false negative. Berapa threshold peluang yang meminimalkan biaya harapan?
+
+> [!example]- Jawaban
+> Langkah: prediksi positif hanya bila biaya harapan false positive lebih kecil daripada biaya harapan false negative.
+>
+> $$
+> 2(1-p)<p\iff p>\frac23
+> $$
+>
+> Hasil: threshold naik dari 0,5 menjadi sekitar 0,667.
+
+#### Soal 4: akurasi pada data tidak seimbang
+
+Pada populasi berisi 100 positif dan 900 negatif, classifier A mengenali semua positif tetapi hanya 30% negatif. Classifier B mengenali semua negatif tetapi hanya 30% positif. Hitung akurasi keduanya.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> $$
+> \text{Akurasi}_A=\frac{100+0{,}3\times900}{1000}=0{,}37
+> $$
+>
+> **(b)**
+>
+> $$
+> \text{Akurasi}_B=\frac{0{,}3\times100+900}{1000}=0{,}93
+> $$
+
+## Latihan Bayesian Network dan Naive Bayes
+
+### Latihan tambahan
+
+#### Soal 1: koneksi serial
+
+Pada struktur $A\to B\to C$, apakah $A$ dan $C$ independen jika $B$ tidak diketahui?
+
+> [!example]- Jawaban
+> Tidak. Koneksi serial menjadi independen hanya jika $B$ diketahui.
+
+#### Soal 2: posterior satu feature
+
+Dua kelas memiliki prior 0,5. Diketahui $P(f=1\mid c_1)=0{,}8$ dan $P(f=1\mid c_2)=0{,}3$. Bila teramati $f=1$, hitung posterior $c_1$.
+
+> [!example]- Jawaban
+> Rumus:
+>
+> $$
+> P(c_1\mid f)=\frac{P(f\mid c_1)P(c_1)}{P(f\mid c_1)P(c_1)+P(f\mid c_2)P(c_2)}
+> $$
+>
+> Substitusi:
+>
+> $$
+> P(c_1\mid f)=\frac{0{,}4}{0{,}4+0{,}15}\approx0{,}727
+> $$
+
+#### Soal 3: banyak parameter
+
+Berapa banyak parameter bebas Naive Bayes untuk 10 feature biner dan kelas biner, dibandingkan dengan joint probability distribution penuh?
+
+> [!example]- Jawaban
+> Langkah: prior memerlukan 1 parameter bebas, dan setiap feature memerlukan 2 peluang bersyarat bebas.
+>
+> $$
+> 1+10\times2=21
+> $$
+>
+> Hasil: Naive Bayes memerlukan 21 parameter, sedangkan JPD penuh memerlukan $2^{11}-1=2047$.
+
+#### Soal 4: peluang gabungan dengan chain rule
+
+Dengan CPT contoh ikan, hitung $P(a_3,b_1,x_2,c_3,d_2)$.
+
+> [!example]- Jawaban
+> Rumus:
+>
+> $$
+> P(a_3)P(b_1)P(x_2\mid a_3,b_1)P(c_3\mid x_2)P(d_2\mid x_2)
+> $$
+>
+> Substitusi dari CPT, dengan $P(x_2\mid a_3,b_1)=1-0{,}4$ dan $P(d_2\mid x_2)=1-0{,}6$:
+>
+> $$
+> 0{,}25\cdot0{,}6\cdot0{,}6\cdot0{,}5\cdot0{,}4=0{,}018
+> $$
+>
+> Slide menuliskan 0,012. Periksa kembali CPT pada slide bila hasilnya berbeda.
+
+## Latihan Persiapan Demo Tugas Besar 2
+
+### Pertanyaan alur dan data
+
+#### Soal 1: alur data
+
+Jelaskan alur data dari CSV sampai prediksi pada repo kelompok.
+
+> [!example]- Jawaban
+> Data dibagi 80:20 secara berstrata, lalu data latih dibersihkan. Pipeline di-fit pada data latih dan hanya men-transform data validasi dan uji.
+>
+> Model menghasilkan `predict_proba`, threshold mengubahnya menjadi label, dan `make_submission` menulis CSV.
+
+#### Soal 2: data validasi tidak dibersihkan
+
+Mengapa data validasi dan test tidak dibersihkan dari duplikat dan baris janggal?
+
+> [!example]- Jawaban
+> Setiap baris validasi dan test tetap harus diprediksi.
+>
+> Membuang baris validasi membuat skor tidak jujur, dan membuang baris test membuat submission tidak lengkap.
+
+#### Soal 3: null pada DTL dan Naive Bayes
+
+Bagaimana DTL dan Naive Bayes menangani nilai hilang tanpa imputasi?
+
+> [!example]- Jawaban
+> **(a)**
+>
+> DTL C4.5 memakai bobot pecahan: sampel hilang dikirim ke semua cabang dengan bobot proporsi cabang, dan gain diskalakan dengan proporsi bobot yang diketahui.
+>
+> **(b)**
+>
+> Naive Bayes melewati feature yang hilang. Cara ini setara dengan marginalisasi karena jumlah $P(x_j=v\mid c)$ atas semua $v$ adalah 1.
+
+### Pertanyaan algoritma
+
+#### Soal 4: SMO menjaga kendala
+
+Bagaimana SMO menjaga kendala $\sum_i\alpha_iy_i=0$ dan $0\le\alpha_i\le C$?
+
+> [!example]- Jawaban
+> SMO mengubah dua $\alpha$ sekaligus dengan arah berlawanan sesuai label, yaitu $\alpha_i$ bertambah $y_it$ dan $\alpha_j$ berkurang $y_jt$.
+>
+> Langkah $t$ dipotong agar keduanya tetap di dalam kotak $[0,C]$.
+
+#### Soal 5: SVM tidak memakai semua data
+
+Mengapa SVM kelompok dilatih pada subsampel?
+
+> [!example]- Jawaban
+> Matriks kernel berukuran $n\times n$, sehingga untuk 21.856 baris dibutuhkan sekitar 3,8 GB.
+>
+> SVM dilatih pada subsampel berstrata 4.000 baris, dan baris di luar subsampel dipakai untuk Platt scaling.
+
+#### Soal 6: L1 dibandingkan L2
+
+Apa perbedaan hasil L1 dan L2 pada logistic regression kelompok?
+
+> [!example]- Jawaban
+> L1 menghasilkan 22 dari 34 bobot tepat nol karena soft-threshold memotong bobot kecil, sedangkan L2 tidak menghasilkan bobot nol.
+>
+> Akurasi keduanya hampir sama, yaitu 0,7956 dan 0,7965.
+
+#### Soal 7: model terbaik dan terburuk
+
+Mengapa KNN menjadi model terbaik dan Naive Bayes terburuk?
+
+> [!example]- Jawaban
+> **(a)**
+>
+> KNN membentuk batas keputusan lokal yang nonparametrik sehingga menangkap interaksi antarfeature.
+>
+> Selain itu, pembobotan kolom dengan mutual information mengurangi noise pada jarak.
+>
+> **(b)**
+>
+> Naive Bayes dibatasi asumsi conditional independence yang dilanggar feature berkorelasi, sehingga peluangnya kurang terkalibrasi dan FP-nya paling banyak (522).
+
+### Pertanyaan evaluasi dan bonus
+
+#### Soal 8: arti AUC
+
+Apa arti AUC 0,91 pada KNN kelompok?
+
+> [!example]- Jawaban
+> Ada peluang sekitar 91% model memberi skor lebih tinggi pada pemesanan batal yang dipilih acak daripada pemesanan tidak batal yang dipilih acak.
+
+#### Soal 9: skor Kaggle lebih rendah
+
+Mengapa skor publik Kaggle DTL (0,820) lebih rendah daripada akurasi validasi (0,845)?
+
+> [!example]- Jawaban
+> Metrik leaderboard adalah macro F1, bukan akurasi, dan leaderboard publik hanya memakai sebagian sampel test sehingga ada variasi sampel.
+
+#### Soal 10: cost-sensitive tanpa melatih ulang
+
+Bila false positive dua kali lebih mahal, mengapa model tidak perlu dilatih ulang?
+
+> [!example]- Jawaban
+> Biaya hanya mengubah aturan keputusan.
+>
+> Peluang yang sama cukup digeser threshold-nya ke sekitar 2/3, lalu threshold dipilih dengan meminimalkan $2FP+FN$ pada data validasi.
+
+#### Soal 11: manfaat FISTA dan WSS orde kedua
+
+Apakah FISTA dan working set selection orde kedua menaikkan akurasi?
+
+> [!example]- Jawaban
+> Tidak. Keduanya mempercepat konvergensi ke solusi yang sama:
+>
+> FISTA mencapai jarak $10^{-3}$ dari optimum dalam 10 epoch, sedangkan gradient descent memerlukan 301 epoch.
+>
+> WSS orde kedua memangkas iterasi SMO 3 sampai 6 kali.

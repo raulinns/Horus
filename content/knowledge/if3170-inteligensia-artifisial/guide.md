@@ -14,7 +14,7 @@ title: Panduan IF3170
 
 ## Ringkasan
 
-Materi ini membahas representasi decision tree, proses Decision Tree Learning (DTL) beserta isu-isunya, serta klasifikasi dengan k-Nearest Neighbor (kNN), Linear Regression, dan Logistic Regression. Keempatnya menjawab satu masalah yang sama, yaitu memprediksi nilai atau label data baru dari contoh yang sudah diketahui.
+Materi ini membahas representasi decision tree, proses Decision Tree Learning (DTL) beserta isu-isunya, klasifikasi dengan k-Nearest Neighbor (kNN), Linear Regression, Logistic Regression, Support Vector Machine, dan Naive Bayes, serta cara mengukur kinerja model. Semuanya menjawab satu masalah yang sama, yaitu memprediksi nilai atau label data baru dari contoh yang sudah diketahui.
 
 ## Outline
 
@@ -22,6 +22,10 @@ Materi ini membahas representasi decision tree, proses Decision Tree Learning (D
 2. Decision Tree Learning: ID3, entropy, information gain, overfitting, pruning, continuous attribute, missing value, gain ratio, dan attribute berbiaya.
 3. kNN: kemiripan, distance, majority vote, serta pemilihan hyperparameter.
 4. Linear Regression dan Logistic Regression: least squares, ukuran evaluasi, discriminant function, logistic function, serta training dengan stochastic gradient ascent.
+5. Support Vector Machine: margin maksimum, support vector, bentuk dual, slack variable, kernel, dan multi-class.
+6. Pengukuran Kinerja Model: skema validasi, metrik klasifikasi dan regresi, ROC-AUC, data tidak seimbang, dan uji McNemar.
+7. Bayesian Network dan Naive Bayes: independensi, struktur dan inferensi Bayesian network, d-separation, serta Naive Bayes.
+8. Persiapan Demo Tugas Besar 2: penerapan kelima algoritma pada data pembatalan pemesanan penginapan.
 
 ## Knowledge graph
 

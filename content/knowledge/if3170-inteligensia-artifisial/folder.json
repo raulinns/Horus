@@ -1,14 +1,18 @@
 {
   "id": "if3170-inteligensia-artifisial",
   "name": "IF3170 Inteligensia Artifisial",
-  "version": 13,
+  "version": 14,
   "noteIdPrefix": "if3170",
   "order": {
     "materials": [
       "decision-tree-knn",
       "decision-tree-learning",
       "knn",
-      "linear-logistic-regression"
+      "linear-logistic-regression",
+      "support-vector-machine",
+      "pengukuran-kinerja-model",
+      "bayesnet-naive-bayes",
+      "persiapan-demo-tugas-besar-2"
     ],
     "demos": [
       "id3-entropy-gain",
