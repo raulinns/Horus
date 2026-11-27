@@ -1,5 +1,0 @@
-{
-  "profile": "horus-material/v1",
-  "scope": "offline metadata/reference subset; run full package checks; not runtime/security/content approval",
-  "errors": []
-}

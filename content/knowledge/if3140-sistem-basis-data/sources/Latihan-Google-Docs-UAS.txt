@@ -1,0 +1,180 @@
+Instructions from T1, T2, and T3 arrive in the following order.
+R1(A); R2(A); R3(B); R2(C); R2(B); W1(A); W1(C); C1; C3; W2(B); C2;
+What is the final schedule if the timestamp ordering protocol is implemented by CC Manager?
+Assume that Timestamp (T1,T2,T3)=(1,2,3)
+Periksalah apakah schedule 
+S: R1(X); W2(X); W2(Y); W3(Y); W1(Y); C1; C2; C3; 
+dapat dihasilkan dengan menggunakan Validation-based Protocol. Timestamp transaksi Ti adalah i dan sebelum S dieksekusi timestamp semua item data adalah 0. Jelaskan jawaban Anda.
+Berikut ini adalah urutan kedatangan operasi-operasi dari 4 buah transaksi yang berjalan secara konkuren ke Transaction Manager. Timestamp transaksi Ti adalah i dan sebelum S dieksekusi timestamp semua item data adalah 0.
+R1(A); R2(B); W1(C); R3(D); R4(E); W3(B); W2(C); W4(A); W1(D); C1; C2; C3; C4;
+Apabila protokol konkurensi yang digunakan adalah timestamp ordering protocol, tuliskan schedule yang dihasilkan dari eksekusi urutan operasi di atas. Schedule harus memuat eksekusi operasi (R atau W atau C) dan A apabila ada sebuah transaksi yang harus rollback. Pada saat sebuah transaksi rollback semua instruksi transaksi tersebut hingga saat terjadi rollback akan diprioritaskan untuk dieksekusi kembali. Jelaskan jawaban Anda.
+Periksalah apakah schedule S: R1(X); W2(X); W2(Y); W3(Y); W1(Y); C1; C2; C3; dapat dihasilkan dengan menggunakan protokol-protokol berikut ini. Timestamp transaksi Ti adalah i dan sebelum S dieksekusi timestamp semua item data adalah 0. Jelaskan jawaban Anda.
+Timestamp ordering
+Timestamp ordering with Thomas’ Write Rule
+Validation based
+
+1. Diberikan urutan kedatangan instruksi transaksi T1, T2, dan T3 ke DBMS berikut. Transaksi dimulai tepat sebelum instruksi pertama pada transaksi tersebut.
+Keterangan: R(Q) adalah read data Q dan W(Q) adalah write pada data Q untuk transaksi terkait.
+T1 | T2 | T3
+R(A) |  | 
+ | R(A) | 
+ |  | R(B)
+R(B) |  | 
+ |  | W(C)
+ | W(C) | 
+R(C) |  | 
+commit |  | 
+ | R(D) | 
+ |  | W(B)
+ |  | commit
+ | W(D) | 
+ | commit | 
+Tuliskan langkah-langkah untuk mengeksekusi jadwal di atas sampai semua transaksi tuntas dieksekusi dengan multiversion timestamp ordering protocol dan jelaskan setiap tahapan eksekusi, termasuk versi data yang dihasilkan. Sebutkan dan jelaskan apa yang terjadi pada tiap transaksi: apakah abort atau commit. Jika terjadi abort, jelaskan bagaimana proses rollback dilakukan. Jika dibutuhkan, timestamp (Tx,Ty,Tz) = (1,2,3).
+Asumsikan: Jika terjadi abort yang menyebabkan sebuah transaksi di-rollback, DBMS akan memprioritaskan eksekusi ulang dari instruksi transaksi tersebut hingga bagian instruksi yang menyebabkan abort.
+2. Diberikan urutan kedatangan instruksi transaksi T1, T2, dan T3 ke DBMS berikut. Transaksi dimulai tepat sebelum instruksi pertama pada transaksi tersebut.
+Keterangan: R(Q) adalah read data Q dan W(Q) adalah write pada data Q untuk transaksi terkait.
+T1 | T2 | T3
+R(A) |  | 
+ | R(A) | 
+ |  | R(B)
+R(B) |  | 
+ |  | W(C)
+ | W(C) | 
+R(C) |  | 
+commit |  | 
+ | R(D) | 
+ |  | W(B)
+ |  | commit
+ | W(D) | 
+ | commit | 
+Tuliskan langkah-langkah untuk mengeksekusi jadwal di atas sampai semua transaksi tuntas dieksekusi dengan multiversion two-phase locking protocol dan jelaskan setiap tahapan eksekusi, termasuk versi data yang dihasilkan.
+3. Diberikan urutan kedatangan instruksi transaksi T1, T2, dan T3 ke DBMS berikut. Transaksi dimulai tepat sebelum instruksi pertama pada transaksi tersebut.
+Keterangan: R(Q) adalah read data Q dan W(Q) adalah write pada data Q untuk transaksi terkait.
+Asumsikan nilai dari tiap data di awal A=10; B=20; C=0; D=30
+T1 | T2 | T3
+R(A) |  | 
+ | R(A) | 
+ |  | R(B)
+R(B) |  | 
+ |  | C:=50
+ |  | W(C)
+ | C:=35 | 
+ | W(C) | 
+R(C) |  | 
+commit |  | 
+ | R(D) | 
+ |  | B:=B-0.1*C
+ |  | W(B)
+ |  | commit
+ | D:=0.2*D+A | 
+ | W(D) | 
+ | commit | 
+Tuliskan langkah-langkah untuk mengeksekusi jadwal di atas sampai semua transaksi tuntas dieksekusi dengan snapshot isolation (dengan first-committer wins) dan jelaskan setiap tahapan eksekusi, termasuk versi data yang dihasilkan dan nilai dari tiap data. Sebutkan dan jelaskan apa yang terjadi pada tiap transaksi: apakah abort atau commit. Jika terjadi abort jelaskan bagaimana proses rollback dilakukan. Sebutkan pula versi nilai data di akhir seluruh transaksi.
+
+R1(A); R2(B); R3(C); R1(B); R2(D); R3(A); W2(D); A2; W3(C); C3; W1(A); C1; R2(B); R2(D); W2(D); W2(A); C2;
+Tuliskan isi log hasil eksekusi schedule tersebut. Asumsikan bahwa start dari setiap transaksi dimulai tepat sebelum eksekusi instruksi pertama transaksi tersebut. Nilai A, B, C, dan D sebelum eksekusi schedule adalah A0, B0, C0, dan D0, dan setiap penulisan nilai item X yang semula Xi akan mengubah nilainya menjadi Xi+1.
+<T1 start> / <T2 start> / <T3 start> / <T2, D, D0, D1> / <T2, D, D0> / <T2 abort> / <T3, C, C0, C1> / <T3 commit> / <T1, A, A0, A1> / <T1 commit> / <T2 start> / <T2, D, D0, D1> / <T2, A, A1, A2> / <T2 commit> /  / A =A2, B=B0, C=C1, D=D1
+Berikut ini adalah sebuah schedule yang dihasilkan dari eksekusi konkuren 3 buah transaksi:
+R1(A); R2(B); R3(C); R1(B); R2(D); R3(A); W2(D); A2; W3(C); C3; W1(A); C1; R2(B); R2(D); W2(D); W2(A); C2;
+Apabila checkpoint terakhir terjadi tepat setelah T2 menyelesaikan proses rollback dan terjadi system failure tepat sebelum T2 commit (saat dijalankan kembali setelah abort):
+a. Jelaskan proses recovery yang dilakukan setelah sistem pulih kembali. 
+b. Tuliskan isi log final setelah pemulihan selesai.
+a. Saat Checkpoint:
+log pada checkpoint:
+<T1 start> / <T2 start> / <T3 start> / <T2, D, D0, D1> / <T2, D, D0> / <T2 abort> / <checkpoint {T1, T3}>
+T1 dan T3 masih aktif, T2 telah abort dan rollback selesai, dan nilai D telah dikembalikan menjadi D0.
+Saat system failure:
+Setelah checkpoint, T3 commit, T1 commit, kemudian T2 dijalankan kembali.
+System failure terjadi tepat sebelum T2 melakukan commit, sehingga log terakhir adalah:
+<T3, C, C0, C1> / <T3 commit> / <T1, A, A0, A1> / <T1 commit> / <T2 start> / <T2, D, D0, D1> / <T2, A, A1, A2>
+Redo Phase:
+Undolist = { T1, T3 }
+Log yang ditemukan		Tindakan		Undo-list setelah tindakan
+<T3, C, C0, C1>		Redo C = C1		{T1, T3}
+<T3 commit>			Hapus T3		{T1}
+<T1, A, A0, A1>			Redo A = A1		{T1}
+<T1 commit>			Hapus T1		{ }
+<T2 start>			Tambahkan T2	{T2}
+<T2, D, D0, D1>		Redo D = D1		{T2}
+<T2, A, A1, A2>		Redo A = A2		{T2}
+Undo-list akhir Redo Phase: {T2} → T1 + T3 sudah commit, T2 masih aktif saat system failure.
+Undo Phase:
+Undo-list awal: {T2}
+Log yang ditemukan		Tindakan			Undo-list setelah tindakan
+<T2, A, A1, A2>	Undo A menjadi A1; tulis <T2, A, A1>		{T2}
+<T2, D, D0, D1>	Undo D menjadi D0; tulis <T2, D, D0>	{T2}
+<T2 start>		Tulis <T2 abort>; hapus T2			{ }
+Nilai akhir: A = A1, B = B0, C = C1, D = D0
+b. Isi log final setelah recovery:
+<T1 start> / <T2 start> / <T3 start> / <T2, D, D0, D1> / <T2, D, D0> / <T2 abort> / <checkpoint {T1, T3}> / <T3, C, C0, C1> / <T3 commit> / <T1, A, A0, A1> / <T1 commit> / <T2 start> / <T2, D, D0, D1> / <T2, A, A1, A2> / <T2, A, A1> / <T2, D, D0> / <T2 abort>
+
+Deretan kasus kebocoran data pribadi pengguna akhir-akhir ini merupakan salah satu contoh dari jenis ancaman...
+Loss of integrity
+Loss of availability
+Loss of confidentiality
+Lost in translation 
+Berikut merupakan cara-cara yang dapat menjaga keamanan dari basis data, kecuali...
+Inference Control
+Access Control 
+Reinforce Doors
+Encryption
+Melakukan pencegahan pengambilan data individual dapat dilakukan dengan menerapkan…
+Inference Control
+Access Control 
+Flow Control
+Encryption
+Log basis data yang mencatat semua operasi yang dilakukan pada basis data sering disebut…
+Inference Control
+Access Control 
+Flow Control
+Audit Trail
+Penerapan covert channels merupakan salah satu contoh dari...
+Inference Control
+Access Control 
+Flow Control
+Encryption
+Seorang DBA dapat melakukan pemberian akses baik pada level akun maupun relasi
+True
+False
+Pada star property subject S tidak diperbolehkan untuk menulis pada objek O kecuali class(S) <= class(O)
+True
+False
+Pada public-key encryption digunakan kunci yang sama untuk proses encryption dan decyrption
+True
+False
+Asumsi:1. Semua user hanya memerlukan akses SELECT, sebab tidak ada kebutuhan perubahan data yang disebutkan secara eksplisit.
+2. Devan boleh melihat informasi pribadi dan gaji pegawai yang menjadi bawahannya, yaitu pegawai dengan IDManajer = 120.
+3. Jimmy boleh melihat data kepegawaian di Jawa Barat, tetapi tidak boleh melihat gaji.
+4. Karin dapat membaca seluruh tabel perusahaan sebagai Direktur Utama.
+5. SIP hanya menampilkan informasi umum pegawai, tanpa tanggal lahir dan gaji.
+6. Data pegawai dikaitkan dengan lokasi melalui relasi Pegawai → Jabatan → Departemen → Lokasi.
+Relasi/View | Devan | Jimmy | Karin | SIP
+Pegawai |  |  | S | 
+Departemen |  |  | S | 
+Lokasi |  |  | S | 
+Jabatan |  |  | S | 
+View_Pegawaai_Devan | S |  |  | 
+View_HRD_Jabar |  | S |  | 
+View_Pegawai_SIP |  |  |  | S
+View untuk Devan
+CREATE VIEW View_Pegawai_Devan AS / SELECT /     IDPegawai, /     Nama, /     TanggalLahir, /     Gaji, /     IDJabatan / FROM Pegawai / WHERE IDManajer = 120;
+View untuk Jimmy
+CREATE VIEW View_HRD_Jabar AS / SELECT /     P.IDPegawai, /     P.Nama, /     P.TanggalLahir, /     J.NamaJabatan, /     D.NamaDepartemen, /     L.Kota, /     L.Provinsi / FROM Pegawai P / JOIN Jabatan J /     ON P.IDJabatan = J.IDJabatan / JOIN Departemen D /     ON J.IDDepartemen = D.IDDepartemen / JOIN Lokasi L /     ON D.IDLokasi = L.IDLokasi / WHERE L.Provinsi = 'Jawa Barat';
+View untuk Pegawai SIP
+CREATE VIEW View_Pegawai_SIP AS / SELECT /     P.IDPegawai, /     P.Nama, /     J.NamaJabatan, /     D.NamaDepartemen, /     L.Kota, /     L.Provinsi / FROM Pegawai P / JOIN Jabatan J /     ON P.IDJabatan = J.IDJabatan / JOIN Departemen D /     ON J.IDDepartemen = D.IDDepartemen / JOIN Lokasi L /     ON D.IDLokasi = L.IDLokasi;
+Command untuk Pemberian Hak Akses
+-- Devan / GRANT SELECT ON View_Pegawai_Devan TO devan; /  / -- Jimmy / GRANT SELECT ON View_HRD_Jabar TO jimmy; /  / -- Karin / GRANT SELECT ON Pegawai TO karin; / GRANT SELECT ON Departemen TO karin; / GRANT SELECT ON Lokasi TO karin; / GRANT SELECT ON Jabatan TO karin; /  / -- Sistem Informasi Pegawai / GRANT SELECT ON View_Pegawai_SIP TO sip;
+Harry dapat melihat semua atribut dan kedua baris karena tidak ada data dengan klasifikasi lebih tinggi dari Secret
+IDKaryawan | Nama | TanggalLahir | NilaiKinerja
+1234567891 | Jonathan Christie | 15 September 1997 | Sangat Baik
+1235674120 | Anthony Sinisuka | 20 Oktober | Baik
+Edward tidak dapat melihat kedua baris karena klasifikasi tuple berada di atas U.
+IDKaryawan | Nama | TanggalLahir | NilaiKinerja
+- | - | - | -
+Berdasarkan Star Property dengan aturan No Write Down, Harry dengan klasifikasi S tidak bisa menulis karena Harry menulis informasi ke atribut berklasifikasi C, informasi berklasifikasi S berpotensi mengalir ke tingkat keamanan yang lebih rendah.
+GRANT SELECT ON Instruktur TO A; / GRANT SELECT ON Pelajaran TO A; / GRANT SELECT ON Pengajaran TO A;
+GRANT INSERT, UPDATE, DELETE / ON Instruktur / TO B, C / WITH GRANT OPTION;
+CREATE VIEW Pengajaran_D AS / SELECT * / FROM Pengajaran / WHERE IDInstruktur = 12345 /   AND Tahun = 2014; /  / GRANT SELECT ON Pengajaran_D TO D;
+REVOKE SELECT / ON Pengajaran / FROM A;
+REVOKE INSERT, UPDATE, DELETE / ON Instruktur / FROM B / CASCADE;
+

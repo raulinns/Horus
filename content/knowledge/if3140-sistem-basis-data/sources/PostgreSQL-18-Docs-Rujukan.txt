@@ -1,0 +1,35 @@
+Dokumentasi resmi PostgreSQL 18 yang dipakai untuk Cheat Sheet SQL (diakses 2026-11-12).
+Semua contoh pada cheat sheet dijalankan pada PostgreSQL 18.6.
+
+https://www.postgresql.org/docs/18/sql-createtable.html
+https://www.postgresql.org/docs/18/sql-altertable.html
+https://www.postgresql.org/docs/18/ddl-constraints.html
+https://www.postgresql.org/docs/18/sql-insert.html
+https://www.postgresql.org/docs/18/sql-update.html
+https://www.postgresql.org/docs/18/sql-delete.html
+https://www.postgresql.org/docs/18/sql-merge.html
+https://www.postgresql.org/docs/18/sql-select.html
+https://www.postgresql.org/docs/18/queries-with.html
+https://www.postgresql.org/docs/18/tutorial-window.html
+https://www.postgresql.org/docs/18/sql-createindex.html
+https://www.postgresql.org/docs/18/sql-cluster.html
+https://www.postgresql.org/docs/18/sql-explain.html
+https://www.postgresql.org/docs/18/sql-analyze.html
+https://www.postgresql.org/docs/18/sql-vacuum.html
+https://www.postgresql.org/docs/18/sql-createview.html
+https://www.postgresql.org/docs/18/sql-creatematerializedview.html
+https://www.postgresql.org/docs/18/sql-begin.html
+https://www.postgresql.org/docs/18/sql-savepoint.html
+https://www.postgresql.org/docs/18/sql-set-transaction.html
+https://www.postgresql.org/docs/18/transaction-iso.html
+https://www.postgresql.org/docs/18/explicit-locking.html
+https://www.postgresql.org/docs/18/sql-lock.html
+https://www.postgresql.org/docs/18/sql-createrole.html
+https://www.postgresql.org/docs/18/sql-grant.html
+https://www.postgresql.org/docs/18/sql-revoke.html
+https://www.postgresql.org/docs/18/ddl-rowsecurity.html
+https://www.postgresql.org/docs/18/sql-createpolicy.html
+https://www.postgresql.org/docs/18/sql-prepare.html
+https://www.postgresql.org/docs/18/sql-createfunction.html
+https://www.postgresql.org/docs/18/sql-createtrigger.html
+https://www.postgresql.org/docs/18/plpgsql-trigger.html

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" width="720" height="230" role="img" aria-labelledby="t d">
+  <title id="t">Tiga fase validation-based protocol</title>
+  <desc id="d">Read and execution phase dimulai pada StartTS dan menulis hanya ke variabel lokal. Validation phase dimulai pada ValidationTS dan menjalankan validation test. Write phase menerapkan perubahan ke basis data dan berakhir pada FinishTS. Jika validasi gagal, transaksi di-rollback. Urutan serial ditentukan oleh ValidationTS.</desc>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59687d"/></marker></defs>
+  <rect x="1" y="1" width="718" height="228" rx="12" fill="#ffffff" stroke="#dce2e9"/>
+  <text x="360" y="32" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing=".04em" text-anchor="middle" fill="#59687d">FASE TRANSAKSI TI</text>
+  <rect x="30" y="60" width="200" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+  <text x="130" y="81" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Read and execution</text>
+  <text x="130" y="99" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">write ke variabel lokal</text>
+  <rect x="260" y="60" width="200" height="48" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+  <text x="360" y="81" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Validation</text>
+  <text x="360" y="99" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">validation test</text>
+  <rect x="490" y="60" width="200" height="48" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+  <text x="590" y="81" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Write</text>
+  <text x="590" y="99" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">terapkan ke basis data</text>
+  <path d="M230 84h28" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M460 84h28" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M30 140h660" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+  <path d="M30 132v16M260 132v16M690 132v16" fill="none" stroke="#59687d" stroke-width="1.5"/>
+  <text x="30" y="166" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="start" fill="#18212f">StartTS</text>
+  <text x="260" y="166" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#18212f">ValidationTS = urutan serial</text>
+  <text x="690" y="166" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="end" fill="#18212f">FinishTS</text>
+  <path d="M360 108v84h-200" fill="none" stroke="#59687d" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="30" y="178" width="130" height="34" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+  <text x="95" y="200" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#18212f">gagal: rollback</text>
+  <text x="372" y="204" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="start" fill="#59687d">Validation dan write berjalan atomik dan serial.</text>
+</svg>

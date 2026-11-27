@@ -1,0 +1,26 @@
+{
+  "id": "if3170-inteligensia-artifisial",
+  "name": "IF3170 Inteligensia Artifisial",
+  "version": 13,
+  "noteIdPrefix": "if3170",
+  "order": {
+    "materials": [
+      "decision-tree-knn",
+      "decision-tree-learning",
+      "knn",
+      "linear-logistic-regression"
+    ],
+    "demos": [
+      "id3-entropy-gain",
+      "reduced-error-pruning",
+      "threshold-continuous",
+      "ukuran-pemilihan-attribute",
+      "missing-value",
+      "knn-satu-dimensi",
+      "knn-simbolik",
+      "knn-numerik",
+      "linear-regression",
+      "logistic-regression-sga"
+    ]
+  }
+}

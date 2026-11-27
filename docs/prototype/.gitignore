@@ -1,5 +1,0 @@
-app/node_modules/
-app/dist/
-app/*.tsbuildinfo
-app/evidence/playwright-results/
-app/evidence/playwright-report/

@@ -4,13 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "fixtures": "tsx scripts/build-fixtures.ts",
     "dev": "vite",
     "build": "npm run build:app",
     "build:app": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run tests/import-package.test.ts tests/markdown.test.tsx tests/design-system.test.tsx tests/library.test.ts",
-    "test:e2e": "npm run design-system:reference && playwright test showcase-only.spec.ts design-system.spec.ts library.spec.ts sbd-demos.spec.ts",
+    "deploy": "npx vercel build --prod --yes && npx vercel deploy --prebuilt --prod",
+    "test": "vitest run tests/*.test.ts tests/*.test.tsx",
+    "test:e2e": "npm run design-system:reference && playwright test",
     "verify": "npm test && npm run build && npm run test:e2e",
     "design-system:reference": "tsx --tsconfig tsconfig.node.json scripts/design-system-reference.tsx"
   },

@@ -48,7 +48,6 @@ export function App() {
   const searchRef = useRef<HTMLInputElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const lastPages = useRef(new Map<string, string>());
-  const detailsMemory = useRef(new Map<string, boolean[]>());
   const documentModel = useMemo(() => buildReaderDocument(<>{renderShowcase(showcaseParts[2]!)}<h2 id="dashboard-permanent-link">Dashboard · Permanent Link</h2><p>Contoh catatan lokal untuk menguji tautan dan embed.</p></>), []);
   const activePage = documentModel?.pages.find((page) => page.id === documentModel.targets.get(activeSection)) ?? documentModel?.pages[0];
   const pageIndex = documentModel?.pages.indexOf(activePage!) ?? 0;
@@ -158,7 +157,7 @@ export function App() {
     {navOpen && <button className="scrim" onClick={() => setNavOpen(false)} aria-label="Tutup overlay Daftar Konten" />}
     <main className="viewer" id="main" tabIndex={-1}><article className="reference-viewer horus-reading">
       {view === "materi" ? <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
-        <div >{(paged && activePage ? [activePage] : documentModel.pages).map((page) => <ReaderPage key={`${selected}:${page.id}`} page={page} memory={detailsMemory.current} memoryKey={`${selected}:${page.id}`} />)}</div>
+        <div >{(paged && activePage ? [activePage] : documentModel.pages).map((page) => <ReaderPage key={`${selected}:${page.id}`} page={page} memoryKey={`${selected}:${page.id}`} />)}</div>
         {paged && activePage && <ViewerPager label="Navigasi header" announce previous={{ disabled: pageIndex === 0, onClick: (event) => navigateSection(event, "materi", documentModel.pages[pageIndex - 1]!.id), children: "← Sebelumnya" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: (event) => navigateSection(event, "materi", documentModel.pages[pageIndex + 1]!.id), children: "Selanjutnya →" }}>{pageIndex + 1} / {documentModel.pages.length} · {activePage.title}</ViewerPager>}
       </div> : <div ><SourceSection /></div>}
     </article></main>

@@ -13,7 +13,7 @@ import showcase from "./showcase.md?raw";
 import folderImage from "./showcase-folder.svg?no-inline";
 import { maskFencedCode } from "./markdown";
 import { readerHeadingIds } from "./reader-document";
-import sbdGuide from "./sbd/GUIDE.md?raw";
+import sbdGuide from "@knowledge-content/if3140-sistem-basis-data/guide.md?raw";
 
 const trustedDiagrams = new Set([showcase, sbdGuide].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
 const slug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
@@ -49,7 +49,7 @@ export function prepareShowcase(markdown: string): string {
 
 type Editable = { type: string; value?: string; children?: Editable[]; data?: { hName?: string; hProperties?: Record<string, unknown> }; depth?: number };
 
-function extendedSyntax(options?: { resolveLink?: (target: string) => string; english?: boolean }) {
+function extendedSyntax(options?: { resolveLink?: (target: string) => string; resolveImage?: (target: string) => string | undefined; english?: boolean }) {
   return (tree: Root) => {
     for (let index = 0; index < tree.children.length; index += 1) {
       const node = tree.children[index];
@@ -71,9 +71,18 @@ function extendedSyntax(options?: { resolveLink?: (target: string) => string; en
         ],
       } as RootContent);
     }
+    const headingIds = new Set<string>();
     visit(tree, "heading", (node) => {
       const text = node.children.map((child) => "value" in child ? child.value : "").join("");
-      node.data = { ...node.data, hProperties: { id: slug(text) } };
+      const last = node.children.at(-1);
+      const explicit = last?.type === "text" ? /\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/.exec(last.value) : null;
+      if (explicit && last?.type === "text") last.value = last.value.slice(0, explicit.index);
+      const base = explicit?.[1] ?? slug(text);
+      let id = base;
+      let suffix = 2;
+      while (headingIds.has(id)) id = `${base}-${suffix++}`;
+      headingIds.add(id);
+      node.data = { ...node.data, hProperties: { id } };
     });
     visit(tree, "blockquote", (node) => {
       const paragraph = node.children[0];
@@ -178,15 +187,15 @@ function MermaidDiagram({ source, english = false }: { source: string; english?:
   return <figure className="mermaid-diagram"><img alt={english ? "Mermaid diagram from Markdown" : "Diagram Mermaid dari contoh Markdown"} src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`} /><figcaption>{english ? "Mermaid diagram from a trusted local fixture" : "Diagram Mermaid dari fixture lokal"}</figcaption></figure>;
 }
 
-export function renderShowcase(markdown: string, options?: { resolveLink?: (target: string) => string; english?: boolean }) {
+export function renderShowcase(markdown: string, options?: { resolveLink?: (target: string) => string; resolveImage?: (target: string) => string | undefined; english?: boolean }) {
   return ReactMarkdown({ remarkPlugins: [[remarkGfm, { singleTilde: false }], remarkMath, [extendedSyntax, options]], rehypePlugins: [rehypeRaw, [rehypeSanitize, schema], rehypeKatex, readerHeadingIds, resolveSanitizedFragments], components: {
     a: ({ href, children, node: _node, ...props }: ComponentProps<"a"> & { node?: unknown }) => {
-      const resolved = href && options?.resolveLink && /\.(?:md|html)(?:#|$)/i.test(href) && !/^[a-z]+:/i.test(href) ? options.resolveLink(href) : href;
+      const resolved = href && options?.resolveLink && /\.(?:md|html|js)(?:#|$)/i.test(href) && !/^[a-z]+:/i.test(href) ? options.resolveLink(href) : href;
       const external = !!resolved && /^https:/i.test(resolved);
       return <a {...props} href={resolved} target={external ? "_blank" : props.target} rel={external ? "noopener noreferrer" : props.rel}>{children}</a>;
     },
     input: ({ checked, type }) => type === "checkbox" ? <input type="checkbox" checked={checked} disabled aria-label={options?.english ? checked ? "Completed" : "Not completed" : checked ? "Selesai" : "Belum dikerjakan"} /> : null,
-    img: ({ src, alt, width }) => src === folderImage ? <img src={src} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>,
+    img: ({ src, alt, width }) => { const safeSrc = src === folderImage ? src : src && options?.resolveImage?.(src); return safeSrc ? <img src={safeSrc} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>; },
     pre: ({ children, node }) => {
       const child = node?.children[0];
       if (child?.type === "element" && child.tagName === "code" && Array.isArray(child.properties.className) && child.properties.className.includes("language-mermaid")) {

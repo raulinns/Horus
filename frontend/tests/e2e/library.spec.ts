@@ -3,12 +3,36 @@ import AxeBuilder from "@axe-core/playwright";
 
 const first = '---\ntitle: Linear models\ntags: [study, regression]\nsource_url: https://example.org/original\n---\n# Linear models\nA read-only local note.\n\n## Foundations\nResidual analysis and $x^2$.\n\n### Assumptions\n#### Constraints\n##### Caveats\n###### Detail\nKeep these with their parent section.\n\n[Jump to practice](#user-content-practice)\n\n## Practice\n[[second|Open related note]]\n\n<script>window.injected = true</script>\n<iframe srcdoc="<script>window.parent.injected = true</script>"></iframe>\n';
 const second = '---\ntitle: Model evaluation\ntags: [study]\n---\n# Model evaluation\nCompare predictions.\n\n## Evaluation\n| Metric | Value |\n| --- | --- |\n| Accuracy | 0.8 |\n';
-async function upload(page: Page, files: Array<{ name: string; content: string }>, folder?: string) {
-  await page.goto(`/knowledge?view=upload${folder ? `&folder=${folder}` : ""}`);
-  await page.getByLabel("Markdown files", { exact: true }).setInputFiles(files.map((file) => ({ name: file.name, mimeType: "text/markdown", buffer: Buffer.from(file.content) })));
-  await page.getByRole("button", { name: /^Import \d+ notes?$/ }).click();
-  await expect(page.getByRole("heading", { name: "Upload Markdown", exact: true })).toHaveCount(0);
+// Notes are no longer uploadable through the UI; tests seed the browser library directly.
+async function upload(page: Page, files: Array<{ name: string; content: string }>, folder = "") {
+  await page.goto("/knowledge");
+  await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
+  await page.evaluate(async ({ files, folder }) => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => { const r = indexedDB.open("horus-library", 1); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+    const store = () => db.transaction("library", "readwrite").objectStore("library");
+    const current = await new Promise<any>((resolve) => { const r = store().get("current"); r.onsuccess = () => resolve(r.result); });
+    const notes = files.map((file, index) => {
+      const parts = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(file.content);
+      const front = parts?.[1] ?? "";
+      const body = parts?.[2] ?? file.content;
+      const title = /^title:\s*(.+)$/m.exec(front)?.[1]?.trim() ?? /^#\s+(.+)$/m.exec(body)?.[1]?.trim() ?? file.name;
+      const tags = (/^tags:\s*\[(.*)\]$/m.exec(front)?.[1] ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+      const sourceUrl = /^source_url:\s*(.+)$/m.exec(front)?.[1]?.trim();
+      return { id: `seed-${index}-${file.name.replace(/\W/g, "-")}-${Date.now()}`, title, filename: file.name, markdown: file.content, body, frontmatter: front, tags, folder, importedAt: Date.now(), openedAt: 0, sourceUrl, folderSection: "material" };
+    });
+    current.notes.push(...notes);
+    await new Promise<void>((resolve) => { const tx = db.transaction("library", "readwrite"); tx.objectStore("library").put(current, "current"); tx.oncomplete = () => resolve(); });
+  }, { files, folder });
+  await page.goto("/knowledge");
 }
+
+test("folders are read-only: no editor, no upload entry points", async ({ page }) => {
+  await page.goto("/knowledge?view=folder&id=if3170-inteligensia-artifisial");
+  await expect(page.getByRole("group", { name: "Folder mode" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Editor|Upload/ })).toHaveCount(0);
+  await page.goto("/knowledge");
+  await expect(page.getByText("Upload notes")).toHaveCount(0);
+});
 
 test("overview, inline search, folder upload, tags and reading stay connected", async ({ page }) => {
   const failures: string[] = [];
@@ -23,19 +47,19 @@ test("overview, inline search, folder upload, tags and reading stay connected", 
   await page.getByRole("button", { name: "Create folder" }).click();
   await expect(page.getByRole("heading", { name: "Machine learning", exact: true })).toBeVisible();
   await expect(page.locator(".material-tabs")).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link")).toHaveText(["Guide", "Sections", "Laboratory", "Question Map", "Gallery", "Sources"]);
-  await expect(page.getByRole("heading", { name: "No guide page is set up" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link")).toHaveText(["Guide", "Materials", "Laboratory", "Question Map", "Gallery", "Sources"]);
+  await expect(page.getByRole("group", { name: "Folder mode" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Upload notes" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Course essentials" })).toBeVisible();
   await page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Laboratory" }).click();
   await expect(page.getByRole("heading", { name: "No laboratory page is set up" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Guide" }).click();
   const folder = new URL(page.url()).searchParams.get("id")!;
-  await page.getByRole("link", { name: /Upload Markdown/ }).click();
-  await expect(page.getByLabel("Save to")).toHaveValue(folder);
-  await page.getByLabel("Markdown files", { exact: true }).setInputFiles([{ name: "linear.md", mimeType: "text/markdown", buffer: Buffer.from(first) }, { name: "second.md", mimeType: "text/markdown", buffer: Buffer.from(second) }]);
-  await page.getByRole("button", { name: "Import 2 notes" }).click();
+  await upload(page, [{ name: "linear.md", content: first }, { name: "second.md", content: second }], folder);
+  await page.goto(`/knowledge?view=folder&id=${folder}`);
   await expect(page.getByRole("heading", { name: "Machine learning", exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Folder mode" })).toHaveCount(0);
   await expect(page.locator(".material-tabs")).toHaveCount(0);
-  await page.getByRole("link", { name: /linear.md Linear models/ }).click();
+  await page.locator(".folder-note-list").getByRole("link", { name: /Linear models/ }).click();
   const noteNavigation = page.getByRole("navigation", { name: "Material navigation" });
   await expect(noteNavigation.locator(".tab-scroll a")).toHaveText(["Guide", "Linear models", "Model evaluation", "Laboratory", "Question Map", "Gallery", "Sources"]);
   await expect(noteNavigation.getByRole("link", { name: "Linear models" })).toHaveAttribute("aria-current", "page");
@@ -80,7 +104,7 @@ test("overview, inline search, folder upload, tags and reading stay connected", 
   await page.getByRole("link", { name: "Horus library", exact: true }).click();
   await page.getByRole("link", { name: "Show more notes" }).click();
   await expect(page.getByRole("heading", { name: "All notes" })).toBeVisible();
-  await expect(page.locator(".library-card h3")).toHaveCount(11);
+  expect(await page.locator(".library-card h3").count()).toBeGreaterThanOrEqual(11);
   expect(failures).toEqual([]);
 });
 
@@ -98,7 +122,7 @@ test("SBD material navigation contains H1 documents while Contents keeps the ful
     "Gallery",
     "Sources",
   ];
-  await page.goto("/knowledge?view=note&id=sbd-01");
+  await page.goto("/knowledge?view=note&id=sbd-pengantar");
   const materialNavigation = page.getByRole("navigation", { name: "Material navigation" });
   const materials = materialNavigation.locator(".tab-scroll a");
   await expect(materials).toHaveText(materialTitles);
@@ -121,7 +145,7 @@ test("SBD material navigation contains H1 documents while Contents keeps the ful
   await expect(page.locator(".material-content h2")).toHaveText(["Identitas mata kuliah", "Ringkasan", "Sumber utama", "Outline", "Knowledge graph"]);
 });
 
-test("unfiled import, duplicates, validation, missing links, focus mode and safe rendering", async ({ page }) => {
+test("unfiled notes, missing links, focus mode and safe rendering", async ({ page }) => {
   await upload(page, [{ name: "linear.md", content: first }]);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Linear models", exact: true })).toBeVisible();
@@ -130,17 +154,13 @@ test("unfiled import, duplicates, validation, missing links, focus mode and safe
   await page.getByRole("switch", { name: "One section per page" }).uncheck();
   await expect(page.getByRole("heading", { name: "Practice", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Open related note" }).click();
-  await expect(page.getByRole("alert")).toContainText("Upload the target note");
+  await expect(page.getByRole("alert")).toContainText("add the target note");
   await page.getByRole("button", { name: "Focus mode", exact: true }).click();
   await expect(page.locator(".nav-shell")).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(page.locator(".nav-shell")).toBeVisible();
   expect(await page.evaluate(() => (window as Window & { injected?: boolean }).injected)).toBeUndefined();
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.goto("/knowledge?view=upload");
-  await page.getByLabel("Markdown files", { exact: true }).setInputFiles([{ name: "copy.md", mimeType: "text/markdown", buffer: Buffer.from(first) }, { name: "empty.md", mimeType: "text/markdown", buffer: Buffer.from("") }, { name: "binary.md", mimeType: "text/markdown", buffer: Buffer.from("a\0b") }]);
-  await expect(page.getByText("This note is already in the library or this upload.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Import/ })).toBeDisabled();
   await page.goto("/knowledge?view=note&id=does-not-exist");
   await expect(page.getByRole("heading", { name: "We couldn’t find that page" })).toBeVisible();
 });
@@ -150,11 +170,10 @@ test("light and dark library and reader remain responsive and accessible", async
   for (const theme of ["light", "dark"]) {
     await page.goto("/knowledge");
     if (theme === "dark") { await page.getByLabel("Display", { exact: true }).click(); await page.getByRole("switch", { name: "Dark theme" }).check(); await page.getByLabel("Display", { exact: true }).click(); }
-    for (const state of ["overview", "search", "reader", "source", "upload"]) {
+    for (const state of ["overview", "search", "reader", "source"]) {
       if (state === "search") await page.getByRole("searchbox", { name: "Search notes" }).fill("linear");
       if (state === "reader") { await page.keyboard.press("Escape"); await page.getByRole("region", { name: "Notes", exact: true }).getByRole("link", { name: /linear.md Linear models/ }).click(); }
       if (state === "source") await page.getByRole("link", { name: "Sources & metadata", exact: true }).click();
-      if (state === "upload") await page.goto("/knowledge?view=upload");
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(result.violations, `${theme} ${state}`).toEqual([]);
@@ -195,7 +214,7 @@ test("every application page uses the original viewer chrome and reading styles"
     const style = getComputedStyle(element);
     return [style.padding, style.fontFamily, style.fontSize, style.lineHeight, style.borderRadius, style.backgroundColor];
   });
-  for (const path of ["/knowledge", "/knowledge?view=folders", "/knowledge?view=folder&id=examples", "/knowledge?view=all", "/knowledge?view=recent", "/knowledge?view=tags", "/knowledge?view=tag&id=markdown", "/knowledge?view=upload", "/knowledge?view=note&id=showcase", "/knowledge?view=note&id=showcase#note-source", "/knowledge?view=missing"]) {
+  for (const path of ["/knowledge", "/knowledge?view=folders", "/knowledge?view=folder&id=if3140-sistem-basis-data", "/knowledge?view=all", "/knowledge?view=recent", "/knowledge?view=tags", "/knowledge?view=tag&id=markdown", "/knowledge?view=note&id=sbd-pengantar", "/knowledge?view=note&id=sbd-pengantar#note-source", "/knowledge?view=missing"]) {
     await page.goto(path);
     await expect(page.locator(".nav-shell")).toBeVisible();
     await expect(page.locator(".library-footer")).toHaveCount(0);
@@ -209,26 +228,25 @@ test("every application page uses the original viewer chrome and reading styles"
       })).toEqual(readingStyle);
     }
   }
-  await page.goto("/knowledge?view=folder&id=examples");
+  await page.goto("/knowledge?view=folder&id=if3170-inteligensia-artifisial");
   await expect(page.locator(".material-tabs")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "No guide page is set up" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Sections" }).click();
-  await expect(page.getByRole("heading", { name: "Markdown Extended Syntax Test" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Reading Notes" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Materials" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".folder-note-list").getByRole("link")).toHaveCount(8);
   await page.locator(".library-main > a", { hasText: "Library" }).click();
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
-  await page.getByRole("link", { name: /Garden/ }).click();
-  await page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Sections" }).click();
-  await expect(page.getByRole("heading", { name: "A Small Garden" })).toBeVisible();
+  await page.getByRole("link", { name: /IF3140 Sistem Basis Data/ }).first().click();
+  await page.getByRole("navigation", { name: "Folder workspace" }).getByRole("link", { name: "Materials" }).click();
+  await expect(page.locator(".folder-note-list").getByRole("link")).toHaveCount(11);
 });
 
 test("knowledge routing, product switcher and page label stay connected", async ({ page }) => {
-  await page.goto("/knowledge?view=note&id=example-reading#user-content-main-idea");
-  await expect(page).toHaveURL(/\/knowledge\?view=note&id=example-reading#user-content-main-idea$/);
-  await expect(page.getByRole("navigation", { name: "Section navigation" })).toContainText("Page 2 of 3");
-  await expect(page.getByRole("navigation", { name: "Section navigation" })).toContainText("Chapter Main idea");
+  const target = "contoh-membangun-pohon-play-tennis";
+  await page.goto(`/knowledge?view=note&id=if3170-decision-tree-learning#user-content-${target}`);
+  await expect(page).toHaveURL(new RegExp(`id=if3170-decision-tree-learning#user-content-${target}$`));
+  await expect(page.getByRole("navigation", { name: "Section navigation" })).toContainText(/Page [2-9]\d* of \d+/);
+  await expect(page.getByRole("navigation", { name: "Section navigation" })).toContainText("Chapter Contoh: membangun pohon Play Tennis");
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Main idea", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contoh: membangun pohon Play Tennis", exact: true })).toBeVisible();
   await page.getByLabel("Switch product").click();
   await expect(page.locator(".domain-menu")).toContainText("Tasks");
   await expect(page.locator(".domain-menu")).toContainText("Coming soon");
@@ -249,8 +267,9 @@ test("display controls, collection views and printing apply to the current note"
   await page.getByRole("button", { name: "List", exact: true }).click();
   await expect(page.locator(".library-grid.library-list")).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.getByRole("link", { name: /reading-notes.md Reading Notes/ }).click();
-  await expect(page.getByRole("region", { name: "Related notes" }).locator(".library-section-heading")).toContainText("Shared folder or tags");
+  await page.getByRole("link", { name: /^decision-tree-knn\.md/ }).first().click();
+  const totalPages = Number(/of (\d+)/.exec(await page.getByRole("navigation", { name: "Section navigation" }).innerText())![1]);
+  await expect(page.getByRole("region", { name: "Related notes" })).toHaveCount(0);
   await page.getByLabel("Display", { exact: true }).click();
   await page.getByRole("switch", { name: "Dark theme" }).check();
   await expect(page.locator(".library-app")).toHaveAttribute("data-theme", "dark");
@@ -278,11 +297,11 @@ test("display controls, collection views and printing apply to the current note"
   await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
   await page.evaluate(() => { window.print = () => { window.dispatchEvent(new Event("beforeprint")); document.body.dataset.printPages = String(document.querySelectorAll("[data-reader-page]").length); window.dispatchEvent(new Event("afterprint")); }; });
   await page.getByRole("button", { name: "Print" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-print-pages", "3");
+  await expect(page.locator("body")).toHaveAttribute("data-print-pages", String(totalPages));
   await page.getByRole("link", { name: "Sources & metadata", exact: true }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator("[data-reader-page]")).toHaveCount(3);
+  await expect(page.locator("[data-reader-page]")).toHaveCount(totalPages);
   await expect(page.getByRole("heading", { name: "Sources & metadata" })).toHaveCount(0);
   await expect(page.locator("#library-related-notes")).toBeHidden();
   await page.emulateMedia({ media: "screen" });

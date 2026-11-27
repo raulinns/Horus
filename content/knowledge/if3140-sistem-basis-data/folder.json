@@ -1,0 +1,30 @@
+{
+  "id": "if3140-sistem-basis-data",
+  "name": "IF3140 Sistem Basis Data",
+  "version": 18,
+  "noteIdPrefix": "sbd",
+  "order": {
+    "materials": [
+      "pengantar",
+      "storage-indeks",
+      "performance-tuning",
+      "query-sql",
+      "transaksi",
+      "concurrency",
+      "timestamp-validation",
+      "multiversion-snapshot",
+      "recovery-system",
+      "database-security",
+      "sql-cheat-sheet"
+    ],
+    "demos": [
+      "bplus-tree",
+      "static-hashing",
+      "timestamp-ordering",
+      "validation-protocol",
+      "multiversion-timestamp",
+      "snapshot-isolation",
+      "log-recovery"
+    ]
+  }
+}

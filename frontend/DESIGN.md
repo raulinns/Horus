@@ -3,7 +3,7 @@
 The original implemented note viewer is the mandatory application design, not
 an inspiration or isolated reference. All other pages extend its shell and
 controls. The LoFi defines library information architecture, not a replacement
-navbar or reader. Historical decisions remain in `../docs/prototype/`.
+navbar or reader. Historical decisions are in `../docs/decisions.md`.
 
 `ViewerChrome` and `ViewerActions` are shared directly by the original viewer
 and the active library. Their DOM and `shell.css` implement the same Horus |
@@ -47,8 +47,10 @@ Cards use borders, not new shadows; only search results use the existing popover
 shadow. Bundled examples are labeled as examples; reading history is not seeded.
 Folder and note collections can switch between cards and a compact list.
 Folder pages omit the shell material navigation and instead present Guide,
-Sections, Laboratory, Question Map, Gallery, and Sources. Missing roles remain
-visible as honest setup states rather than disappearing.
+Materials, Laboratory, Question Map, Gallery, and Sources. Viewer mode is the
+default and contains only reading paths. Editor mode contains file management
+and the primary Upload notes action. Missing roles remain visible as honest
+setup states rather than disappearing.
 
 The header search never opens a search page. It uses the original TextInput and
 search-results treatment; results are ordinary keyboard-accessible links. Native

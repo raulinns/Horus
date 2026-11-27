@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img" aria-labelledby="t d">
+<title id="t">Knowledge graph Kuis 2: klasifikasi dan regression</title>
+<desc id="d">Klasifikasi mendahului decision tree, kNN, dan linear regression. Decision tree mendahului ID3 dengan entropy dan gain, lalu isu DTL. kNN mendahului distance dan hyperparameter. Linear regression mendahului discriminant function, lalu logistic regression.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#59687d"/></marker></defs>
+<rect x="1" y="1" width="718" height="328" rx="12" fill="#ffffff" stroke="#dce2e9"/>
+<rect x="15" y="140" width="130" height="52" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="80" y="162.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Klasifikasi</text>
+<text x="80" y="179.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">supervised learning</text>
+<rect x="185" y="30" width="140" height="52" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="255" y="52.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Decision tree</text>
+<text x="255" y="69.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">attribute dan pohon</text>
+<rect x="355" y="30" width="170" height="52" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="440" y="52.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">ID3</text>
+<text x="440" y="69.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">entropy, information gain</text>
+<rect x="555" y="30" width="150" height="52" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="630" y="52.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Isu DTL</text>
+<text x="630" y="69.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">pruning, gain ratio</text>
+<rect x="185" y="140" width="140" height="52" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="255" y="162.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">kNN</text>
+<text x="255" y="179.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">instance-based</text>
+<rect x="355" y="140" width="170" height="52" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="440" y="162.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Distance dan k</text>
+<text x="440" y="179.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">majority vote</text>
+<rect x="185" y="250" width="140" height="52" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="255" y="272.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Linear regression</text>
+<text x="255" y="289.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">least squares</text>
+<rect x="355" y="250" width="170" height="52" rx="8" fill="#f8fafc" stroke="#bcc7d4" stroke-width="1.5"/>
+<text x="440" y="272.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Discriminant function</text>
+<text x="440" y="289.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">decision surface</text>
+<rect x="550" y="250" width="160" height="52" rx="8" fill="#e9f1fc" stroke="#1d5c9b" stroke-width="2"/>
+<text x="630" y="272.5" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#18212f">Logistic regression</text>
+<text x="630" y="289.5" font-family="Inter, system-ui, sans-serif" font-size="12" text-anchor="middle" fill="#59687d">gradient ascent</text>
+<path d="M145 166C165 166 165 56 185 56" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M145 166H185" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M145 166C165 166 165 276 185 276" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M325 56H355" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M525 56H555" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M325 166H355" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M325 276H355" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M525 276H550" fill="none" stroke="#59687d" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>

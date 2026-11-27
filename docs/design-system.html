@@ -446,8 +446,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .horus-tab { flex: none; display: block; padding: 10px 14px; border-radius: var(--horus-tab-radius); background: transparent; color: var(--muted); font-size: var(--horus-text-xs); font-weight: 600; line-height: var(--horus-leading-ui); text-decoration: none; white-space: nowrap; }
 .horus-tab:hover { background: var(--surface-2); color: var(--text); }
 .horus-tab--blue { color: var(--horus-blue-700); background: var(--horus-blue-50); }
+.horus-tab--neutral[aria-current="page"] { color: var(--text); font-weight: 700; }
 .horus-tab[aria-current="page"], .horus-tab[aria-current="location"] { box-shadow: inset 0 0 0 1.5px currentColor; }
 :is(.horus-theme, .app)[data-theme="dark"] .horus-tab { background: var(--surface-2); color: var(--text); }
+:is(.horus-theme, .app)[data-theme="dark"] .horus-tab--neutral { background: transparent; }
 :is(.horus-theme, .app)[data-theme="dark"] .horus-tab--blue { background: var(--accent-soft); color: var(--accent-ink); }
 .horus-disclosure { margin: 16px 0; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .horus-disclosure > summary { cursor: pointer; font-weight: 600; }

@@ -20,10 +20,11 @@ Other product domains are outside this implementation.
 - H2 is a Header page; H3-H6 belong to its parent H2 page.
 - Overview order is Recent, Folders, Notes (unfiled only), Tags; the overview has no navigation sidebar.
 - Cards open folder/tag collections; Notes “Show more” opens all notes.
-- Folder pages have no shell material bar. Their workspace always exposes Guide, Sections, Laboratory, Question Map, Gallery, and Sources, with explicit setup states for missing content.
+- Folder pages have no shell material bar. Their workspace always exposes Guide, Materials, Laboratory, Question Map, Gallery, and Sources, with explicit setup states for missing content.
+- Folder workspaces open in Viewer mode for reading. Editor mode contains folder management and the single Upload notes entry point.
 - Folder and note collections offer card and list layouts.
 - Search is inline in the header, across title, content, filename, metadata, folder and tags.
-- Upload Markdown to a selected folder or to unfiled Notes; create folders through Folders “Show more”.
+- Upload notes to a selected folder or to unfiled Notes; create folders through Folders “Show more”.
 - IndexedDB persists files, folders and reading history on the current browser/origin.
 - Knowledge lives at `/knowledge`; the product switcher marks other modules as coming soon. Production hosting must serve the SPA for direct requests to this path.
 - Bundled SBD examples ship with the build; manually imported notes do not upload to a server or synchronize between devices.

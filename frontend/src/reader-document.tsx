@@ -75,13 +75,23 @@ export function buildReaderDocument(content: ReactNode, options?: { english?: bo
   return { pages, headings, targets };
 }
 
-export function ReaderPage({ page, memory, memoryKey }: { page: ReaderPageModel; memory: Map<string, boolean[]>; memoryKey: string }) {
+// Open/closed state of collapsible content (<details>) per page. It lives outside the components so it survives page
+// changes, note changes and reloads in the same tab, and it is saved on every toggle instead of on unmount.
+const detailsStorageKey = "horus-details-state";
+const detailsState: Map<string, boolean[]> = (() => {
+  try { return new Map(Object.entries(JSON.parse(sessionStorage.getItem(detailsStorageKey) ?? "{}") as Record<string, boolean[]>)); } catch { return new Map(); }
+})();
+const persistDetails = () => { try { sessionStorage.setItem(detailsStorageKey, JSON.stringify(Object.fromEntries(detailsState))); } catch { /* storage unavailable: keep in-memory state only */ } };
+
+export function ReaderPage({ page, memoryKey }: { page: ReaderPageModel; memoryKey: string }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const element = ref.current!;
-    const saved = memory.get(memoryKey);
+    const saved = detailsState.get(memoryKey);
     if (saved) element.querySelectorAll("details").forEach((details, index) => { if (saved[index] !== undefined) details.open = saved[index]!; });
-    return () => { memory.set(memoryKey, [...element.querySelectorAll("details")].map((details) => details.open)); };
-  }, [memory, memoryKey]);
+    const remember = () => { detailsState.set(memoryKey, [...element.querySelectorAll("details")].map((details) => details.open)); persistDetails(); };
+    element.addEventListener("toggle", remember, true); // toggle does not bubble
+    return () => element.removeEventListener("toggle", remember, true);
+  }, [memoryKey]);
   return <section ref={ref} id={page.id === "reader-intro" ? page.id : undefined} data-reader-page={page.id} aria-label={page.title}>{page.id === "reader-footnotes" && <h2 id={page.id}>{page.title}</h2>}{page.nodes}</section>;
 }

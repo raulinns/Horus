@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { Button, Disclosure, Switch, TabLink, TextInput } from "../src/design-system";
 import { contrastRatio, readTokenModes, resolveToken } from "../scripts/design-system-tokens";
 import { ViewerActions, ViewerChrome, ViewerHeadingNavigation, ViewerNavigation, ViewerPager, ViewerSearch } from "../src/ViewerChrome";
-import { LibraryCard, LibrarySection, LibraryUploadCard } from "../src/library-components";
+import { LibraryCard, LibrarySection } from "../src/library-components";
 
 describe("reusable viewer compositions", () => {
   it("composes the original chrome without adding a second visual shell", () => {
@@ -44,12 +44,10 @@ describe("reusable viewer compositions", () => {
     expect(document.querySelector("span[aria-live]")?.textContent).toBe("1 / 3");
   });
   it("uses the same card and section anatomy without owning application routes", () => {
-    const document = new JSDOM(renderToStaticMarkup(<LibrarySection title="Recent" count={0} more="/history"><LibraryCard href="/notes/1" title="<script>not executable</script>" metadata="note.md" icon={<svg aria-hidden />} footer="A note" /><LibraryUploadCard href="/import?folder=study" destinationLabel="to Study" /></LibrarySection>)).window.document;
+    const document = new JSDOM(renderToStaticMarkup(<LibrarySection title="Recent" count={0} more="/history"><LibraryCard href="/notes/1" title="<script>not executable</script>" metadata="note.md" icon={<svg aria-hidden />} footer="A note" /></LibrarySection>)).window.document;
     expect(document.querySelector("section")?.id).toBe("library-recent");
     expect(document.querySelector("h3")?.textContent).toBe("<script>not executable</script>");
     expect(document.querySelectorAll("script")).toHaveLength(0);
-    expect(document.querySelector(".library-card-upload")?.getAttribute("href")).toBe("/import?folder=study");
-    expect(document.querySelector(".library-card-upload small")?.textContent).toBe("Add a local note to Study");
   });
 });
 

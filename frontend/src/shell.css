@@ -63,6 +63,8 @@
 .app .rail-outline a[data-level="4"] { padding-left: 46px; font-weight: 450; }
 .app .rail-outline a[data-level="5"] { padding-left: 58px; font-weight: 425; }
 .app .rail-outline a[data-level="6"] { padding-left: 70px; font-weight: 400; }
+.app .rail-group { margin: 18px 8px 6px; color: var(--muted); font: 650 11px/1.4 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.app .rail-heading + .rail-group { margin-top: 0; }
 .rail-empty { color: var(--muted); font-size: 12px; padding: 0 10px; }
 .heading-tabs a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 700; }
 .reading-settings-panel .page-mode { align-items: center; min-height: 44px; }

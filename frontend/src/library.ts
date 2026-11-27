@@ -1,18 +1,5 @@
 import { parseDocument } from "yaml";
-import showcase from "./showcase.md?raw";
-import readingExample from "./example-reading.md?raw";
-import gardenExample from "./example-garden.md?raw";
-import sbdIntroduction from "./sbd/01-pengantar.md?raw";
-import sbdStorage from "./sbd/02-storage-indeks.md?raw";
-import sbdPerformance from "./sbd/03-performance-tuning.md?raw";
-import sbdSql from "./sbd/04-query-sql.md?raw";
-import sbdTransactions from "./sbd/05-transaksi.md?raw";
-import sbdConcurrency from "./sbd/06-concurrency.md?raw";
-import sbdGuide from "./sbd/GUIDE.md?raw";
-import sbdLabs from "./sbd/LABS.md?raw";
-import sbdQuestionMap from "./sbd/QUESTION_MAP.md?raw";
-import sbdGallery from "./sbd/GALLERY.md?raw";
-import sbdSources from "./sbd/SOURCES.md?raw";
+import { bundledFolders, bundledNotes } from "./bundled-content";
 
 export const folderSections = ["guide", "material", "laboratory", "question-map", "gallery", "sources"] as const;
 export type FolderSection = typeof folderSections[number];
@@ -32,9 +19,8 @@ export interface Note {
   folderSection: FolderSection;
 }
 export interface Folder { id: string; name: string }
-export interface Library { notes: Note[]; folders: Folder[]; examplesVersion?: number; sbdVersion?: number }
+export interface Library { notes: Note[]; folders: Folder[]; bundledOnly?: boolean; sbdVersion?: number; contentVersions?: Record<string, number> }
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const SBD_VERSION = 6;
 
 export function safeSource(value: unknown): string | undefined {
   if (typeof value !== "string") return;
@@ -70,57 +56,54 @@ export const noteFolderSection = (note: Note): FolderSection => note.folderSecti
 export const noteH1 = (note: Note): string => /^#\s+(.+)$/m.exec(note.body)?.[1]?.trim() || note.title;
 
 export function initialLibrary(): Library {
-  return addSbd(addExamples({ folders: [{ id: "examples", name: "Examples" }], notes: [{ ...parseNote(showcase, "markdown-extended-syntax-test.md", "examples", "showcase"), importedAt: 0 }] }));
+  return addBundledContent({ folders: [], notes: [], bundledOnly: true });
 }
 
-export function addSbd(library: Library): Library {
-  if ((library.sbdVersion ?? 0) >= SBD_VERSION) return library;
-  const folder = "sbd-if3140";
-  const folders = library.folders.some((item) => item.id === folder) ? library.folders : [...library.folders, { id: folder, name: "Sistem Basis Data" }];
-  const notes = [...library.notes];
-  const seeded: Array<[id: string, filename: string, markdown: string, section: FolderSection]> = [
-    ["sbd-01", "01-pengantar.md", sbdIntroduction, "material"],
-    ["sbd-02", "02-storage-indeks.md", sbdStorage, "material"],
-    ["sbd-03", "03-performance-tuning.md", sbdPerformance, "material"],
-    ["sbd-04", "04-query-sql.md", sbdSql, "material"],
-    ["sbd-05", "05-transaksi.md", sbdTransactions, "material"],
-    ["sbd-06", "06-concurrency.md", sbdConcurrency, "material"],
-    ["sbd-guide", "GUIDE.md", sbdGuide, "guide"],
-    ["sbd-laboratory", "LABS.md", sbdLabs, "laboratory"],
-    ["sbd-question-map", "QUESTION_MAP.md", sbdQuestionMap, "question-map"],
-    ["sbd-gallery", "GALLERY.md", sbdGallery, "gallery"],
-    ["sbd-sources", "SOURCES.md", sbdSources, "sources"],
-  ];
-  for (const [id, filename, markdown, section] of seeded) {
-    const index = notes.findIndex((note) => note.id === id || (note.folder === folder && note.filename === filename && note.markdown === markdown));
-    if (index < 0) notes.push({ ...parseNote(markdown, filename, folder, id), importedAt: 0, folderSection: section });
-    else if (notes[index]!.id === id) {
-      const existing = notes[index]!;
-      notes[index] = {
-        ...parseNote(markdown, filename, folder, id),
-        importedAt: existing.importedAt,
-        openedAt: existing.openedAt,
-        folderSection: section,
-      };
-    } else if (notes[index]!.folderSection !== section) notes[index] = { ...notes[index]!, folderSection: section };
+// Bundled folders that were renamed; their saved copies would otherwise stay in old browser libraries.
+const retiredBundledFolders = new Set(["sbd-if3140", "if3170-decision-tree-knn"]);
+
+export function addBundledContent(library: Library): Library {
+  if (!library.bundledOnly) {
+    // One-time cleanup: keep only bundled folders and their notes (drops every other folder, such as the retired Examples and Garden, with its notes and tags; unfiled notes stay).
+    const bundledIds = new Set(bundledFolders.map((folder) => folder.id));
+    library = { ...library, bundledOnly: true, folders: library.folders.filter((folder) => bundledIds.has(folder.id)), notes: library.notes.filter((note) => !note.folder || bundledIds.has(note.folder)) };
   }
-  return { ...library, folders, notes, sbdVersion: SBD_VERSION };
-}
-
-export function addExamples(library: Library): Library {
-  if (library.examplesVersion === 1) return library;
+  if (library.folders.some((folder) => retiredBundledFolders.has(folder.id)) || library.notes.some((note) => retiredBundledFolders.has(note.folder))) {
+    library = { ...library, folders: library.folders.filter((folder) => !retiredBundledFolders.has(folder.id)), notes: library.notes.filter((note) => !retiredBundledFolders.has(note.folder)) };
+  }
+  const updates = new Set(bundledFolders.filter((folder) => (library.contentVersions?.[folder.id] ?? 0) < folder.version).map((folder) => folder.id));
+  if (!updates.size) return library;
   const folders = [...library.folders];
   const notes = [...library.notes];
-  const examplesFolder = folders.find((folder) => folder.id === "examples");
-  let gardenFolder = folders.find((folder) => folder.id === "example-garden-folder");
-  if (!gardenFolder) { gardenFolder = { id: "example-garden-folder", name: "Garden" }; folders.push(gardenFolder); }
-  const examples = [
-    ...(examplesFolder ? [parseNote(readingExample, "reading-notes.md", examplesFolder.id, "example-reading")] : []),
-    parseNote(gardenExample, "small-garden.md", gardenFolder.id, "example-garden"),
-  ];
-  for (const note of examples) if (!notes.some((existing) => existing.id === note.id || existing.markdown === note.markdown)) notes.push({ ...note, importedAt: 0 });
-  return { ...library, folders, notes, examplesVersion: 1 };
+  const versions = { ...library.contentVersions };
+  for (const folder of bundledFolders) {
+    if (!updates.has(folder.id)) continue;
+    const folderIndex = folders.findIndex((item) => item.id === folder.id);
+    if (folderIndex < 0) folders.push({ id: folder.id, name: folder.name });
+    else folders[folderIndex] = { ...folders[folderIndex]!, name: folder.name };
+    versions[folder.id] = folder.version;
+  }
+  // Note IDs derive from filenames, so a renamed bundled file would otherwise leave its old note behind.
+  const bundledIds = new Set(bundledNotes.map((bundled) => bundled.id));
+  for (let index = notes.length - 1; index >= 0; index--) if (updates.has(notes[index]!.folder) && !bundledIds.has(notes[index]!.id)) notes.splice(index, 1);
+  for (const bundled of bundledNotes) {
+    if (!updates.has(bundled.folderId)) continue;
+    const index = notes.findIndex((note) => note.id === bundled.id || (note.folder === bundled.folderId && note.filename === bundled.filename && note.markdown === bundled.markdown));
+    if (index < 0) notes.push({ ...parseNote(bundled.markdown, bundled.filename, bundled.folderId, bundled.id), importedAt: 0, folderSection: bundled.section });
+    else if (notes[index]!.id === bundled.id) {
+      const existing = notes[index]!;
+      notes[index] = {
+        ...parseNote(bundled.markdown, bundled.filename, bundled.folderId, bundled.id),
+        importedAt: existing.importedAt,
+        openedAt: existing.openedAt,
+        folderSection: bundled.section,
+      };
+    } else if (notes[index]!.folderSection !== bundled.section) notes[index] = { ...notes[index]!, folderSection: bundled.section };
+  }
+  return { ...library, folders, notes, contentVersions: versions, sbdVersion: versions["if3140-sistem-basis-data"] ?? library.sbdVersion };
 }
+
+export const addSbd = addBundledContent;
 
 export function searchNotes(library: Library, query: string): Note[] {
   const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -151,7 +134,7 @@ export async function changeLibrary(change: (library: Library) => Library = (lib
     const request = store.get("current");
     let result: Library;
     request.onsuccess = () => {
-      try { result = change(request.result ? addSbd(addExamples(request.result)) : initialLibrary()); store.put(result, "current"); }
+      try { result = change(request.result ? addBundledContent(request.result) : initialLibrary()); store.put(result, "current"); }
       catch (error) { transaction.abort(); reject(error); }
     };
     transaction.oncomplete = () => resolve(result);
