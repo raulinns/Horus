@@ -12,3 +12,6 @@ title: Sumber
 | [10a-Concurrency-Control.pdf](sources/10a-Concurrency-Control.pdf) | Slide IF3140 Concurrency Control bagian lock-based protocol: 2PL, lock conversion, deadlock, wait-die, dan wound-wait. |
 | [12-Database-Security.pdf](sources/12-Database-Security.pdf) | Slide IF3140 Database Security: ancaman, DAC, MAC, RBAC, otorisasi SQL, statistical database, flow control, enkripsi, dan keamanan aplikasi. |
 | [P03-Database-Security-2025.pdf](sources/P03-Database-Security-2025.pdf) | Naskah praktikum Database Security IF3140 tahun 2025, 19 halaman, studi kasus hak akses dvdrental beserta matriks akses dan jawaban peserta yang tidak selalu benar. |
+| [15-Data-Integration-dan-Interoperability.pdf](sources/15-Data-Integration-dan-Interoperability.pdf) | Slide IF3140 Data Integration and Interoperability: ETL, tantangan desain ETL, ELT, mapping, latency, batch, CDC, interaction model, dan arsitektur DII. |
+| [P5-Worksheet-Data-Integration-2026.pdf](sources/P5-Worksheet-Data-Integration-2026.pdf) | Worksheet Praktikum 5 IF3140 2026, 10 halaman, Bagian I prapraktikum pipeline ELT PostgreSQL ke DuckDB dengan Sling. |
+| [Praktikum-DI-IF3140-2026-1.zip](sources/Praktikum-DI-IF3140-2026-1.zip) | Starter kit prapraktikum Praktikum 5: docker-compose, Dockerfile elt-runner, skrip SQL sumber, skrip helper, dan templat Sling serta transformasi. |

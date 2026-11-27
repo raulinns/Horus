@@ -4,7 +4,7 @@ title: Cheat Sheet SQL
 
 ## Cara memakai
 
-Cheat sheet ini merangkum sintaks yang paling sering dipakai pada praktikum, disusun dari dokumentasi PostgreSQL, slide kuliah, dan petunjuk praktikum. Setiap tabel memuat tiga kolom: sintaks SQL, penjelasan, dan contoh sintaks. Seluruh contoh berbentuk satu baris dan dapat disalin langsung ke `psql`; contoh SQL telah dijalankan pada PostgreSQL 18 dengan skema airport buatan, sedangkan perintah `psql` dan shell tidak dijalankan.
+Cheat sheet ini merangkum sintaks yang paling sering dipakai pada praktikum, disusun dari dokumentasi PostgreSQL, slide kuliah, dan petunjuk praktikum. Setiap tabel memuat tiga kolom: sintaks SQL, penjelasan, dan contoh sintaks. Seluruh contoh berbentuk satu baris dan dapat disalin langsung ke `psql`; contoh SQL telah dijalankan pada PostgreSQL 18 dengan skema airport buatan, sedangkan perintah `psql` dan shell tidak dijalankan. Bagian Sling dan DuckDB berbeda: perintahnya dijalankan di container `elt-runner` starter kit Praktikum 5 dengan Sling 1.6.7 dan DuckDB 1.1.3.
 
 Kata pada huruf kecil seperti `nama`, `tabel`, `level`, dan `role` adalah tempat pengganti yang perlu diganti dengan nilai nyata. Contoh yang memakai angka seperti `12345` hanya ilustrasi, sehingga ganti dengan PID atau ID dari database sendiri.
 
@@ -159,3 +159,27 @@ Perintah pengelolaan akses untuk Praktikum 4. Lima baris pertama memakai role be
 | `CREATE FUNCTION ... SECURITY DEFINER SET search_path = ...;` | Function yang berjalan dengan hak pemiliknya. `SET search_path` wajib untuk mencegah pembajakan objek. | `CREATE FUNCTION jml(p int) RETURNS bigint LANGUAGE sql SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT count(*) FROM rental WHERE customer_id = p $$;` |
 | `CREATE PROCEDURE ...; CALL nama(...);` | Procedure dipanggil dengan `CALL`, bukan `SELECT`, dan hak menjalankannya diatur dengan `GRANT EXECUTE ON PROCEDURE`. | `GRANT EXECUTE ON PROCEDURE kembalikan_film(int) TO customer_service;` |
 | `REASSIGN OWNED BY role TO postgres; DROP OWNED BY role; DROP ROLE role;` | Urutan menghapus role yang masih memiliki objek atau privilege. | `DROP OWNED BY staff_hr; DROP ROLE staff_hr;` |
+
+## Sling dan DuckDB
+
+Perintah pada bagian ini dipakai di Praktikum 5 dan dijalankan dari shell container `elt-runner`. Perintah `sling` dijalankan di shell, sedangkan perintah SQL dan perintah bertitik dijalankan di dalam DuckDB CLI atau lewat opsi `-c`.
+
+| Sintaks | Penjelasan | Contoh sintaks |
+| --- | --- | --- |
+| `sling conns list` | Menampilkan koneksi yang dikenali Sling, termasuk yang dibaca dari environment variable. | `sling conns list` |
+| `sling conns test NAMA` | Menguji koneksi ke satu sumber atau target. Output yang benar diakhiri `success!`. | `sling conns test POSTGRES_OLTP` |
+| `sling run -r berkas.yaml` | Menjalankan semua stream dalam replication file. | `sling run -r el/praprak_inc.yaml` |
+| `sling run -r berkas.yaml --streams nama` | Menjalankan stream tertentu saja dari replication file. | `sling run -r el/praprak_inc.yaml --streams public.orders` |
+| `mode: incremental` dan `update_key: kolom` | Kunci YAML untuk delta: hanya baris dengan nilai `update_key` di atas maksimum di target yang ditarik. | `update_key: updated_at` |
+| `primary_key: [kolom, ...]` | Kunci YAML untuk upsert. Key composite ditulis sebagai list. Tanpa kunci ini, incremental hanya append. | `primary_key: [order_id, order_date]` |
+| `duckdb berkas` | Membuka DuckDB CLI pada berkas database. Selama terbuka, proses lain tidak dapat menulis ke berkas itu. | `duckdb "$DWH_DUCKDB_FILE"` |
+| `duckdb -readonly berkas` | Membuka berkas hanya untuk membaca, sehingga tidak menahan lock tulis. | `duckdb -readonly "$DWH_DUCKDB_FILE"` |
+| `duckdb berkas -c "perintah"` | Menjalankan satu perintah lalu keluar. | `duckdb "$DWH_DUCKDB_FILE" -c ".read transform/praprak_transform.sql"` |
+| `.tables` | Menampilkan nama tabel di semua schema tanpa nama schema-nya. | `.tables` |
+| `SHOW ALL TABLES;` | Menampilkan tabel beserta schema, kolom, dan tipe kolom. | `SHOW ALL TABLES;` |
+| `DESCRIBE schema.tabel;` | Menampilkan kolom dan tipe satu tabel. | `DESCRIBE raw.orders;` |
+| `SUMMARIZE schema.tabel;` | Profil cepat setiap kolom: minimum, maksimum, jumlah nilai unik, dan persentase null. | `SUMMARIZE raw.customers;` |
+| `count(DISTINCT (a, b))` | Menghitung pasangan key yang unik untuk memeriksa duplikat pada key composite. | `SELECT count(*), count(DISTINCT (order_id, order_date)) FROM raw.orders;` |
+| `CREATE OR REPLACE TABLE t AS SELECT ...;` | Membuat ulang tabel dari query, sehingga transformasi idempotent. | `CREATE OR REPLACE TABLE mart.dim_customer AS SELECT * FROM raw.customers;` |
+| `.quit` | Keluar dari DuckDB CLI dan melepas lock berkas. | `.quit` |
+| `SELECT tableoid::regclass, count(*) FROM tabel GROUP BY 1;` | Perintah PostgreSQL untuk menghitung baris per partisi. | `SELECT tableoid::regclass, count(*) FROM orders GROUP BY 1 ORDER BY 1;` |

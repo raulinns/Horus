@@ -11,7 +11,7 @@ title: Panduan
 | Beban | 3 SKS |
 | Semester | Semester I 2026/2027 |
 | Dosen | Tricya Esterina Widagdo, S.T., M.Sc.; Latifa Dwiyanti, S.T., M.T., Ph.D.; Dr. Maya Nabila, S.Si., M.Si. |
-| Kegiatan | Praktikum 3: Transactions dan Concurrency Control; Praktikum 4: Database Security |
+| Kegiatan | Praktikum 3: Transactions dan Concurrency Control; Praktikum 4: Database Security; Praktikum 5: Data Integration (ELT) |
 
 ## Ringkasan Praktikum 3
 
@@ -116,6 +116,60 @@ Kesalahan Praktikum 4 jarang berupa syntax error; kesalahan yang umum adalah sol
 | `\du` pada PostgreSQL 16 ke atas | Tidak lagi menampilkan keanggotaan role; pakai `\drg`. |
 | `pg_dump` | Menyimpan `GRANT` tetapi tidak menyimpan `CREATE ROLE`, karena role adalah objek tingkat server. |
 
+## Ringkasan Praktikum 5
+
+Praktikum 5 menguji kemampuan membangun pipeline Data Integration berbasis ELT secara utuh. Sumbernya adalah database transaksional PostgreSQL (OLTP) yang tabel `orders` dan `order_items`-nya dipartisi per bulan, sedangkan targetnya adalah data warehouse (OLAP) berbentuk star schema di DuckDB. Sling CLI mengerjakan Extract dan Load ke schema `raw`, lalu SQL di DuckDB mengerjakan Transform ke schema `mart`. Karena itu, catatan ini menghubungkan slide Data Integration and Interoperability dengan langkah worksheet yang sudah dijalankan dan dicatat output-nya.
+
+Praktikum ini terdiri atas dua tahap. Bagian I worksheet adalah prapraktikum yang dikerjakan individu sebelum hari praktikum; Bagian II dibagikan saat praktikum pada Jumat, 27 November 2026, pukul 15.00–17.00, dan merupakan lanjutan Bagian I. Oleh sebab itu, starter kit dan hasil Bagian I perlu sudah berjalan di laptop sebelum praktikum dimulai.
+
+## Outline Praktikum 5
+
+1. Integrasi Data, ETL, dan ELT: DII, OLTP dan OLAP, replication dan partitioning, tiga tahap ETL, tantangan desain ETL, ELT, data mapping, dan star schema.
+2. Latency, Batch Processing, dan CDC: spektrum latency, synchronous dan asynchronous, snapshot dan delta, serta Change Data Capture.
+3. Interaction Model dan Arsitektur DII: point-to-point, hub-and-spoke, publish-and-subscribe, coupling, orchestration, EAI, ESB, SOA, CEP, dan data exchange standard.
+4. Pipeline ELT dengan Sling dan DuckDB: lingkungan Docker, data profiling sumber terpartisi, Sling CLI dan replication file, mode `full-refresh` dan `incremental`, DuckDB CLI, transformasi, serta peta output acuan Bagian I.
+
+## Aturan teknis Praktikum 5
+
+Aturan Praktikum 5 berbeda dari praktikum sebelumnya, karena praktikum berlangsung di ruang kelas dengan laptop masing-masing. Periksa perbedaan berikut agar persiapan tidak keliru.
+
+| Aspek | Ketentuan |
+| --- | --- |
+| Jadwal | Jumat, 27 November 2026, pukul 15.00–17.00, sekitar dua jam pengerjaan. |
+| Kelompok | Berpasangan dengan laptop masing-masing. Satu kelompok melanjutkan prapraktikum dan mengumpulkan worksheet dari salah satu anggota. |
+| Bahan | Tautan drive berisi soal lanjutan dan kebutuhan praktikum lainnya dibagikan saat praktikum. |
+| Referensi yang diizinkan | Dokumen prapraktikum, drive praktikum hari itu, dokumentasi Sling (docs.slingdata.io), dokumentasi DuckDB (duckdb.org/docs), dan dokumentasi PostgreSQL (postgresql.org/docs). |
+| Larangan | Tidak boleh memakai AI atau LLM dan tidak boleh berkomunikasi antarkelompok. |
+| Perangkat | Pastikan baterai laptop cukup untuk dua jam dan Docker sudah berjalan. |
+| Pertanyaan prapraktikum | Diajukan melalui sheet QNA. |
+
+## Persiapan Praktikum 5
+
+Docker memerlukan internet saat membangun image `elt-runner`, karena Sling dan DuckDB diunduh ketika image dibuat. Karena itu, selesaikan persiapan berikut sebelum hari praktikum.
+
+1. Clone repositori starter kit, lalu jalankan `docker compose up -d --build` sampai kedua container berjalan dan `postgres-oltp` berstatus healthy.
+2. Masuk dengan `docker compose exec -it elt-runner bash`, lalu jalankan seluruh Bagian I sampai query top 5 provinsi memberi hasil yang sama dengan peta output acuan pada halaman Pipeline ELT dengan Sling dan DuckDB.
+3. Simpan ketiga berkas yang diedit, yaitu `el/praprak_full.yaml`, `el/praprak_inc.yaml`, dan `transform/praprak_transform.sql`, karena isinya disalin ke bagian Rangkuman worksheet.
+4. Simpan query bukti dalam berkas SQL agar dapat dijalankan ulang saat output diminta lagi di Bagian II.
+5. Buka sekali halaman dokumentasi replication dan mode Sling, karena dokumentasi itu satu-satunya rujukan Sling yang diizinkan saat praktikum.
+
+## Hal yang perlu diperhatikan pada Praktikum 5
+
+Kesalahan Praktikum 5 umumnya tidak berupa syntax error, melainkan keadaan data yang tidak sesuai harapan. Periksa daftar berikut ketika output berbeda dari acuan.
+
+| Topik | Perilaku |
+| --- | --- |
+| Host database di container | `postgres-oltp:5432`. Port `5434` hanya untuk akses dari luar container. |
+| Primary key tabel terpartisi | Harus memuat kolom kunci partisi, sehingga key `orders` adalah `(order_id, order_date)`. |
+| Incremental tanpa `primary_key` | Hanya append, sehingga baris yang berubah menjadi duplikat. |
+| Watermark | Sling mengambil `max(update_key)` dari tabel target dan menarik baris yang nilainya lebih besar, bukan sama dengan. |
+| Delete di sumber | Tidak tertangkap oleh incremental berbasis `updated_at`. |
+| Lock berkas DuckDB | Selama DuckDB CLI terbuka, `sling run` dan `.read` dari proses lain gagal dengan `Could not set lock on file`. Keluar dengan `.quit` atau buka dengan `-readonly`. |
+| Top 5 provinsi | Sembilan provinsi seri pada 5.000; tambahkan `province` sebagai kunci urut kedua. |
+| Mengulang dari awal | Jalankan `bash scripts/seed_oltp.sh` dan hapus `data/basdat_dwh.duckdb` sebelum `full-refresh`. |
+
 ## Batas cakupan
 
 Google Docs lembar kerja Praktikum 3 dan folder Google Drive praktikan tidak dapat dibuka saat catatan ini disusun. Karena itu, isi soal dan skema resmi Praktikum 3 belum tercakup. Latihan di Peta Soal memakai lembar kerja tahun lalu sebagai pengganti dan harus dibandingkan dengan soal resmi begitu soal itu tersedia. Untuk Praktikum 4, lembar kerja resmi, skema database, dan nama database belum tersedia, sehingga latihan memakai naskah 2025 dengan dvdrental dan verifikasi memakai skema tiruan dengan nama tabel dan kolom yang sama.
+
+Untuk Praktikum 5, hanya Bagian I worksheet yang tersedia. Seluruh output acuan Bagian I berasal dari starter kit yang dijalankan pada database baru, sedangkan pembahasan Bagian II hanya dugaan dari isi starter kit dan harus disesuaikan dengan soal resmi saat praktikum.

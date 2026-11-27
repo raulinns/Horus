@@ -43,3 +43,21 @@ Rekonstruksi berdasarkan P03-Database-Security-2025.pdf, halaman 4 sampai 6, dan
 ![Authorization graph sebelum dan sesudah pencabutan grant dari DBA ke U1](diagrams/grant-graph-revoke.svg)
 
 Rekonstruksi berdasarkan 12-Database-Security.pdf, halaman 30, 33, dan 34, dengan graf contoh buatan penulis; bukan gambar asli slide.
+
+## ELT pada slide kuliah
+
+![Diagram ELT: extract dari source datastore, load ke target datastore, lalu transform di target dengan lookup dan mapping](diagrams/p15-elt-18.jpg)
+
+Gambar asli dari 15-Data-Integration-dan-Interoperability.pdf, halaman 18.
+
+## Spektrum latency pemrosesan data
+
+![Urutan batch, near-real-time, stream, dan real-time processing dari latency tertinggi ke terendah](diagrams/p15-latency-21.jpg)
+
+Gambar asli dari 15-Data-Integration-dan-Interoperability.pdf, halaman 21.
+
+## Alur ELT Praktikum 5
+
+![Alur ELT dari PostgreSQL OLTP ke schema raw dan mart di DuckDB](diagrams/elt-pipeline-praktikum5.svg)
+
+Rekonstruksi berdasarkan P5-Worksheet-Data-Integration-2026.pdf, halaman 3 sampai 9, dan starter kit prapraktikum; bukan gambar asli worksheet.

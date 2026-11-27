@@ -1,7 +1,7 @@
 {
   "id": "if3140-sistem-basis-data-praktikum",
   "name": "IF3140 Sistem Basis Data - Praktikum",
-  "version": 3,
+  "version": 4,
   "noteIdPrefix": "sbdp",
   "order": {
     "materials": [
@@ -13,6 +13,10 @@
       "access-control-matrix",
       "function-procedure-trigger-akses",
       "keamanan-statistik-enkripsi-aplikasi",
+      "integrasi-data-etl-elt",
+      "latency-batch-cdc",
+      "arsitektur-integrasi-data",
+      "pipeline-elt-sling-duckdb",
       "cheat-sheet-sql"
     ],
     "demos": [
