@@ -561,6 +561,423 @@ Dataset $S$ berisi lima instance dengan atribut Stok (3 nilai), Cuaca (3 nilai),
 >
 > Bobotnya: V1 sebesar $1/4$, V2 sebesar $1/4$, dan V3 sebesar $2/4$.
 
+### UAS 2024/2025: Naive Bayes dan pengukuran kinerja
+
+Soal berikut berasal dari Bagian I UAS 2024/2025 pada bundel soal. Jawaban adalah turunan penulis, bukan kunci resmi.
+
+#### Soal 1: pernyataan tentang Naive Bayes
+
+Pernyataan yang benar mengenai Naive Bayes adalah: (a) Bayesian Network merupakan Naive Bayes dengan struktur dependensi yang khusus; (b) struktur Naive Bayes lebih kompleks daripada Bayesian Network; (c) ukuran distribusi probabilitas Naive Bayes lebih kecil daripada joint probabilities; (d) semua salah.
+
+> [!example]- Jawaban
+> Jawaban (c).
+>
+> Naive Bayes hanya menyimpan $P(C)$ dan $P(x_j\mid C)$, sehingga jumlah angkanya jauh lebih kecil daripada joint probability distribution penuh.
+>
+> Pilihan pertama terbalik, karena Naive Bayes yang merupakan Bayesian Network khusus.
+>
+> Pilihan kedua salah, karena struktur Naive Bayes paling sederhana.
+
+#### Soal 2: aturan prediksi Naive Bayes
+
+Model Naive Bayes biner berisi $P(kelas)$ dan $P(atribut\mid kelas)$ untuk dua atribut. Untuk data baru dengan atribut1 = A dan atribut2 = B, aturan prediksi mana yang benar? (a) kelas 0 jika perkalian likelihood kelas 0 lebih besar daripada perkalian likelihood kelas 1; (b) kelas 0 jika prior kelas 0 dikali likelihood kelas 0 lebih besar daripada likelihood kelas 1 tanpa prior; (c) kelas 1 jika prior kelas 0 dikali likelihood kelas 0 lebih kecil daripada prior kelas 1 dikali likelihood kelas 1; (d) kelas 1 jika prior kelas 0 dikali likelihood kelas 0 lebih kecil daripada likelihood kelas 1 tanpa prior.
+
+> [!example]- Jawaban
+> Jawaban (c).
+>
+> Aturan MAP membandingkan prior dikali likelihood pada kedua kelas secara setara:
+>
+> $$
+> P(0)P(A\mid0)P(B\mid0)<P(1)P(A\mid1)P(B\mid1)\Rightarrow\text{kelas }1
+> $$
+>
+> Pilihan lain membuang prior pada salah satu atau kedua sisi.
+
+#### Soal 3: skema validasi
+
+Berikut merupakan skema validasi dalam eksperimen pembelajaran mesin, kecuali: (a) bootstrapping validation; (b) boosting validation; (c) hold-out validation; (d) k-fold cross validation.
+
+> [!example]- Jawaban
+> Jawaban (b).
+>
+> Boosting adalah teknik ensemble, bukan skema validasi.
+
+#### Soal 4: confusion matrix, akurasi, F1, dan ROC AUC
+
+Model Logistic Regression memberi prediksi peluang berikut untuk klasifikasi biner.
+
+| Data | Target | Prediksi |
+| --- | --- | --- |
+| D1 | 1 | 0,8 |
+| D2 | 0 | 0,6 |
+| D3 | 1 | 0,4 |
+| D4 | 0 | 0,2 |
+
+Dengan threshold 0,5, tentukan (a) confusion matrix, (b) akurasi, (c) F1 kelas positif, dan (d) ROC AUC dengan threshold 0; 0,2; 0,4; 0,6; 0,8; 1,0.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> Langkah: prediksi 1 jika peluang minimal 0,5.
+>
+> D1 menjadi TP, D2 menjadi FP, D3 menjadi FN, dan D4 menjadi TN.
+>
+> Hasil: $TP=1$, $FN=1$, $FP=1$, $TN=1$, yaitu pilihan (c).
+>
+> **(b)**
+>
+> $$
+> \text{Akurasi}=\frac{TP+TN}{4}=\frac{2}{4}=50\%
+> $$
+>
+> **(c)**
+>
+> $$
+> P=\frac{1}{1+1}=0{,}5,\qquad R=\frac{1}{1+1}=0{,}5,\qquad F_1=\frac{2(0{,}5)(0{,}5)}{0{,}5+0{,}5}=0{,}5
+> $$
+>
+> **(d)**
+>
+> Langkah: prediksi 1 jika peluang minimal threshold, lalu hitung TPR dan FPR.
+>
+> | Threshold | TPR | FPR |
+> | --- | --- | --- |
+> | 0 | 1 | 1 |
+> | 0,2 | 1 | 1 |
+> | 0,4 | 1 | 0,5 |
+> | 0,6 | 0,5 | 0,5 |
+> | 0,8 | 0,5 | 0 |
+> | 1,0 | 0 | 0 |
+>
+> Titik kurva adalah $(0,0)$, $(0;0{,}5)$, $(0{,}5;0{,}5)$, $(0{,}5;1)$, dan $(1,1)$.
+>
+> Luas di bawah kurva:
+>
+> $$
+> AUC=0{,}5\times0{,}5+0{,}5\times1=0{,}75
+> $$
+>
+> Pemeriksaan: dari empat pasangan positif dan negatif, tiga pasangan memberi skor positif lebih tinggi, sehingga $AUC=3/4$.
+
+### UAS 2024/2025: Support Vector Machine
+
+Soal berikut berasal dari Bagian III UAS 2024/2025 pada bundel soal. Jawaban adalah turunan penulis, bukan kunci resmi.
+
+#### Soal 5: pilihan ganda SVM
+
+Jawab empat soal berikut.
+
+1. Pernyataan yang benar mengenai SVM: (a) mencari bidang pemisah minimal; (b) mencari vektor normal terbesar yang meminimalkan margin; (c) menggunakan optimasi kuadratik untuk mendapatkan margin maksimal; (d) mencari garis pemisah yang pertama ditemukan.
+2. Persamaan SVM linear dan non-linear, kecuali: (a) memakai bias $b$; (b) mencari margin terbesar; (c) memiliki batasan nilai $\alpha$ yang sama; (d) jumlah $\alpha_iy_i$ harus nol.
+3. Pernyataan benar tentang slack: (a) slack antara 0 dan 1 berarti data berada pada zona margin violation; (b) slack lebih dari 1 berarti data terklasifikasi benar; (c) slack menunjukkan kesalahan penentuan support vector; (d) slack 0 berarti data bukan support vector.
+4. Yang bukan kernel SVM: (a) logarithmic; (b) polynomial; (c) sigmoid; (d) RBF.
+
+> [!example]- Jawaban
+> **(1)**
+>
+> Jawaban (c), karena SVM memaksimalkan margin melalui quadratic programming.
+>
+> **(2)**
+>
+> Jawaban (c). SVM untuk data terpisah linear hanya mensyaratkan $\alpha_i\ge0$, sedangkan soft margin mensyaratkan $0\le\alpha_i\le C$.
+>
+> **(3)**
+>
+> Jawaban (a). Titik dengan $0<\xi<1$ masuk ke dalam margin tetapi masih di sisi yang benar.
+>
+> Slack lebih dari 1 berarti salah klasifikasi, dan titik dengan slack 0 tetap dapat menjadi support vector bila tepat di bidang pembatas.
+>
+> **(4)**
+>
+> Jawaban (a), logarithmic bukan kernel SVM yang umum.
+
+#### Soal 6: SVM linear pada data transaksi
+
+Data transaksi memakai fitur kategori dominan ($x_3$) dan kategori nominal ($x_5$) dengan label $y$.
+
+| Data | $x_3$ | $x_5$ | $y$ |
+| --- | --- | --- | --- |
+| t001 | 3 | 5 | 1 |
+| t002 | 4 | 7 | 1 |
+| t003 | 6 | 1 | -1 |
+| t004 | 7 | 6 | 1 |
+| t005 | 12 | 4 | -1 |
+| t006 | 8 | 3 | -1 |
+
+QP solver memberi support vector t003, t004, dan t006. Hitung (a) nilai $\alpha$, (b) bias, dan (c) prediksi t007 $(3,2)$ dan t008 $(7,1)$.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> Rumus untuk setiap support vector $i$, ditambah kendala jumlah:
+>
+> $$
+> \sum_j\alpha_jy_j\,x_j^Tx_i+b=y_i,\qquad \sum_j\alpha_jy_j=0
+> $$
+>
+> Hasil kali dalam: $x_3^Tx_3=37$, $x_3^Tx_4=48$, $x_3^Tx_6=51$, $x_4^Tx_4=85$, $x_4^Tx_6=74$, $x_6^Tx_6=73$.
+>
+> Substitusi dengan $a=\alpha_{t003}$, $c=\alpha_{t004}$, $e=\alpha_{t006}$:
+>
+> $$
+> \begin{aligned}
+> -37a+48c-51e+b&=-1\\
+> -48a+85c-74e+b&=1\\
+> -51a+74c-73e+b&=-1\\
+> -a+c-e&=0
+> \end{aligned}
+> $$
+>
+> Hasil: $a=-0{,}125$, $c=0{,}25$, $e=0{,}375$.
+>
+> Nilai $\alpha_{t003}$ negatif melanggar syarat $\alpha\ge0$, sehingga t003 sebenarnya bukan support vector yang sah.
+>
+> Tuliskan catatan ini bila diminta di ujian.
+>
+> **(b)**
+>
+> Dari sistem yang sama, $b=1{,}5$, dan bobotnya:
+>
+> $$
+> w=\sum_j\alpha_jy_jx_j=(-0{,}5;\ 0{,}5)
+> $$
+>
+> Pemeriksaan: $f(t003)=-3+0{,}5+1{,}5=-1$, $f(t004)=-3{,}5+3+1{,}5=1$, $f(t006)=-4+1{,}5+1{,}5=-1$.
+>
+> **(c)**
+>
+> $$
+> f(t007)=-0{,}5(3)+0{,}5(2)+1{,}5=1>0
+> $$
+>
+> $$
+> f(t008)=-0{,}5(7)+0{,}5(1)+1{,}5=-1{,}5<0
+> $$
+>
+> Hasil: t007 berkelas 1 dan t008 berkelas -1.
+
+#### Soal 7: multi-class SVM
+
+Dataset berisi D1 $(2,3)$ dan D2 $(1,1)$ kelas A, D3 $(4,5)$ dan D4 $(5,3)$ kelas B, serta D5 $(7,8)$ dan D6 $(6,7)$ kelas C. Jelaskan banyak model dan cara prediksi untuk (a) one-against-one dan (b) one-against-all.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> One-against-one membangun $k(k-1)/2=3$ model, yaitu A lawan B, A lawan C, dan B lawan C.
+>
+> Setiap model hanya dilatih dengan data dua kelasnya, misalnya model A lawan B memakai D1 sampai D4.
+>
+> Data baru diuji pada ketiga model, lalu kelas dengan suara terbanyak dipilih.
+>
+> **(b)**
+>
+> One-against-all membangun $k=3$ model, yaitu A lawan bukan A, B lawan bukan B, dan C lawan bukan C.
+>
+> Setiap model dilatih dengan keenam data, dan data baru diberi kelas dengan nilai $f_i(x)$ terbesar.
+
+### UAS 2025/2026: Support Vector Machine
+
+Soal berikut berasal dari Bagian I UAS 2025/2026 pada bundel soal. Jawaban adalah turunan penulis, bukan kunci resmi.
+
+#### Soal 8: pilihan ganda SVM
+
+Jawab lima soal berikut.
+
+1. Tujuan utama SVM pada klasifikasi biner: (A) meminimalkan jumlah support vector; (B) mencari fungsi dengan error kuadrat terkecil; (C) mencari garis yang melewati sebanyak mungkin titik; (D) mencari hyperplane yang memaksimalkan margin antara dua kelas.
+2. Pada soft margin SVM, titik dengan slack $\varepsilon>1$ berarti: (A) di luar margin dan benar; (B) tepat di margin; (C) di sisi salah hyperplane; (D) tidak memengaruhi fungsi objektif.
+3. Perbedaan utama SVM linear dan non-linear: (A) linear hanya dua kelas; (B) dan (C) linear tidak memakai slack variable, non-linear memakai slack variable; (D) linear selalu lebih akurat.
+4. Fungsi yang merupakan linear kernel: (A) $\exp(-\gamma\|x_i-x_j\|^2)$; (B) $(\gamma x_i^Tx_j+r)^p$; (C) $\tanh(\gamma x_i^Tx_j+r)$; (D) $x_i^Tx_j$.
+5. Banyak model one-vs-one untuk $K$ kelas: (A) $K$; (B) $K-1$; (C) $K(K-1)/2$; (D) $2K$.
+
+> [!example]- Jawaban
+> **(1)**
+>
+> Jawaban (D).
+>
+> **(2)**
+>
+> Jawaban (C), karena $\xi>1$ berarti $y_if(x_i)<0$.
+>
+> **(3)**
+>
+> Jawaban (B), yang tertulis sama dengan (C) di bundel. Pilihan ini mengikuti materi bahwa slack muncul pada data yang tidak terpisah linear.
+>
+> **(4)**
+>
+> Jawaban (D). Pilihan (A) adalah Gaussian, (B) polynomial, dan (C) sigmoid.
+>
+> **(5)**
+>
+> Jawaban (C).
+
+#### Soal 9: nilai alpha dan bias
+
+Data berikut memakai kernel linear dengan $x_1$ = JamBelajar dan $x_2$ = SkorLatihan.
+
+| Data | $x_1$ | $x_2$ | Lulus |
+| --- | --- | --- | --- |
+| d1 | 4 | 2 | +1 |
+| d2 | 2 | 1 | +1 |
+| d3 | 1 | 2 | +1 |
+| d4 | 1 | 0 | -1 |
+| d5 | 0 | 1 | -1 |
+| d6 | 1 | 1 | -1 |
+
+Support vector-nya d2, d3, dan d6. Hitung $\alpha$ setiap support vector dan bias.
+
+> [!example]- Jawaban
+> Rumus:
+>
+> $$
+> \sum_j\alpha_jy_j\,x_j^Tx_i+b=y_i,\qquad \alpha_2+\alpha_3-\alpha_6=0
+> $$
+>
+> Hasil kali dalam: $x_2^Tx_2=5$, $x_2^Tx_3=4$, $x_2^Tx_6=3$, $x_3^Tx_3=5$, $x_3^Tx_6=3$, $x_6^Tx_6=2$.
+>
+> Substitusi:
+>
+> $$
+> \begin{aligned}
+> 5\alpha_2+4\alpha_3-3\alpha_6+b&=1\\
+> 4\alpha_2+5\alpha_3-3\alpha_6+b&=1\\
+> 3\alpha_2+3\alpha_3-2\alpha_6+b&=-1
+> \end{aligned}
+> $$
+>
+> Langkah: dua persamaan pertama memberi $\alpha_2=\alpha_3=a$, lalu kendala jumlah memberi $\alpha_6=2a$.
+>
+> $$
+> \begin{aligned}
+> 3a+b&=1\\
+> 2a+b&=-1
+> \end{aligned}
+> $$
+>
+> Hasil: $a=2$ dan $b=-5$, sehingga $\alpha_2=\alpha_3=2$ dan $\alpha_6=4$.
+>
+> Pemeriksaan: $w=2(2,1)+2(1,2)-4(1,1)=(2,2)$, sehingga $f(d2)=6-5=1$, $f(d6)=4-5=-1$, dan $f(d1)=12-5=7$.
+
+### UAS 2025/2026: Bayesian Network
+
+Soal berikut berasal dari Bagian III UAS 2025/2026 pada bundel soal. Jawaban adalah turunan penulis, bukan kunci resmi.
+
+Bayesian Network terdiri atas $D$ (tingkat sakit, $d_1$ sampai $d_4$, masing-masing 0,25), $H$ (hujan, $P(h_1)=0{,}7$), $F$ (flu, induk $D$ dan $H$), $B$ (batuk, induk $D$), dan $R$ (ke rumah sakit, induk $F$).
+
+| $P(F\mid D,H)$ | $f_1$ | $f_2$ | $f_3$ |
+| --- | --- | --- | --- |
+| $d_1,h_1$ | 0,4 | 0,5 | 0,1 |
+| $d_1,h_2$ | 0,7 | 0,2 | 0,1 |
+| $d_2,h_1$ | 0,4 | 0,4 | 0,1 |
+| $d_2,h_2$ | 0,5 | 0,3 | 0,2 |
+| $d_3,h_1$ | 0,3 | 0,6 | 0,2 |
+| $d_3,h_2$ | 0,2 | 0,5 | 0,1 |
+| $d_4,h_1$ | 0,1 | 0,2 | 0,7 |
+| $d_4,h_2$ | 0,1 | 0,3 | 0,6 |
+
+| $P(B\mid D)$ | $b_1$ | $b_2$ | $b_3$ |
+| --- | --- | --- | --- |
+| $d_1$ | 0,8 | 0,1 | 0,1 |
+| $d_2$ | 0,6 | 0,2 | 0,2 |
+| $d_3$ | 0,4 | 0,5 | 0,1 |
+| $d_4$ | 0,2 | 0,3 | 0,5 |
+
+$P(r_1\mid f_1)=0{,}1$, $P(r_1\mid f_2)=0{,}3$, dan $P(r_1\mid f_3)=0{,}6$.
+
+#### Soal 10: jenis keterhubungan
+
+Tentukan jenis keterhubungan dan kapan d-separated untuk (a) D-F-H, (b) F-D-B, dan (c) R-F-H.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> Converging $D\to F\leftarrow H$. $D$ dan $H$ d-separated selama $F$ dan keturunannya, yaitu $R$, tidak diketahui.
+>
+> **(b)**
+>
+> Diverging $F\leftarrow D\to B$. $F$ dan $B$ d-separated jika $D$ diketahui.
+>
+> **(c)**
+>
+> Serial $H\to F\to R$. $R$ dan $H$ d-separated jika $F$ diketahui.
+
+#### Soal 11: inferensi
+
+Hitung (a) $P(r_2\mid f_3)$, (b) $P(b_1,f_1,h_1)$, dan (c) apakah seseorang harus ke rumah sakit jika $d_3$, $b_3$, dan $h_1$.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> $$
+> P(r_2\mid f_3)=1-P(r_1\mid f_3)=1-0{,}6=0{,}4
+> $$
+>
+> **(b)**
+>
+> Rumus: marginalkan $D$.
+>
+> $$
+> P(b_1,f_1,h_1)=\sum_dP(d)P(h_1)P(f_1\mid d,h_1)P(b_1\mid d)
+> $$
+>
+> Substitusi:
+>
+> $$
+> 0{,}25\cdot0{,}7\,(0{,}4\cdot0{,}8+0{,}4\cdot0{,}6+0{,}3\cdot0{,}4+0{,}1\cdot0{,}2)=0{,}175\cdot0{,}70=0{,}1225
+> $$
+>
+> **(c)**
+>
+> Langkah: $R$ hanya bergantung pada $F$, sehingga bukti $b_3$ tidak berpengaruh bila $d_3$ diketahui.
+>
+> $$
+> P(r_1\mid d_3,h_1)=\sum_fP(f\mid d_3,h_1)P(r_1\mid f)=0{,}3(0{,}1)+0{,}6(0{,}3)+0{,}2(0{,}6)=0{,}33
+> $$
+>
+> $$
+> P(r_2\mid d_3,h_1)=0{,}3(0{,}9)+0{,}6(0{,}7)+0{,}2(0{,}4)=0{,}77
+> $$
+>
+> Baris $d_3,h_1$ pada bundel berjumlah 1,1, sehingga setelah normalisasi $P(r_1)=0{,}33/1{,}1=0{,}30$.
+>
+> Hasil: $r_2$ lebih besar, sehingga orang tersebut tidak perlu ke rumah sakit.
+
+### UAS 2021/2022: Bayesian Network perenang
+
+Soal berikut berasal dari bagian Probabilistic Reasoning System pada UAS 2021/2022 kedua di bundel soal. Jawaban adalah turunan penulis, bukan kunci resmi.
+
+Perenang memutuskan berenang ($S$) berdasarkan cuaca ($C$) dan kondisi tubuh ($K$), dan cuaca juga memengaruhi kondisi tubuh. Diketahui $P(C=\text{baik})=0{,}2$, $P(K=\text{tidak baik}\mid C=\text{baik})=0{,}01$, dan $P(K=\text{tidak baik}\mid C=\text{tidak baik})=0{,}4$. Peluang berenang adalah 0 jika keduanya tidak baik, 0,6 jika hanya cuaca baik, 0,8 jika hanya tubuh baik, dan 0,99 jika keduanya baik.
+
+#### Soal 12: struktur dan inferensi
+
+Tentukan (a) struktur Bayesian Network, (b) apakah perenang berenang ketika cuaca baik, dan (c) peluang kondisi tubuh baik.
+
+> [!example]- Jawaban
+> **(a)**
+>
+> Struktur: $C\to K$, $C\to S$, dan $K\to S$. Simpul $C$ menyimpan $P(C)$, simpul $K$ menyimpan $P(K\mid C)$, dan simpul $S$ menyimpan $P(S\mid C,K)$.
+>
+> **(b)**
+>
+> Rumus: marginalkan $K$.
+>
+> $$
+> P(S\mid C=b)=P(S\mid b,K=b)P(K=b\mid b)+P(S\mid b,K=\neg b)P(K=\neg b\mid b)
+> $$
+>
+> Substitusi:
+>
+> $$
+> 0{,}99\cdot0{,}99+0{,}6\cdot0{,}01=0{,}9861
+> $$
+>
+> Hasil: peluang berenang lebih dari 0,5, sehingga perenang berenang.
+>
+> **(c)**
+>
+> $$
+> P(K=b)=P(K=b\mid C=b)P(C=b)+P(K=b\mid C=\neg b)P(C=\neg b)=0{,}99\cdot0{,}2+0{,}6\cdot0{,}8=0{,}678
+> $$
+
 ## Kuis
 
 ### Kuis 2 2025/2026: Bagian I kNN dan Linear Regression
