@@ -25,7 +25,6 @@ Materi ini membahas representasi decision tree, proses Decision Tree Learning (D
 5. Support Vector Machine: margin maksimum, support vector, bentuk dual, slack variable, kernel, dan multi-class.
 6. Pengukuran Kinerja Model: skema validasi, metrik klasifikasi dan regresi, ROC-AUC, data tidak seimbang, dan uji McNemar.
 7. Bayesian Network dan Naive Bayes: independensi, struktur dan inferensi Bayesian network, d-separation, serta Naive Bayes.
-8. Persiapan Demo Tugas Besar 2: penerapan kelima algoritma pada data pembatalan pemesanan penginapan.
 
 ## Knowledge graph
 
