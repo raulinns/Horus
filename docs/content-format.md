@@ -20,10 +20,11 @@ A003_Learning/
 ## Publish rules
 
 1. Everything under `Semester-1..8` and `Extracurricular` publishes by default. A `folder.json` with `"publish": false` hides that folder.
-2. These are never published: `Praktikum-*`, `Tubes`, `Tubes-*`, `Tugas-Kecil`, `PR`, directories that have their own `.git`, dot directories, build artifacts (`node_modules`, `__pycache__`, `target`, `dist`, `build`, LaTeX temp files).
-3. A file over 100 MB stays on disk and is never pushed. `scripts/check-size.sh` in the vault lists such files.
-4. The Go build ignores symbolic links. A retaken Course lives in one Semester and uses `"alsoIn": ["semester-N"]` in its `folder.json`. A local symlink in the other Semester is only for convenience.
-5. `order` lists file names without extension, per kind (`materials`, `demos`), for the folder that holds the `folder.json`. A Course `folder.json` may list assessment paths such as `uts/pengantar`.
+2. Put assignments that are not an assessment (`Tugas-Kecil`, `PR`, `Tugas`) in the Course `Others/` folder. They count as `Others/` but the build does not read them.
+3. These are never published: `Praktikum-*`, `Tubes`, `Tubes-*`, `Tugas-Kecil`, `PR`, directories that have their own `.git`, dot directories, build artifacts (`node_modules`, `__pycache__`, `target`, `dist`, `build`, LaTeX temp files).
+4. A file over 100 MB stays on disk and is never pushed. `scripts/check-size.sh` in the vault lists such files.
+5. The Go build ignores symbolic links. A retaken Course lives in one Semester and uses `"alsoIn": ["semester-N"]` in its `folder.json`. A local symlink in the other Semester is only for convenience.
+6. `order` lists file names without extension, per kind (`materials`, `demos`), for the folder that holds the `folder.json`. A Course `folder.json` may list assessment paths such as `uts/pengantar`.
 
 ## Folder content
 
