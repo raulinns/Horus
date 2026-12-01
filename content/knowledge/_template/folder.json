@@ -1,9 +1,0 @@
-{
-  "id": "replace-with-folder-id",
-  "name": "Replace with folder name",
-  "version": 1,
-  "order": {
-    "materials": ["materi"],
-    "demos": []
-  }
-}

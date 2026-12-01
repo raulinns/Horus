@@ -1,21 +1,31 @@
-# Knowledge content
+# Content format
 
-Each directory under this path is bundled as one Horus knowledge folder. Copy `_template`, rename it to a stable folder ID, then edit `folder.json`.
+Horus reads notes from `content/knowledge`. In local work this path is a symlink to `A003_Learning`, which is the Horus-Content repository. Horus only reads it and never writes to it. In CI, a shallow clone of Horus-Content replaces the symlink. The path is in `.gitignore`.
 
-Required structure:
+## Tree
 
 ```text
-folder-id/
-  folder.json
-  guide.md
-  laboratory.md
-  question-map.md
-  gallery.md
-  sources.md
-  materials/
-  diagrams/
-  demos/
+A003_Learning/
+  Semester-1 ... Semester-8/
+    <Code>_<Course-Name>/
+      folder.json            required: id, name, version, noteIdPrefix, optional alsoIn
+      Materi/                raw sources (slides, books, exam bundles), listed on request
+      UTS/  UAS/  Others/    notes by assessment: materials/, diagrams/, demos/, optional folder.json (order only)
+      Praktikum/Catatan/     published notes; Praktikum-N working repositories are not published
+      Tugas-Besar/Catatan/   published notes; Tubes or Tubes-N working repositories are not published
+  Extracurricular/<Topic>/   Topic with its own folder.json; sub-Topics allowed
+  _template/                 starter folder; names that start with "_" are ignored
 ```
+
+## Publish rules
+
+1. Everything under `Semester-1..8` and `Extracurricular` publishes by default. A `folder.json` with `"publish": false` hides that folder.
+2. These are never published: `Praktikum-*`, `Tubes`, `Tubes-*`, `Tugas-Kecil`, `PR`, directories that have their own `.git`, dot directories, build artifacts (`node_modules`, `__pycache__`, `target`, `dist`, `build`, LaTeX temp files).
+3. A file over 100 MB stays on disk and is never pushed. `scripts/check-size.sh` in the vault lists such files.
+4. The Go build ignores symbolic links. A retaken Course lives in one Semester and uses `"alsoIn": ["semester-N"]` in its `folder.json`. A local symlink in the other Semester is only for convenience.
+5. `order` lists file names without extension, per kind (`materials`, `demos`), for the folder that holds the `folder.json`. A Course `folder.json` may list assessment paths such as `uts/pengantar`.
+
+## Folder content
 
 Material Markdown and demo `.js` files use lowercase slug filenames with no sequence number. Display order comes only from `folder.json`:
 

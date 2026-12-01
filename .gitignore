@@ -8,3 +8,5 @@ content/uploads/
 frontend/evidence/playwright-results/
 frontend/evidence/playwright-report/
 docs/design-system.html
+# symlink to A003_Learning (Horus-Content); CI clones into this path
+content/knowledge

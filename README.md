@@ -10,7 +10,7 @@ sama. API Go, scanner vault, dan modul domain lain tetap tidak diaktifkan.
 frontend/              React + TypeScript + Vite; viewer dan pengujiannya
   scripts/             generator referensi design system
 shared/                utilitas Markdown bersama
-content/knowledge/     folder konten Markdown, diagram, dan demo yang dibundel
+content/knowledge/     symlink ke A003_Learning (Horus-Content), hanya dibaca; lihat docs/content-format.md
 docs/                  kontrak, keputusan, PRD snapshot dan bukti historis
 ```
 
@@ -38,7 +38,7 @@ Konfigurasi lokal yang sudah ada tidak dihapus.
 - Contents memakai strip heading; judul note dan Sources berada pada navigasi materi asli, bukan toolbar baru.
 - Tautan antarnote menyimpan konteks asal; sumber HTTPS/Obsidian dapat dibuka jika tercantum.
 - Contoh asli `frontend/src/showcase.md` tetap tersedia; fixture regresi terisolasi di `/?syntax-test`.
-- Konten bawaan berada di `content/knowledge/<folder-id>/`; materi dan demo ditemukan otomatis saat build, sedangkan impor pengguna tetap hanya di browser.
+- Konten berada di `content/knowledge/` (symlink ke repositori Horus-Content, hanya dibaca; folder publikasi secara bawaan, `"publish": false` di `folder.json` menyembunyikan); format dan aturan ada di `docs/content-format.md`. Impor pengguna tetap hanya di browser.
 - Deployment SPA perlu fallback `/knowledge` ke `index.html`; lihat `docs/knowledge-current-architecture.md`.
 - Importer dan paket template/kNN dipertahankan untuk audit kontrak saja, tidak dibundel ke viewer.
 
