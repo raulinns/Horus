@@ -1,5 +1,11 @@
 {
-  "buildCommand": "scripts/clone-content.sh && npm run build",
+  "buildCommand": "scripts/clone-content.sh && npm run build:content --workspace=@horus/frontend && npm run build",
   "outputDirectory": "frontend/dist",
+  "headers": [
+    { "source": "/content/notes/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/content/demos/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/content/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/content/(manifest|search-index).json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

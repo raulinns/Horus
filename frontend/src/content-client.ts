@@ -46,3 +46,8 @@ export function searchIndex(index: SearchEntry[], query: string): SearchEntry[] 
 }
 
 export const formatSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
+
+/** Heading id rule shared with the Go build; shared/link-contract.json holds the cases. */
+export const headingSlug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
+/** Link names compare by base name without `.md`, in lower case, as the Go build does. */
+export const linkKey = (target: string) => (target.split("/").at(-1) ?? target).replace(/\.md$/i, "").toLowerCase();

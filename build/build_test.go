@@ -1,0 +1,251 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+var update = flag.Bool("update", false, "rewrite golden files")
+
+func runBuild(t *testing.T, content string) (out string, log string, err error) {
+	t.Helper()
+	out = t.TempDir()
+	var stderr bytes.Buffer
+	err = run([]string{content, out}, &stderr)
+	return out, stderr.String(), err
+}
+
+func readJSON[T any](t *testing.T, path string) T {
+	t.Helper()
+	raw, e := os.ReadFile(path)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var v T
+	if e := json.Unmarshal(raw, &v); e != nil {
+		t.Fatal(e)
+	}
+	return v
+}
+
+func golden(t *testing.T, name string, got []byte) {
+	t.Helper()
+	path := filepath.Join("testdata", "golden", name)
+	if *update {
+		os.MkdirAll(filepath.Dir(path), 0o755)
+		os.WriteFile(path, got, 0o644)
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(want) != string(got) {
+		t.Errorf("%s differs from golden (run go test -update)\n%s", name, got)
+	}
+}
+
+func find(list []*FolderNode, id string) *FolderNode {
+	for _, n := range list {
+		if n.ID == id {
+			return n
+		}
+		if f := find(n.Children, id); f != nil {
+			return f
+		}
+	}
+	return nil
+}
+
+func TestValidTree(t *testing.T) {
+	out, log, err := runBuild(t, "testdata/valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := readJSON[Manifest](t, filepath.Join(out, "manifest.json"))
+	for _, id := range []string{"extracurricular", "semester-1", "semester-2", "semester-3", "semester-4", "semester-5", "semester-6", "semester-7", "semester-8"} {
+		if find(m.Folders, id) == nil {
+			t.Errorf("fixed folder %s missing", id)
+		}
+	}
+	if n := find(m.Folders, "semester-1"); n.NoteCount != 0 || len(n.Children) != 0 {
+		t.Errorf("empty semester should stay empty and listed: %+v", n)
+	}
+	course := find(m.Folders, "semester-5/test-course")
+	if course == nil || course.NoteCount != 3 {
+		t.Fatalf("course: %+v", course)
+	}
+	var kinds []string
+	for _, a := range course.Children {
+		kinds = append(kinds, a.Name)
+	}
+	if strings.Join(kinds, ",") != "UTS,Praktikum" { // Tugas-Besar has no Catatan; it must not appear
+		t.Errorf("assessments = %v", kinds)
+	}
+	if len(course.Sources) != 1 || course.Sources[0].Name != "slides.pdf" || course.Sources[0].Size != 4 || !strings.HasPrefix(course.Sources[0].URL, "https://raw.githubusercontent.com/") {
+		t.Errorf("sources = %+v", course.Sources)
+	}
+	short := find(m.Folders, "semester-6/test-course")
+	if short == nil || short.ShortcutOf != "semester-5/test-course" {
+		t.Errorf("shortcut = %+v", short)
+	}
+	for _, n := range m.Notes {
+		if strings.Contains(n.Path, "Praktikum-1") || strings.Contains(n.Path, "_template") {
+			t.Errorf("ignored path published: %s", n.Path)
+		}
+	}
+	if !strings.Contains(log, "folder.json is missing") {
+		t.Error("missing folder.json should warn")
+	}
+	if !strings.Contains(log, "Invalid YAML frontmatter") {
+		t.Error("bad frontmatter should warn and not stop the build")
+	}
+	if !strings.Contains(log, `broken link "gone"`) {
+		t.Errorf("broken link should be reported:\n%s", log)
+	}
+	golden(t, "manifest.json", mustRead(t, filepath.Join(out, "manifest.json")))
+	var alpha NoteEntry
+	for _, n := range m.Notes {
+		if n.ID == "test-course/uts/alpha" {
+			alpha = n
+		}
+	}
+	golden(t, "alpha.json", mustRead(t, filepath.Join(out, alpha.File)))
+}
+
+func mustRead(t *testing.T, p string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
+func TestLinksAssetsDemos(t *testing.T) {
+	out, _, err := runBuild(t, "testdata/valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := readJSON[Manifest](t, filepath.Join(out, "manifest.json"))
+	var file string
+	for _, n := range m.Notes {
+		if n.ID == "test-course/uts/alpha" {
+			file = n.File
+		}
+	}
+	note := readJSON[NoteData](t, filepath.Join(out, file))
+	got := map[string]NoteLink{}
+	for _, l := range note.Links {
+		got[l.Target] = l
+	}
+	for _, target := range []string{"beta", "beta.md"} {
+		if l := got[target]; l.ID != "test-course/uts/beta" || l.Missing {
+			t.Errorf("%s = %+v", target, l)
+		}
+	}
+	if !got["gone"].Missing {
+		t.Error("gone must be flagged missing")
+	}
+	if _, ok := got["not-a-link"]; ok {
+		t.Error("link inside a code fence must be ignored")
+	}
+	if _, ok := got["inline-code"]; ok {
+		t.Error("link inside inline code must be ignored")
+	}
+	if l := got["demos/counter.js"]; l.Demo != "demo-counter" || len(note.Demos) != 1 || !strings.HasPrefix(note.Demos[0].URL, "/content/demos/") {
+		t.Errorf("demo link = %+v demos = %+v", l, note.Demos)
+	}
+	if url := note.Assets["diagrams/dot.svg"]; !strings.HasPrefix(url, "/content/assets/") {
+		t.Errorf("asset = %q", url)
+	} else if _, err := os.Stat(filepath.Join(out, strings.TrimPrefix(url, "/content/"))); err != nil {
+		t.Error("asset file not copied")
+	}
+	if _, ok := note.Assets["diagrams/none.png"]; ok {
+		t.Error("missing image must not get a URL")
+	}
+	heads := []string{}
+	for _, h := range note.Outline {
+		heads = append(heads, fmt.Sprintf("%d:%s", h.Level, h.Slug))
+	}
+	if strings.Join(heads, ",") != "2:first-chapter,2:second-chapter,3:detail" {
+		t.Errorf("outline = %v", heads) // the heading inside the fence is not a heading
+	}
+	if strings.Contains(string(mustRead(t, filepath.Join(out, file))), "<p>") {
+		t.Error("note JSON must not hold HTML")
+	}
+}
+
+func TestSearchIndexAndNoBinaries(t *testing.T) {
+	out, _, err := runBuild(t, "testdata/valid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := readJSON[[]SearchEntry](t, filepath.Join(out, "search-index.json"))
+	var alpha SearchEntry
+	for _, e := range index {
+		if e.ID == "test-course/uts/alpha" {
+			alpha = e
+		}
+	}
+	if alpha.Title != "Alpha note" || len(alpha.Headings) != 3 || !strings.Contains(alpha.Text, "Intro with") || strings.Contains(alpha.Text, "not-a-link") {
+		t.Errorf("alpha = %+v", alpha)
+	}
+	filepath.Walk(out, func(p string, info os.FileInfo, _ error) error {
+		if strings.HasSuffix(p, ".pdf") {
+			t.Errorf("binary copied: %s", p)
+		}
+		return nil
+	})
+}
+
+func TestDuplicateIDFails(t *testing.T) {
+	_, _, err := runBuild(t, "testdata/duplicate")
+	if err == nil || !strings.Contains(err.Error(), "duplicate note id") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestSlugContract(t *testing.T) {
+	cases := readJSON[[]struct{ Heading, Slug string }](t, "../shared/link-contract.json")
+	for _, c := range cases {
+		if got := headingSlug(c.Heading); got != c.Slug {
+			t.Errorf("headingSlug(%q) = %q, want %q", c.Heading, got, c.Slug)
+		}
+	}
+}
+
+func TestThousandNotesBudget(t *testing.T) {
+	root := t.TempDir()
+	for c := 0; c < 20; c++ {
+		dir := filepath.Join(root, "Semester-4", fmt.Sprintf("IF%04d_Course", c), "UTS")
+		os.MkdirAll(dir, 0o755)
+		os.WriteFile(filepath.Join(dir, "..", "folder.json"), []byte(fmt.Sprintf(`{"id":"c%d","name":"Course %d"}`, c, c)), 0o644)
+		for n := 0; n < 50; n++ {
+			body := fmt.Sprintf("---\ntitle: Note %d\ntags: [t%d]\nupdated: 2026-01-01\n---\n## Heading\nSee [[note-%d]].\n%s\n", n, n%5, (n+1)%50, strings.Repeat("Some text for search. ", 60))
+			os.WriteFile(filepath.Join(dir, fmt.Sprintf("note-%d.md", n)), []byte(body), 0o644)
+		}
+	}
+	start := time.Now()
+	out, _, err := runBuild(t, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Errorf("1,000 notes took %v", took)
+	}
+	m := readJSON[Manifest](t, filepath.Join(out, "manifest.json"))
+	if len(m.Notes) != 1000 {
+		t.Fatalf("notes = %d", len(m.Notes))
+	}
+	if size := len(mustRead(t, filepath.Join(out, "manifest.json"))); size > 600*1024 {
+		t.Errorf("manifest is %d bytes", size)
+	}
+}
+

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type C
 import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
-import { findFolder, formatSize, LARGE_SOURCE_BYTES, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
+import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
 import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry, SearchEntry } from "./content-types";
 import { addRecent, getLocalNote, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
 import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-document";
@@ -23,13 +23,13 @@ function navigate(url: string, replace = false) { history[replace ? "replaceStat
 const decodeFragment = (value: string) => { try { return decodeURIComponent(value); } catch { return value; } };
 const contentsStorageKey = "horus-contents-open";
 const isNarrowScreen = () => window.matchMedia("(max-width: 1100px)").matches;
-const headingFragment = (heading: string) => heading.startsWith("user-content-") ? heading : `user-content-${heading.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-")}`;
+const headingFragment = (heading: string) => heading.startsWith("user-content-") ? heading : `user-content-${headingSlug(heading)}`;
 
 function resolveNoteLink(note: NoteData, from: string, target: string) {
   const [name, heading] = target.split("#");
   if (!name) return target;
-  const wanted = decodeFragment(name).toLowerCase();
-  const link = note.links.find((item) => decodeFragment(item.target.split("#")[0]!).toLowerCase() === wanted);
+  const wanted = linkKey(decodeFragment(name));
+  const link = note.links.find((item) => linkKey(decodeFragment(item.target.split("#")[0]!)) === wanted);
   if (link?.demo) return `#${link.demo}`;
   if (!link || link.missing || !link.id) return `#missing-note-${encodeURIComponent(target)}`;
   return `${noteHref(link.id, from)}${heading ? `#${headingFragment(heading)}` : ""}`;

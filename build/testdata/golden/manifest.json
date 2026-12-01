@@ -1,0 +1,197 @@
+{
+  "folders": [
+    {
+      "id": "extracurricular",
+      "name": "Extracurricular",
+      "kind": "extracurricular",
+      "noteCount": 1,
+      "children": [
+        {
+          "id": "extracurricular/cyber-security",
+          "name": "Cyber Security",
+          "kind": "topic",
+          "noteCount": 1,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "semester-1",
+      "name": "Semester 1",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-2",
+      "name": "Semester 2",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-3",
+      "name": "Semester 3",
+      "kind": "semester",
+      "noteCount": 2,
+      "children": [
+        {
+          "id": "semester-3/if0001-no-json",
+          "name": "IF0001_No Json",
+          "kind": "course",
+          "noteCount": 2,
+          "children": [
+            {
+              "id": "semester-3/if0001-no-json/uas",
+              "name": "UAS",
+              "kind": "assessment",
+              "noteCount": 2,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "semester-4",
+      "name": "Semester 4",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-5",
+      "name": "Semester 5",
+      "kind": "semester",
+      "noteCount": 3,
+      "children": [
+        {
+          "id": "semester-5/test-course",
+          "name": "IF9999 Test Course",
+          "kind": "course",
+          "noteCount": 3,
+          "children": [
+            {
+              "id": "semester-5/test-course/uts",
+              "name": "UTS",
+              "kind": "assessment",
+              "noteCount": 2,
+              "children": []
+            },
+            {
+              "id": "semester-5/test-course/praktikum",
+              "name": "Praktikum",
+              "kind": "assessment",
+              "noteCount": 1,
+              "children": []
+            }
+          ],
+          "sources": [
+            {
+              "name": "slides.pdf",
+              "size": 4,
+              "url": "https://raw.githubusercontent.com/raulinns/Horus-Content/main/Semester-5/IF9999_Test-Course/Materi/slides.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "semester-6",
+      "name": "Semester 6",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": [
+        {
+          "id": "semester-6/test-course",
+          "name": "IF9999 Test Course",
+          "kind": "course",
+          "noteCount": 3,
+          "children": [],
+          "shortcutOf": "semester-5/test-course"
+        }
+      ]
+    },
+    {
+      "id": "semester-7",
+      "name": "Semester 7",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-8",
+      "name": "Semester 8",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    }
+  ],
+  "notes": [
+    {
+      "id": "extracurricular/cyber-security/hashing",
+      "folderId": "extracurricular/cyber-security",
+      "path": "Extracurricular/Cyber-Security/hashing.md",
+      "title": "Hashing",
+      "tags": [],
+      "type": "material",
+      "updated": "2026-09-01",
+      "file": "notes/extracurricular__cyber-security__hashing.bcb3531b.json"
+    },
+    {
+      "id": "if0001-no-json/uas/bad-yaml",
+      "folderId": "semester-3/if0001-no-json/uas",
+      "path": "Semester-3/IF0001_No-Json/UAS/bad-yaml.md",
+      "title": "bad-yaml",
+      "tags": [],
+      "type": "material",
+      "updated": "",
+      "file": "notes/if0001-no-json__uas__bad-yaml.e0881d8b.json"
+    },
+    {
+      "id": "if0001-no-json/uas/orphan",
+      "folderId": "semester-3/if0001-no-json/uas",
+      "path": "Semester-3/IF0001_No-Json/UAS/orphan.md",
+      "title": "Orphan",
+      "tags": [],
+      "type": "material",
+      "updated": "2026-10-01",
+      "file": "notes/if0001-no-json__uas__orphan.6a721da3.json"
+    },
+    {
+      "id": "test-course/uts/alpha",
+      "folderId": "semester-5/test-course/uts",
+      "path": "Semester-5/IF9999_Test-Course/UTS/alpha.md",
+      "title": "Alpha note",
+      "tags": [
+        "ml",
+        "uts"
+      ],
+      "type": "material",
+      "updated": "2026-11-01",
+      "file": "notes/test-course__uts__alpha.bff1a97d.json"
+    },
+    {
+      "id": "test-course/uts/beta",
+      "folderId": "semester-5/test-course/uts",
+      "path": "Semester-5/IF9999_Test-Course/UTS/beta.md",
+      "title": "Beta note",
+      "tags": [
+        "ml"
+      ],
+      "type": "material",
+      "updated": "2026-11-02",
+      "file": "notes/test-course__uts__beta.d2ef1030.json"
+    },
+    {
+      "id": "test-course/praktikum/lab",
+      "folderId": "semester-5/test-course/praktikum",
+      "path": "Semester-5/IF9999_Test-Course/Praktikum/Catatan/lab.md",
+      "title": "Lab one",
+      "tags": [],
+      "type": "material",
+      "updated": "2026-11-03",
+      "file": "notes/test-course__praktikum__lab.80bed3f2.json"
+    }
+  ]
+}
