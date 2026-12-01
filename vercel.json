@@ -1,5 +1,5 @@
 {
-  "buildCommand": "scripts/clone-content.sh && npm run build:content --workspace=@horus/frontend && npm run build",
+  "buildCommand": "scripts/clone-content.sh && scripts/install-go.sh && PATH=\"$PWD/.go-toolchain/go/bin:$PATH\" npm run build:content --workspace=@horus/frontend && npm run build",
   "outputDirectory": "frontend/dist",
   "headers": [
     { "source": "/content/notes/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
