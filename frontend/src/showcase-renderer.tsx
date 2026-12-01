@@ -13,9 +13,8 @@ import showcase from "./showcase.md?raw";
 import folderImage from "./showcase-folder.svg?no-inline";
 import { maskFencedCode } from "./markdown";
 import { readerHeadingIds } from "./reader-document";
-import sbdGuide from "@knowledge-content/if3140-sistem-basis-data/guide.md?raw";
 
-const trustedDiagrams = new Set([showcase, sbdGuide].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
+const trustedDiagrams = new Set([showcase].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
 const slug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
 
 export function prepareShowcase(markdown: string): string {
@@ -168,12 +167,12 @@ function resolveSanitizedFragments() {
   };
 }
 
-function MermaidDiagram({ source, english = false }: { source: string; english?: boolean }) {
+function MermaidDiagram({ source, english = false, trusted = false }: { source: string; english?: boolean; trusted?: boolean }) {
   const [result, setResult] = useState<{ svg?: string; error?: string }>({});
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   useEffect(() => {
     let active = true;
-    if (!trustedDiagrams.has(source.trim())) { setResult({ error: english ? "Only trusted bundled diagrams can render. Diagram source is shown below." : "Diagram tidak termasuk fixture tepercaya." }); return; }
+    if (!trusted && !trustedDiagrams.has(source.trim())) { setResult({ error: english ? "Only trusted bundled diagrams can render. Diagram source is shown below." : "Diagram tidak termasuk fixture tepercaya." }); return; }
     void import("mermaid").then(async ({ default: mermaid }) => {
       mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral", htmlLabels: false });
       const rendered = await mermaid.render(`showcase${id}`, source);
@@ -181,13 +180,13 @@ function MermaidDiagram({ source, english = false }: { source: string; english?:
       if (active) setResult({ svg });
     }).catch(() => { if (active) setResult({ error: english ? "This diagram could not render. Diagram source is shown below." : "Diagram tidak dapat dirender; sumber ditampilkan." }); });
     return () => { active = false; };
-  }, [id, source, english]);
+  }, [id, source, english, trusted]);
   if (result.error) return <div role="note">{result.error}<pre><code>{source}</code></pre></div>;
   if (!result.svg) return <p aria-live="polite">{english ? "Loading diagram…" : "Memuat diagram…"}</p>;
   return <figure className="mermaid-diagram"><img alt={english ? "Mermaid diagram from Markdown" : "Diagram Mermaid dari contoh Markdown"} src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`} /><figcaption>{english ? "Mermaid diagram from a trusted local fixture" : "Diagram Mermaid dari fixture lokal"}</figcaption></figure>;
 }
 
-export function renderShowcase(markdown: string, options?: { resolveLink?: (target: string) => string; resolveImage?: (target: string) => string | undefined; english?: boolean }) {
+export function renderShowcase(markdown: string, options?: { resolveLink?: (target: string) => string; resolveImage?: (target: string) => string | undefined; english?: boolean; trustDiagrams?: boolean }) {
   return ReactMarkdown({ remarkPlugins: [[remarkGfm, { singleTilde: false }], remarkMath, [extendedSyntax, options]], rehypePlugins: [rehypeRaw, [rehypeSanitize, schema], rehypeKatex, readerHeadingIds, resolveSanitizedFragments], components: {
     a: ({ href, children, node: _node, ...props }: ComponentProps<"a"> & { node?: unknown }) => {
       const resolved = href && options?.resolveLink && /\.(?:md|html|js)(?:#|$)/i.test(href) && !/^[a-z]+:/i.test(href) ? options.resolveLink(href) : href;
@@ -200,7 +199,7 @@ export function renderShowcase(markdown: string, options?: { resolveLink?: (targ
       const child = node?.children[0];
       if (child?.type === "element" && child.tagName === "code" && Array.isArray(child.properties.className) && child.properties.className.includes("language-mermaid")) {
         const source = child.children.map((item) => item.type === "text" ? item.value : "").join("");
-        return <MermaidDiagram source={source} english={options?.english} />;
+        return <MermaidDiagram source={source} english={options?.english} trusted={options?.trustDiagrams} />;
       }
       return <pre>{children}</pre>;
     },
