@@ -1,0 +1,233 @@
+{
+ "note": "PROTOTYPE sample: 12 of 130 Semester-5 notes",
+ "notes": [
+  {
+   "id": "if3141-sistem-informasi/others/template-ujian/panduan-template-diagram",
+   "title": "Template Diagram Sistem Informasi",
+   "path": "IF3141_Sistem-Informasi/Others/Template-Ujian/Panduan_Template_Diagram.md",
+   "course": "if3141-sistem-informasi",
+   "assessment": "others",
+   "frontmatter": null,
+   "tags": [],
+   "links": [],
+   "hash": "32e726c33ca90971",
+   "size": 6817,
+   "crlf": true,
+   "mtime": 1791998650
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/sources",
+   "title": "Sumber",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/sources.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Sumber"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "e8c4d08eda2a647b",
+   "size": 442,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/question-map",
+   "title": "Peta Soal",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/question-map.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Peta Soal"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "cee7655b61f4d9d0",
+   "size": 5891,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/laboratory",
+   "title": "Laboratorium",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/laboratory.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Laboratorium"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "121a6f3c144fd646",
+   "size": 284,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/guide",
+   "title": "Panduan IF3110",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/guide.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Panduan IF3110"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "3568b645c3e75657",
+   "size": 1699,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/gallery",
+   "title": "Galeri",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/gallery.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Galeri"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "e51245954e6dbc46",
+   "size": 109,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/sources/referensi-eksternal",
+   "title": "Referensi eksternal",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/sources/referensi-eksternal.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": null,
+   "tags": [],
+   "links": [],
+   "hash": "972fc2c1462753f0",
+   "size": 6472,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/sources/konsep-web-m2",
+   "title": "Identifikasi Konsep Pengembangan Aplikasi Web: Tocatdz (Milestone 2)",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/sources/KONSEP_WEB_M2.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": null,
+   "tags": [],
+   "links": [],
+   "hash": "d053893918224afe",
+   "size": 24100,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/materials/approval",
+   "title": "Approval",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/materials/approval.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Approval"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "be3d5f5ce0b5543b",
+   "size": 5432,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/materials/pengujian-pengiriman",
+   "title": "Pengujian dan Pengiriman",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/materials/pengujian-pengiriman.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Pengujian dan Pengiriman"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "2471874f3b48a92e",
+   "size": 6966,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/materials/api-arsitektur-backend",
+   "title": "API dan Arsitektur Backend",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/materials/api-arsitektur-backend.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "API dan Arsitektur Backend"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "4644881a5f1d85ba",
+   "size": 5896,
+   "crlf": false,
+   "mtime": 1796081088
+  },
+  {
+   "id": "if3110-pengembangan-aplikasi-web/tugas-besar/catatan/materials/frontend",
+   "title": "Frontend",
+   "path": "IF3110_Pengembangan-Aplikasi-Web/Tugas-Besar/Catatan/materials/frontend.md",
+   "course": "if3110-pengembangan-aplikasi-web",
+   "assessment": "tugas-besar",
+   "frontmatter": {
+    "title": "Frontend"
+   },
+   "tags": [],
+   "links": [],
+   "hash": "6244f2c7917b9de8",
+   "size": 7785,
+   "crlf": false,
+   "mtime": 1796081088
+  }
+ ],
+ "warnings": [
+  [
+   "IF3170_Inteligensi-Artifisial/Tugas-Kecil/Jawaban-Latihan-SVM-Pengukuran-Kinerja-Model.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/DEMO_SCRIPT.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/open_mp/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/open_mpi/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/serial/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/cuda/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/avx2/DEMO_SCRIPT_FINAL.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/avx2/README.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ],
+  [
+   "IF3130_Sistem-Paralel-dan-Terdistribusi/Tugas-Kecil/avx2/DEMO_SCRIPT.md",
+   "unknown assessment folder 'Tugas-Kecil'"
+  ]
+ ]
+}
