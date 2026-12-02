@@ -30,7 +30,7 @@ test("a folder lists its tree, shortcut, Materi sizes, and empty state", async (
   await page.getByRole("link", { name: /Semester 5/ }).click();
   await page.getByRole("link", { name: /IF3170 Inteligensi Artifisial/ }).click();
   await expect(page.getByRole("link", { name: /UTS/ })).toBeVisible();
-  const materi = page.getByRole("list", { name: "Materi" });
+  const materi = page.getByRole("table", { name: "Materi" });
   await expect(materi).toContainText("kuliah-1.pdf");
   await expect(materi).toContainText("200 kB");
   await expect(materi).toContainText("50.0 MB");
@@ -81,13 +81,13 @@ test("search index loads on first search only, with retry on failure", async ({ 
   expect(urls.filter((url) => url.endsWith("search-index.json"))).toHaveLength(2);
 });
 
-test("a demo runs only after its button is pressed", async ({ page }) => {
+test("a demo runs only after the demo panel is opened", async ({ page }) => {
   const urls = contentRequests(page);
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
-  await expect(page.getByRole("button", { name: "Start Counter demo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show demonstrations" })).toBeVisible();
   expect(urls).not.toContain("/content/demos/counter.js");
   expect(await page.evaluate(() => (globalThis as { __demoRan?: boolean }).__demoRan)).toBeUndefined();
-  await page.getByRole("button", { name: "Start Counter demo" }).click();
+  await page.getByRole("button", { name: "Show demonstrations" }).click();
   await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
 });
 

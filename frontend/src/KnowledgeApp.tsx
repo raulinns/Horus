@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { ArrowLeft, ArrowRight, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
 import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
 import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry, SearchEntry } from "./content-types";
@@ -9,6 +9,9 @@ import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-d
 import type { DemoModule } from "./demo-kit";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
+
+// Demos are static files in /public; the loader in public/demo-loader.js bypasses Vite dev, which rejects them.
+const importDemo = (url: string): Promise<DemoModule> => (window as unknown as { __importDemo: (u: string) => Promise<DemoModule> }).__importDemo(url);
 import { KnowledgeSwitcher, ViewerActions, ViewerChrome, ViewerNavigation, ViewerPager, ViewerSearch } from "./ViewerChrome";
 import { LibraryCard, LibrarySection as Section } from "./library-components";
 import "./library.css";
@@ -48,8 +51,8 @@ function ViewToggle({ view, onChange }: { view: "cards" | "list"; onChange: (vie
 }
 
 // A demo script never runs unasked: it is fetched and mounted only when the reader presses the button.
-function DemoHost({ demo }: { demo: NoteDemo }) {
-  const [started, setStarted] = useState(false);
+function DemoHost({ demo, dock }: { demo: NoteDemo; dock?: boolean }) {
+  const [started, setStarted] = useState(!!dock);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -58,15 +61,45 @@ function DemoHost({ demo }: { demo: NoteDemo }) {
     let cleanup: unknown;
     let stopped = false;
     setFailed(false);
-    import(/* @vite-ignore */ demo.url).then((module: DemoModule) => { if (!stopped) cleanup = module.mount(root, demoContext); }).catch(() => { if (!stopped) { setFailed(true); setStarted(false); } });
+    importDemo(demo.url).then((module: DemoModule) => { if (!stopped) cleanup = module.mount(root, demoContext); }).catch(() => { if (!stopped) { setFailed(true); setStarted(false); } });
     return () => { stopped = true; if (typeof cleanup === "function") cleanup(); root.replaceChildren(); };
   }, [started, demo.url]);
-  return <section id={demo.id} className="demo-host" aria-label={demo.title} ref={ref}>{!started && <Button onClick={() => setStarted(true)}>Start {demo.title}</Button>}{failed && <p role="alert">This demo could not load.</p>}</section>;
+  return <section id={dock ? undefined : demo.id} className="demo-host" aria-label={demo.title} ref={ref}>{!started && <Button onClick={() => setStarted(true)}>Start {demo.title}</Button>}{failed && <p role="alert">This demo could not load.</p>}</section>;
+}
+
+const dockStorageKey = "horus-demo-dock";
+const dockLimits = { min: 300, max: () => Math.round(window.innerWidth * 0.7) };
+const clampDock = (width: number) => Math.min(Math.max(width, dockLimits.min), dockLimits.max());
+
+// Keeps one demo beside the reading column; it stays mounted while the reader moves between pages of the folder.
+function DemoDock({ demos, width, setWidth, onClose }: { demos: NoteDemo[]; width: number; setWidth: (width: number) => void; onClose: () => void }) {
+  const [activeId, setActiveId] = useState(demos[0]?.id ?? "");
+  const demo = demos.find((item) => item.id === activeId) ?? demos[0];
+  function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    const target = event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    const move = (e: PointerEvent) => setWidth(clampDock(window.innerWidth - e.clientX));
+    const stop = () => { target.removeEventListener("pointermove", move); target.removeEventListener("pointerup", stop); target.removeEventListener("pointercancel", stop); };
+    target.addEventListener("pointermove", move); target.addEventListener("pointerup", stop); target.addEventListener("pointercancel", stop);
+  }
+  function keyResize(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 80 : 24;
+    if (event.key === "ArrowLeft") { event.preventDefault(); setWidth(clampDock(width + step)); }
+    if (event.key === "ArrowRight") { event.preventDefault(); setWidth(clampDock(width - step)); }
+  }
+  if (!demo) return null;
+  return <aside id="demo-dock" className="demo-dock" aria-label="Interactive demonstrations">
+    <div className="dock-resize" role="separator" aria-orientation="vertical" aria-label="Resize demonstrations panel" aria-valuemin={dockLimits.min} aria-valuenow={width} tabIndex={0} onPointerDown={startDrag} onKeyDown={keyResize} />
+    <div className="rail-heading"><h2>Demo interaktif</h2><button type="button" onClick={onClose} aria-label="Close demonstrations"><X aria-hidden /></button></div>
+    <label className="dock-select"><span>Demo</span><select value={demo.id} onChange={(event) => setActiveId(event.target.value)}>{demos.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+    <div className="dock-body"><DemoHost key={demo.id} demo={demo} dock /></div>
+  </aside>;
 }
 
 function SourceList({ folder }: { folder: FolderNode }) {
   if (!folder.sources?.length) return null;
-  return <Section title="Materi" count={folder.sources.length}><ul className="sbd-sources" aria-label="Materi">{folder.sources.map((source) => <li key={source.url}><div><a href={source.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (source.size > LARGE_SOURCE_BYTES && !window.confirm(`${source.name} is ${formatSize(source.size)}. Load it?`)) event.preventDefault(); }}>{source.name}</a></div><code>{formatSize(source.size)}</code></li>)}</ul></Section>;
+  return <Section title="Materi" count={folder.sources.length}><div className="horus-table-wrap"><table className="horus-table" aria-label="Materi"><thead><tr><th>Nama</th><th>Tipe</th><th className="horus-table-end">Ukuran</th></tr></thead><tbody>{folder.sources.map((source) => <tr key={source.url}><td><a href={source.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (source.size > LARGE_SOURCE_BYTES && !window.confirm(`${source.name} is ${formatSize(source.size)}. Load it?`)) event.preventDefault(); }}>{source.name}</a></td><td><span className="horus-badge">{source.name.split(".").at(-1)?.toUpperCase()}</span></td><td className="horus-table-end"><code>{formatSize(source.size)}</code></td></tr>)}</tbody></table></div></Section>;
 }
 
 function FolderPage({ trail, manifest, collectionView, setCollectionView }: { trail: FolderNode[]; manifest: Manifest; collectionView: "cards" | "list"; setCollectionView: (view: "cards" | "list") => void }) {
@@ -103,6 +136,10 @@ export function KnowledgeApp() {
   const [collectionView, setCollectionView] = useState<"cards" | "list">("cards");
   const [focus, setFocus] = useState(false);
   const [contentsOpen, setContentsOpen] = useState(() => { try { return !isNarrowScreen() && sessionStorage.getItem(contentsStorageKey) === "1"; } catch { return false; } });
+  const [dockOpen, setDockOpen] = useState(() => { try { return localStorage.getItem(`${dockStorageKey}-open`) === "1"; } catch { return false; } });
+  const [dockWidth, setDockWidthState] = useState(() => { try { return clampDock(Number(localStorage.getItem(`${dockStorageKey}-width`)) || 420); } catch { return 420; } });
+  const [dockDemos, setDockDemos] = useState<NoteDemo[]>([]);
+  const setDockWidth = (width: number) => { setDockWidthState(width); try { localStorage.setItem(`${dockStorageKey}-width`, String(width)); } catch { /* storage unavailable */ } };
   const searchRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -189,6 +226,16 @@ export function KnowledgeApp() {
   const collectionNotes = view === "recent" ? recent : view === "tag" ? library?.notes.filter((note) => note.tags.includes(id)) ?? [] : library?.notes ?? [];
   const back = from && /^\?(view=folder|view=tag|view=all|view=recent)(?:&|$)/.test(from) ? `${knowledgePath}${from}` : knowledgePath;
   const siblings = entry && library ? library.notes.filter((note) => note.folderId === entry.folderId) : [];
+  // Demos of the folder come from its Laboratory page, so they stay reachable from every page.
+  const labEntry = siblings.find((note) => note.id.endsWith("/laboratory"));
+  useEffect(() => {
+    if (!labEntry || !dockOpen) { if (!labEntry) setDockDemos((prev) => prev.length ? [] : prev); return; }
+    let live = true;
+    loadNote(labEntry).then((lab) => { if (live) setDockDemos((prev) => prev.length === lab.demos.length && prev.every((d, i) => d.id === lab.demos[i]!.id) ? prev : lab.demos); }).catch(() => { if (live) setDockDemos([]); });
+    return () => { live = false; };
+  }, [labEntry?.id, dockOpen]);
+  const dockVisible = dockOpen && !!documentModel && dockDemos.length > 0;
+  useEffect(() => { try { localStorage.setItem(`${dockStorageKey}-open`, dockOpen ? "1" : "0"); } catch { /* storage unavailable */ } }, [dockOpen]);
   const contextTitle = view === "note" || view === "local" ? activeNote?.title ?? "Library" : view === "folder" ? trail?.at(-1)?.name ?? "Folder" : view === "tag" ? `#${id}` : ({ home: "Library", all: "All notes", recent: "Recently opened", tags: "Tags" }[view] ?? "Library");
   const readerBase = view === "local" ? href({ view: "local", id }) : noteHref(id, from);
   const activeReaderPage = documentModel?.targets.get(fragment) ?? documentModel?.pages[0]?.id;
@@ -216,7 +263,7 @@ export function KnowledgeApp() {
   }
   const noteLoading = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "loading";
   const noteFailed = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "error";
-  return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px` } as CSSProperties} onClick={intercept}>
+  return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
     <a className="skip-link" href="#library-main">Skip to content</a>
     <ViewerChrome contextTitle={contextTitle} brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
       search={<ViewerSearch id="library-search" label="Search notes" ref={searchContainer} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onClear={search ? () => { setSearch(""); searchRef.current?.focus(); } : undefined} inputProps={{ ref: searchRef, placeholder: "Search notes…", value: search, onFocus: () => setSearchOpen(true), onChange: (event) => { setSearch(event.target.value); setSearchOpen(true); }, "aria-controls": searchOpen && search.trim() ? "library-search-results" : undefined, autoComplete: "off" }}>
@@ -227,7 +274,7 @@ export function KnowledgeApp() {
       actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label> : <p>Reading preferences apply when you open a note.</p>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
       {documentModel && activeNote ? <ViewerNavigation label="Material navigation"
         leading={<Button className="toc-toggle" onClick={() => setContentsOpen(!contentsOpen)} aria-label={contentsOpen ? "Hide contents" : "Show contents"} aria-controls="note-contents" aria-expanded={contentsOpen}><List aria-hidden /><span>Contents</span></Button>}
-        trailing={<span />}>
+        trailing={labEntry ? <Button className="dock-toggle" onClick={() => setDockOpen(!dockOpen)} aria-label={dockOpen ? "Hide demonstrations" : "Show demonstrations"} aria-controls="demo-dock" aria-expanded={dockVisible}><Flask aria-hidden /><span>Demo</span></Button> : <span />}>
         {(siblings.length > 1 ? siblings : []).map((note) => <TabLink className="route-tab" key={note.id} tone="blue" href={note.id === id ? `${readerBase}${fragment ? `#${fragment}` : ""}` : noteHref(note.id, from)} aria-current={note.id === id ? "page" : undefined}>{note.title}</TabLink>)}
       </ViewerNavigation> : view !== "home" && view !== "folder" && <ViewerNavigation label="Library navigation"
         leading={<TabLink className="toc-toggle" href={knowledgePath} aria-label="Return to library"><List aria-hidden /><span>Library</span></TabLink>}
@@ -261,6 +308,7 @@ export function KnowledgeApp() {
         <ViewToggle view={collectionView} onChange={setCollectionView} /><div className={`library-grid${collectionView === "list" ? " library-list" : ""}`}>{collectionNotes.map((note) => <NoteCard key={note.id} entry={note} from={location.search} />)}</div>{!collectionNotes.length && <p className="library-empty">{view === "recent" ? "Open a note to start your reading history." : view === "tag" ? "No notes use this tag." : "No notes here yet."}</p>}
       </> : <Missing />}
     </main>
+    {dockVisible && <DemoDock demos={dockDemos} width={dockWidth} setWidth={setDockWidth} onClose={() => setDockOpen(false)} />}
   </div>;
 }
 
@@ -308,7 +356,6 @@ function NoteReader({ note, current, base, paged, documentModel }: { note: NoteD
       <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
         {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} /></Fragment>)}
         {paged && !printing && <ViewerPager label="Section navigation" announce previous={{ disabled: pageIndex === 0, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex - 1]!.id}`), children: "← Previous" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex + 1]!.id}`), children: "Next →" }}>Page {pageIndex + 1} of {documentModel.pages.length}　 Chapter {activePage.title}</ViewerPager>}
-        {!!note.demos.length && <section className="folder-demo-stack" aria-labelledby="note-demo-heading"><h2 id="note-demo-heading">Interactive demonstrations</h2>{note.demos.map((demo) => <DemoHost key={demo.id} demo={demo} />)}</section>}
       </div>
     </article>
   </div>;

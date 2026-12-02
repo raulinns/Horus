@@ -1,20 +1,99 @@
 {
   "folders": [
-    { "id": "extracurricular", "name": "Extracurricular", "kind": "extracurricular", "noteCount": 0, "children": [] },
-    { "id": "semester-5", "name": "Semester 5", "kind": "semester", "noteCount": 2, "children": [
-      { "id": "semester-5/if3170", "name": "IF3170 Inteligensi Artifisial", "kind": "course", "noteCount": 2,
-        "sources": [
-          { "name": "kuliah-1.pdf", "size": 204800, "url": "https://raw.githubusercontent.com/example/Horus-Content/main/kuliah-1.pdf" },
-          { "name": "rekaman.pdf", "size": 52428800, "url": "https://raw.githubusercontent.com/example/Horus-Content/main/rekaman.pdf" }
-        ],
-        "children": [ { "id": "semester-5/if3170/uts", "name": "UTS", "kind": "assessment", "noteCount": 2, "children": [] } ] }
-    ] },
-    { "id": "semester-6", "name": "Semester 6", "kind": "semester", "noteCount": 2, "children": [
-      { "id": "semester-6/if3170-retake", "name": "IF3170 Inteligensi Artifisial", "kind": "course", "noteCount": 2, "shortcutOf": "semester-5/if3170", "children": [] }
-    ] }
+    {
+      "id": "extracurricular",
+      "name": "Extracurricular",
+      "kind": "extracurricular",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-5",
+      "name": "Semester 5",
+      "kind": "semester",
+      "noteCount": 2,
+      "children": [
+        {
+          "id": "semester-5/if3170",
+          "name": "IF3170 Inteligensi Artifisial",
+          "kind": "course",
+          "noteCount": 2,
+          "sources": [
+            {
+              "name": "kuliah-1.pdf",
+              "size": 204800,
+              "url": "https://raw.githubusercontent.com/example/Horus-Content/main/kuliah-1.pdf"
+            },
+            {
+              "name": "rekaman.pdf",
+              "size": 52428800,
+              "url": "https://raw.githubusercontent.com/example/Horus-Content/main/rekaman.pdf"
+            }
+          ],
+          "children": [
+            {
+              "id": "semester-5/if3170/uts",
+              "name": "UTS",
+              "kind": "assessment",
+              "noteCount": 2,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "semester-6",
+      "name": "Semester 6",
+      "kind": "semester",
+      "noteCount": 2,
+      "children": [
+        {
+          "id": "semester-6/if3170-retake",
+          "name": "IF3170 Inteligensi Artifisial",
+          "kind": "course",
+          "noteCount": 2,
+          "shortcutOf": "semester-5/if3170",
+          "children": []
+        }
+      ]
+    }
   ],
   "notes": [
-    { "id": "if3170/uts/alpha", "folderId": "semester-5/if3170/uts", "path": "Semester-5/IF3170/UTS/Catatan/alpha.md", "title": "Alpha note", "tags": ["ml", "uts"], "type": "material", "updated": "2026-11-01", "file": "notes/alpha.12345678.json" },
-    { "id": "if3170/uts/beta", "folderId": "semester-5/if3170/uts", "path": "Semester-5/IF3170/UTS/Catatan/beta.md", "title": "Beta note", "tags": ["ml"], "type": "material", "updated": "2026-11-02", "file": "notes/beta.87654321.json" }
+    {
+      "id": "if3170/uts/alpha",
+      "folderId": "semester-5/if3170/uts",
+      "path": "Semester-5/IF3170/UTS/Catatan/alpha.md",
+      "title": "Alpha note",
+      "tags": [
+        "ml",
+        "uts"
+      ],
+      "type": "material",
+      "updated": "2026-11-01",
+      "file": "notes/alpha.12345678.json"
+    },
+    {
+      "id": "if3170/uts/beta",
+      "folderId": "semester-5/if3170/uts",
+      "path": "Semester-5/IF3170/UTS/Catatan/beta.md",
+      "title": "Beta note",
+      "tags": [
+        "ml"
+      ],
+      "type": "material",
+      "updated": "2026-11-02",
+      "file": "notes/beta.87654321.json"
+    },
+    {
+      "id": "if3170/uts/laboratory",
+      "folderId": "semester-5/if3170/uts",
+      "path": "Semester-5/IF3170/UTS/Catatan/laboratory.md",
+      "title": "Laboratory",
+      "tags": [],
+      "type": "material",
+      "updated": "2026-11-03",
+      "file": "notes/laboratory.13572468.json"
+    }
   ]
 }

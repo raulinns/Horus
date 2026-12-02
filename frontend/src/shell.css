@@ -6,6 +6,16 @@
   align-items: start;
 }
 .app.toc-closed { grid-template-columns: minmax(0, 1fr); }
+.app.dock-open { grid-template-columns: var(--rail-width, 260px) minmax(0, 1fr) var(--dock-width, 420px); }
+.app.dock-open.toc-closed { grid-template-columns: minmax(0, 1fr) var(--dock-width, 420px); }
+.app .demo-dock { position: sticky; top: var(--reader-nav-height); height: calc(100dvh - var(--reader-nav-height)); display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 16px 20px; background: var(--surface); border-left: 1px solid var(--border); overflow: hidden; }
+.app .dock-resize { position: absolute; z-index: 2; top: 0; bottom: 0; left: -5px; width: 10px; cursor: col-resize; touch-action: none; }
+.app .dock-resize:hover, .app .dock-resize:focus-visible { background: var(--accent); opacity: .35; outline: none; }
+.app .dock-select { display: grid; gap: 4px; margin: 0 0 12px; font: 600 12px/1.4 Inter, sans-serif; color: var(--muted); }
+.app .dock-select select { min-height: 40px; padding: 6px 10px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.app .dock-body { flex: 1; min-height: 0; overflow: auto; }
+.app .dock-body .demo-host { margin: 0; }
+.app .dock-toggle { display: inline-flex; align-items: center; gap: 6px; }
 .app:has(.heading-tabs) { --reader-nav-height: 156px; }
 .app.toc-closed .package-rail { display: none; }
 .nav-shell { grid-column: 1 / -1; position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); min-width: 0; }
@@ -85,7 +95,8 @@
 .app [id] { scroll-margin-top: calc(var(--reader-nav-height) + 16px); }
 @media (max-width: 1320px) { .toc-toggle, .reading-settings > summary { padding: 8px; }.nav-shell .topbar { gap: 12px; }.material-tabs { grid-template-columns: 130px minmax(0, 1fr) 130px; } }
 @media (max-width: 1100px) {
-  .app, .app.toc-closed { display: block; }
+  .app, .app.toc-closed, .app.dock-open, .app.dock-open.toc-closed { display: block; }
+  .app .demo-dock { position: fixed; inset: var(--reader-nav-height) 0 0 auto; z-index: 55; width: min(var(--dock-width, 420px), 100vw); height: auto; box-shadow: var(--horus-shadow-drawer); }
   .app.toc-closed .package-rail { display: block; }
   .app .package-rail { position: fixed; inset: var(--reader-nav-height) auto 0 0; z-index: 55; width: min(292px, calc(100vw - 48px)); height: calc(100dvh - var(--reader-nav-height)); background: var(--surface); transform: translateX(-105%); transition: transform var(--horus-drawer-motion); box-shadow: var(--horus-shadow-drawer); }
   .app .package-rail.open { transform: none; }

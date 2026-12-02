@@ -1,8 +1,22 @@
 {
-  "id": "if3170/uts/alpha", "title": "Alpha note", "frontmatter": { "title": "Alpha note" },
+  "id": "if3170/uts/alpha",
+  "title": "Alpha note",
+  "frontmatter": {
+    "title": "Alpha note"
+  },
   "body": "# Alpha note\n\nIntro with math $x^2$.\n\n> [!note] Callout title\n> Callout body.\n\n## First chapter\nSee [[beta]] and [[gone]].\n\n## Second chapter\nMore text.\n",
-  "links": [ { "target": "beta.md", "id": "if3170/uts/beta", "missing": false }, { "target": "gone.md", "missing": true }, { "target": "counter.js", "demo": "demo-counter", "missing": false } ],
+  "links": [
+    {
+      "target": "beta.md",
+      "id": "if3170/uts/beta",
+      "missing": false
+    },
+    {
+      "target": "gone.md",
+      "missing": true
+    }
+  ],
   "assets": {},
-  "demos": [ { "id": "demo-counter", "title": "Counter demo", "url": "/content/demos/counter.js" } ],
+  "demos": [],
   "warnings": []
 }

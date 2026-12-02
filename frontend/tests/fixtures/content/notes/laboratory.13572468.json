@@ -1,0 +1,24 @@
+{
+  "id": "if3170/uts/laboratory",
+  "title": "Laboratory",
+  "frontmatter": {
+    "title": "Laboratory"
+  },
+  "body": "## Counter\nA counter demo.\n",
+  "links": [
+    {
+      "target": "counter.js",
+      "demo": "demo-counter",
+      "missing": false
+    }
+  ],
+  "assets": {},
+  "demos": [
+    {
+      "id": "demo-counter",
+      "title": "Counter demo",
+      "url": "/content/demos/counter.js"
+    }
+  ],
+  "warnings": []
+}
