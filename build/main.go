@@ -12,6 +12,8 @@ import (
 type options struct {
 	content, out, base, repo, ref string
 	maxAsset                      int64
+	// written holds every hashed file of this run; anything else in the output is stale.
+	written map[string]bool
 }
 
 func main() {

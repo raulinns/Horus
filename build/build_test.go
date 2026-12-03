@@ -205,6 +205,36 @@ func TestSearchIndexAndNoBinaries(t *testing.T) {
 	})
 }
 
+func TestRebuildKeepsDirectoriesAndDropsStaleFiles(t *testing.T) {
+	content := t.TempDir()
+	dir := filepath.Join(content, "Semester-1", "c", "UTS", "materials")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(content, "Semester-1", "c", "folder.json"), []byte(`{"id":"c","name":"Course"}`), 0o644)
+	note := filepath.Join(dir, "note.md")
+	out := t.TempDir()
+	buildOnce := func(body string) (os.FileInfo, []string) {
+		os.WriteFile(note, []byte(body), 0o644)
+		var stderr bytes.Buffer
+		if err := run([]string{content, out}, &stderr); err != nil {
+			t.Fatal(err, stderr.String())
+		}
+		info, err := os.Stat(filepath.Join(out, "notes"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files, _ := filepath.Glob(filepath.Join(out, "notes", "*"))
+		return info, files
+	}
+	firstDir, first := buildOnce("## One\n")
+	secondDir, second := buildOnce("## Two\n")
+	if !os.SameFile(firstDir, secondDir) {
+		t.Error("the notes directory was recreated")
+	}
+	if len(first) != 1 || len(second) != 1 || first[0] == second[0] {
+		t.Errorf("expected one new hashed note and no stale one, got %v then %v", first, second)
+	}
+}
+
 func TestDuplicateIDFails(t *testing.T) {
 	_, _, err := runBuild(t, "testdata/duplicate")
 	if err == nil || !strings.Contains(err.Error(), "duplicate note id") {

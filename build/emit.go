@@ -14,6 +14,8 @@ import (
 	"strings"
 )
 
+var outputDirs = []string{"notes", "demos", "assets"}
+
 var demoTitleRe = regexp.MustCompile(`title\s*:\s*["'\x60]([^"'\x60]+)["'\x60]`)
 
 func build(o options, stderr io.Writer) error {
@@ -38,10 +40,9 @@ func build(o options, stderr io.Writer) error {
 		return fmt.Errorf("%s", strings.Join(duplicates, "; "))
 	}
 
-	for _, sub := range []string{"notes", "demos", "assets"} {
-		if err := os.RemoveAll(filepath.Join(o.out, sub)); err != nil {
-			return err
-		}
+	// The directories stay in place between runs: a running Vite dev server stops seeing files in a directory that was recreated.
+	o.written = map[string]bool{}
+	for _, sub := range outputDirs {
 		if err := os.MkdirAll(filepath.Join(o.out, sub), 0o755); err != nil {
 			return err
 		}
@@ -56,7 +57,7 @@ func build(o options, stderr io.Writer) error {
 	manifest := Manifest{Folders: folders, Notes: []NoteEntry{}}
 	var index []SearchEntry
 	for _, n := range s.notes {
-		file, err := writeHashed(o.out, "notes", strings.ReplaceAll(n.id, "/", "__"), ".json", mustJSON(n.data))
+		file, err := writeHashed(o, "notes", strings.ReplaceAll(n.id, "/", "__"), ".json", mustJSON(n.data))
 		if err != nil {
 			return err
 		}
@@ -75,6 +76,10 @@ func build(o options, stderr io.Writer) error {
 	if err := os.WriteFile(filepath.Join(o.out, "search-index.json"), mustJSON(index), 0o644); err != nil {
 		return err
 	}
+	// Stale files go last, so the manifest on disk never names a missing file.
+	if err := prune(o); err != nil {
+		return err
+	}
 	fmt.Fprintf(stderr, "built %d notes, %d warnings\n", len(s.notes), warnings)
 	return nil
 }
@@ -88,10 +93,30 @@ func mustJSON(v any) []byte {
 }
 
 // writeHashed writes content under a name that carries its hash, so the file can be cached for a year.
-func writeHashed(out, dir, name, ext string, content []byte) (string, error) {
+func writeHashed(o options, dir, name, ext string, content []byte) (string, error) {
 	sum := sha256.Sum256(content)
 	file := fmt.Sprintf("%s/%s.%s%s", dir, name, hex.EncodeToString(sum[:4]), ext)
-	return file, os.WriteFile(filepath.Join(out, filepath.FromSlash(file)), content, 0o644)
+	o.written[file] = true
+	return file, os.WriteFile(filepath.Join(o.out, filepath.FromSlash(file)), content, 0o644)
+}
+
+// prune removes the output files that this run did not write.
+func prune(o options) error {
+	for _, sub := range outputDirs {
+		entries, err := os.ReadDir(filepath.Join(o.out, sub))
+		if err != nil {
+			return err
+		}
+		for _, entry := range entries {
+			if o.written[sub+"/"+entry.Name()] {
+				continue
+			}
+			if err := os.RemoveAll(filepath.Join(o.out, sub, entry.Name())); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 type builtDemo struct{ id, title, url string }
@@ -108,7 +133,7 @@ func copyDemos(s *scanner, o options) (map[string]builtDemo, error) {
 			s.warn("%s: cannot read demo: %v", s.rel(d.path), err)
 			continue
 		}
-		file, err := writeHashed(o.out, "demos", pathSlug(d.course+"-"+d.stem), ".js", raw)
+		file, err := writeHashed(o, "demos", pathSlug(d.course+"-"+d.stem), ".js", raw)
 		if err != nil {
 			return nil, err
 		}
@@ -218,7 +243,7 @@ func assetFor(s *scanner, o options, n *scanNote, target string) {
 	if err != nil {
 		return
 	}
-	name, err := writeHashed(o.out, "assets", "img", filepath.Ext(file), raw)
+	name, err := writeHashed(o, "assets", "img", filepath.Ext(file), raw)
 	if err != nil {
 		return
 	}
