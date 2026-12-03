@@ -14,7 +14,7 @@ import (
 
 var assessments = map[string]string{"uts": "UTS", "uas": "UAS", "praktikum": "Praktikum", "tugas-besar": "Tugas-Besar", "others": "Others"}
 var assessmentOrder = []string{"UTS", "UAS", "Praktikum", "Tugas-Besar", "Others"}
-var ignoredDirs = map[string]bool{"node_modules": true, "__pycache__": true, "target": true, "dist": true, "build": true, "Tubes": true, "Tugas-Kecil": true, "PR": true}
+var ignoredDirs = map[string]bool{"node_modules": true, "__pycache__": true, "target": true, "dist": true, "build": true, "Tubes": true, "Tugas-Kecil": true, "PR": true, "project": true, "work": true}
 var latexTemp = regexp.MustCompile(`(?i)\.(aux|log|out|toc|fls|fdb_latexmk|synctex\.gz|bbl|blg)$`)
 
 type folderJSON struct {

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "horus",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "npm run build:content --workspace=@horus/frontend && npm run dev -- --host 127.0.0.1 --port 5199 --strictPort"],
+      "port": 5199,
+      "url": "http://127.0.0.1:5199"
+    }
+  ]
+}

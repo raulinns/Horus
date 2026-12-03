@@ -279,3 +279,22 @@ func TestThousandNotesBudget(t *testing.T) {
 	}
 }
 
+func TestWorkAreasAreNotPublished(t *testing.T) {
+	content := t.TempDir()
+	course := filepath.Join(content, "Semester-1", "c")
+	for _, dir := range []string{"UAS/materials", "UAS/project", "UAS/work"} {
+		os.MkdirAll(filepath.Join(course, dir), 0o755)
+	}
+	os.WriteFile(filepath.Join(course, "folder.json"), []byte(`{"id":"c","name":"Course"}`), 0o644)
+	os.WriteFile(filepath.Join(course, "UAS", "materials", "note.md"), []byte("## One\n"), 0o644)
+	os.WriteFile(filepath.Join(course, "UAS", "project", "PROJECT_LOG.md"), []byte("## Log\n"), 0o644)
+	os.WriteFile(filepath.Join(course, "UAS", "work", "draft.md"), []byte("## Draft\n"), 0o644)
+	out, log, err := runBuild(t, content)
+	if err != nil {
+		t.Fatal(err, log)
+	}
+	files, _ := filepath.Glob(filepath.Join(out, "notes", "*"))
+	if len(files) != 1 {
+		t.Errorf("only materials/note.md should be published, got %v", files)
+	}
+}

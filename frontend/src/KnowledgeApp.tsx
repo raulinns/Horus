@@ -129,7 +129,7 @@ export function KnowledgeApp() {
   const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("horus-theme") === "dark" ? "dark" : "light"; } catch { return "light"; } });
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [paged, setPaged] = useState(true);
+  const [paged, setPaged] = useState(false);
   const [readingWidth, setReadingWidth] = useState(1040);
   const [widthInput, setWidthInput] = useState("1040");
   const [collectionView, setCollectionView] = useState<"cards" | "list">("cards");
