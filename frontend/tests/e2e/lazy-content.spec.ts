@@ -91,6 +91,19 @@ test("a demo runs only after the demo panel is opened", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
 });
 
+test("a demo link in a note opens the panel with that demo and keeps the page", async ({ page }) => {
+  await page.goto("/knowledge?view=note&id=if3170/uts/laboratory");
+  await expect(page.getByRole("button", { name: "Count 0" })).toHaveCount(0);
+  await page.locator(".material-content a[href='#demo-counter']").first().click();
+  await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
+  expect(page.url()).not.toContain("#demo-counter");
+});
+
+test("a URL that names a demo opens the panel", async ({ page }) => {
+  await page.goto("/knowledge?view=note&id=if3170/uts/laboratory#demo-counter");
+  await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
+});
+
 test("reload restores recent notes and position; IndexedDB holds no library", async ({ page }) => {
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await page.getByLabel("Show contents").click().catch(() => {});

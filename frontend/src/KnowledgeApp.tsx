@@ -72,8 +72,7 @@ const dockLimits = { min: 300, max: () => Math.round(window.innerWidth * 0.7) };
 const clampDock = (width: number) => Math.min(Math.max(width, dockLimits.min), dockLimits.max());
 
 // Keeps one demo beside the reading column; it stays mounted while the reader moves between pages of the folder.
-function DemoDock({ demos, width, setWidth, onClose }: { demos: NoteDemo[]; width: number; setWidth: (width: number) => void; onClose: () => void }) {
-  const [activeId, setActiveId] = useState(demos[0]?.id ?? "");
+function DemoDock({ demos, activeId, onSelect, width, setWidth, onClose }: { demos: NoteDemo[]; activeId: string; onSelect: (id: string) => void; width: number; setWidth: (width: number) => void; onClose: () => void }) {
   const demo = demos.find((item) => item.id === activeId) ?? demos[0];
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -92,7 +91,7 @@ function DemoDock({ demos, width, setWidth, onClose }: { demos: NoteDemo[]; widt
   return <aside id="demo-dock" className="demo-dock" aria-label="Interactive demonstrations">
     <div className="dock-resize" role="separator" aria-orientation="vertical" aria-label="Resize demonstrations panel" aria-valuemin={dockLimits.min} aria-valuenow={width} tabIndex={0} onPointerDown={startDrag} onKeyDown={keyResize} />
     <div className="rail-heading"><h2>Demo interaktif</h2><button type="button" onClick={onClose} aria-label="Close demonstrations"><X aria-hidden /></button></div>
-    <label className="dock-select"><span>Demo</span><select value={demo.id} onChange={(event) => setActiveId(event.target.value)}>{demos.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+    <label className="dock-select"><span>Demo</span><select value={demo.id} onChange={(event) => onSelect(event.target.value)}>{demos.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
     <div className="dock-body"><DemoHost key={demo.id} demo={demo} dock /></div>
   </aside>;
 }
@@ -139,6 +138,8 @@ export function KnowledgeApp() {
   const [dockOpen, setDockOpen] = useState(() => { try { return localStorage.getItem(`${dockStorageKey}-open`) === "1"; } catch { return false; } });
   const [dockWidth, setDockWidthState] = useState(() => { try { return clampDock(Number(localStorage.getItem(`${dockStorageKey}-width`)) || 420); } catch { return 420; } });
   const [dockDemos, setDockDemos] = useState<NoteDemo[]>([]);
+  const [dockDemoId, setDockDemoId] = useState("");
+  const openDemo = (demoId: string) => { setDockDemoId(demoId); setDockOpen(true); };
   const setDockWidth = (width: number) => { setDockWidthState(width); try { localStorage.setItem(`${dockStorageKey}-width`, String(width)); } catch { /* storage unavailable */ } };
   const searchRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -200,6 +201,8 @@ export function KnowledgeApp() {
     : noteState?.id === entry?.id && noteState?.state.status === "ready" ? noteState.state.value : undefined;
   const documentModel = useMemo(() => activeNote ? buildReaderDocument(renderShowcase(activeNote.body, { resolveLink: (target) => resolveNoteLink(activeNote, from, target), resolveImage: (target) => activeNote.assets[target], english: true, trustDiagrams: view === "note" }), { english: true }) : undefined, [activeNote, from, view]);
   const fragment = decodeFragment(current.split("#")[1] ?? "");
+  // A URL that names a demo of the note opens that demo in the panel.
+  useEffect(() => { if (activeNote?.demos.some((demo) => demo.id === fragment)) openDemo(fragment); }, [activeNote, fragment]);
 
   // Recent notes and the last position live on this device.
   useEffect(() => {
@@ -297,10 +300,10 @@ export function KnowledgeApp() {
         <Section title="On this device" subtitle="Private drafts stay in this browser. They are never published or searched."><div className="library-actions"><input ref={fileRef} type="file" accept=".md,text/markdown" hidden aria-label="Choose a Markdown file" onChange={(event) => void uploadLocal(event.target.files?.[0])} /><Button onClick={() => fileRef.current?.click()}><UploadSimple aria-hidden /> Open a Markdown file</Button></div>{!!localNotes.length && <div className="library-grid">{localNotes.map((note) => <LibraryCard key={note.id} href={href({ view: "local", id: note.id })} metadata="On this device" title={note.title} icon={<FileText size={56} weight="light" aria-hidden />} footer={note.filename} />)}</div>}</Section>
       </> : view === "folder" ? trail ? <FolderPage trail={trail} manifest={manifest.value} collectionView={collectionView} setCollectionView={setCollectionView} /> : <Missing /> : view === "note" ? !entry ? <Missing /> : noteLoading ? <p role="status">Opening note…</p> : noteFailed ? <div className="library-notice" role="alert"><p>This note could not be loaded.</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Back to {back === knowledgePath ? "library" : "collection"}</a></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} />
+        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} onDemo={openDemo} />
       </> : null : view === "local" ? localNote && activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={knowledgePath}><ArrowLeft aria-hidden /> Back to library</a><p>This note is on this device only.</p></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} />
+        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} onDemo={openDemo} />
       </> : <Missing /> : view === "tags" ? <>
         <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div>{!tags.length && <p>No tags yet.</p>}
       </> : ["all", "recent", "tag"].includes(view) ? <>
@@ -308,13 +311,13 @@ export function KnowledgeApp() {
         <ViewToggle view={collectionView} onChange={setCollectionView} /><div className={`library-grid${collectionView === "list" ? " library-list" : ""}`}>{collectionNotes.map((note) => <NoteCard key={note.id} entry={note} from={location.search} />)}</div>{!collectionNotes.length && <p className="library-empty">{view === "recent" ? "Open a note to start your reading history." : view === "tag" ? "No notes use this tag." : "No notes here yet."}</p>}
       </> : <Missing />}
     </main>
-    {dockVisible && <DemoDock demos={dockDemos} width={dockWidth} setWidth={setDockWidth} onClose={() => setDockOpen(false)} />}
+    {dockVisible && <DemoDock demos={dockDemos} activeId={dockDemoId} onSelect={setDockDemoId} width={dockWidth} setWidth={setDockWidth} onClose={() => setDockOpen(false)} />}
   </div>;
 }
 
 function Missing() { return <><h1>We couldn’t find that page</h1><p>The note or folder may not be published.</p><a href={knowledgePath}>Return to your library</a></>; }
 
-function NoteReader({ note, current, base, paged, documentModel }: { note: NoteData; current: string; base: string; paged: boolean; documentModel: ReaderDocument }) {
+function NoteReader({ note, current, base, paged, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
   const [missing, setMissing] = useState("");
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
@@ -346,7 +349,9 @@ function NoteReader({ note, current, base, paged, documentModel }: { note: NoteD
     if (link.startsWith("#missing-note-")) { setMissing(decodeFragment(link.slice(14))); return; }
     const raw = decodeFragment(link.slice(1));
     const target = !documentModel.targets.has(raw) && documentModel.targets.has(`user-content-${raw}`) ? `user-content-${raw}` : raw;
-    if (!documentModel.targets.has(target) && !note.demos.some((demo) => demo.id === target)) { setMissing("This section is not available in the note."); return; }
+    // A demo link opens the panel and leaves the reader on the current page.
+    if (note.demos.some((demo) => demo.id === target)) { setMissing(""); onDemo(target); return; }
+    if (!documentModel.targets.has(target)) { setMissing("This section is not available in the note."); return; }
     setMissing(""); navigate(`${base}${target === raw ? link : `#${target}`}`);
   }
   return <div className="library-print-content">

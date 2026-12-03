@@ -4,7 +4,7 @@
   "frontmatter": {
     "title": "Laboratory"
   },
-  "body": "## Counter\nA counter demo.\n",
+  "body": "## Counter\nA [counter demo](counter.js).\n",
   "links": [
     {
       "target": "counter.js",
