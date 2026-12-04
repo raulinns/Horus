@@ -19,6 +19,8 @@ import "./library.css";
 const route = () => `${location.search}${location.hash}`;
 const knowledgePath = "/knowledge";
 const href = (values: Record<string, string>) => `${knowledgePath}?${new URLSearchParams(values)}`;
+const ONE_SECTION_PER_PAGE_KEY = "horus-one-section-per-page";
+const DEFAULT_ONE_SECTION_PER_PAGE = false;
 const noteHref = (id: string, from?: string) => href({ view: "note", id, ...(from ? { from } : {}) });
 const folderHref = (id: string) => href({ view: "folder", id });
 const plainClick = (event: MouseEvent) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
@@ -129,7 +131,8 @@ export function KnowledgeApp() {
   const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("horus-theme") === "dark" ? "dark" : "light"; } catch { return "light"; } });
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [paged, setPaged] = useState(false);
+  // Horus setting "One section per page": off unless this device turned it on (all H2 sections on one page).
+  const [paged, setPaged] = useState(() => { try { const stored = localStorage.getItem(ONE_SECTION_PER_PAGE_KEY); return stored === null ? DEFAULT_ONE_SECTION_PER_PAGE : stored === "on"; } catch { return DEFAULT_ONE_SECTION_PER_PAGE; } });
   const [readingWidth, setReadingWidth] = useState(1040);
   const [widthInput, setWidthInput] = useState("1040");
   const [collectionView, setCollectionView] = useState<"cards" | "list">("cards");
@@ -172,6 +175,7 @@ export function KnowledgeApp() {
     document.addEventListener("pointerdown", dismiss);
     return () => { window.removeEventListener("popstate", pop); window.removeEventListener("hashchange", pop); document.removeEventListener("keydown", shortcut); document.removeEventListener("pointerdown", dismiss); };
   }, []);
+  useEffect(() => { try { localStorage.setItem(ONE_SECTION_PER_PAGE_KEY, paged ? "on" : "off"); } catch { /* storage unavailable: setting stays in memory */ } }, [paged]);
   useEffect(() => { document.documentElement.style.colorScheme = theme; try { localStorage.setItem("horus-theme", theme); } catch { /* storage unavailable: theme stays in memory */ } }, [theme]);
   useLayoutEffect(() => {
     if (previousView.current !== location.search) { mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" }); previousView.current = location.search; }
