@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: build/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Go bundler tests
+        working-directory: build
+        run: go test ./...
+      - run: npm ci
+      - name: Frontend unit tests
+        run: npm test
+      - name: Bundle Horus-Content (same steps as the Vercel build)
+        run: scripts/clone-content.sh && npm run build:content --workspace=@horus/frontend
+      - name: Production build
+        run: npm run build
