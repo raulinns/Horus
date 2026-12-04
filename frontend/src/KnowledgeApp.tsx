@@ -270,7 +270,7 @@ export function KnowledgeApp() {
   }
   const noteLoading = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "loading";
   const noteFailed = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "error";
-  return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
+  return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--horus-reading-measure": "none", "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
     <a className="skip-link" href="#library-main">Skip to content</a>
     <ViewerChrome contextTitle={contextTitle} brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
       search={<ViewerSearch id="library-search" label="Search notes" ref={searchContainer} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onClear={search ? () => { setSearch(""); searchRef.current?.focus(); } : undefined} inputProps={{ ref: searchRef, placeholder: "Search notes…", value: search, onFocus: () => setSearchOpen(true), onChange: (event) => { setSearch(event.target.value); setSearchOpen(true); }, "aria-controls": searchOpen && search.trim() ? "library-search-results" : undefined, autoComplete: "off" }}>
