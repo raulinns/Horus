@@ -33,7 +33,7 @@ Konfigurasi lokal yang sudah ada tidak dihapus.
 - Unggah Markdown ke folder atau Notes; berkas, folder, dan riwayat tersimpan di IndexedDB.
 - Search bar mencari judul, isi, metadata, folder dan tag tanpa halaman pencarian terpisah.
 - “Show more” pada Notes membuka semua catatan; kartu folder/tag membuka koleksinya.
-- H2 menjadi halaman; H3 tetap di halaman induk. Switch Tampilan memilih satu atau semua Header.
+- Secara bawaan semua H2 tampil dalam satu halaman. Switch *One section per page* di menu Display (mati secara bawaan) memecah catatan menjadi satu H2 per halaman; H3 tetap di halaman induknya.
 - Navbar viewer awal digunakan di seluruh halaman: Horus, pemilih modul, search, Display dan Print.
 - Contents memakai strip heading; judul note dan Sources berada pada navigasi materi asli, bukan toolbar baru.
 - Tautan antarnote menyimpan konteks asal; sumber HTTPS/Obsidian dapat dibuka jika tercantum.
