@@ -20,7 +20,10 @@ test("first load requests the manifest and no note, search index, or source", as
   const urls = contentRequests(page);
   await page.goto("/knowledge");
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
-  expect(urls).toEqual(["/content/manifest.json"]);
+  await page.waitForLoadState("networkidle");
+  // The library home also asks for the optional knowledge map; the fixture has none, so the section stays hidden.
+  expect(urls.sort()).toEqual(["/content/knowledge-map.json", "/content/manifest.json"]);
+  await expect(page.locator("#library-knowledge-map")).toHaveCount(0);
   const names = await page.locator("#library-folders .library-card h3").allTextContents();
   expect(names).toEqual(["Extracurricular", "Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8"]);
 });
@@ -58,6 +61,7 @@ test("opening a note requests only its JSON; math, callout, and links render", a
   const urls = contentRequests(page);
   await page.goto("/knowledge");
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
   urls.length = 0;
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await expect(page.getByRole("heading", { name: "Alpha note", level: 1 })).toBeVisible();

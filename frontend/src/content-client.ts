@@ -1,4 +1,5 @@
 import type { FolderNode, Manifest, NoteData, NoteEntry, SearchEntry } from "./content-types";
+import type { KnowledgeMapData } from "./knowledge-map-model";
 import { fixedTopFolders } from "./content-types";
 
 const base = (import.meta.env.VITE_CONTENT_BASE as string | undefined) ?? "/content";
@@ -29,6 +30,9 @@ const notes = new Map<string, Promise<NoteData>>();
 export const loadNote = (entry: NoteEntry) => once(notes, entry.id, () => getJson<NoteData>(entry.file));
 const indexes = new Map<string, Promise<SearchEntry[]>>();
 export const loadSearchIndex = () => once(indexes, "s", () => getJson<SearchEntry[]>("search-index.json"));
+const maps = new Map<string, Promise<KnowledgeMapData | null>>();
+/** The knowledge map is optional: a content tree without _knowledge-map/graph.json has none (null). */
+export const loadKnowledgeMap = () => once(maps, "k", () => getJson<KnowledgeMapData>("knowledge-map.json").then((map) => Array.isArray(map?.courses) ? map : null, () => null));
 
 export function findFolder(folders: FolderNode[], id: string, trail: FolderNode[] = []): FolderNode[] | undefined {
   for (const folder of folders) {

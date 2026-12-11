@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
-import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
+import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadKnowledgeMap, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
+import type { KnowledgeMapData } from "./knowledge-map-model";
 import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry, SearchEntry } from "./content-types";
 import { addRecent, getLocalNote, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
 import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-document";
@@ -16,6 +17,8 @@ import { KnowledgeSwitcher, ViewerActions, ViewerChrome, ViewerNavigation, Viewe
 import { LibraryCard, LibrarySection as Section } from "./library-components";
 import "./library.css";
 
+// The map and its graph library load only on the library home page.
+const KnowledgeMap = lazy(() => import("./KnowledgeMap"));
 const route = () => `${location.search}${location.hash}`;
 const knowledgePath = "/knowledge";
 const href = (values: Record<string, string>) => `${knowledgePath}?${new URLSearchParams(values)}`;
@@ -123,6 +126,7 @@ export function KnowledgeApp() {
   const [manifest, setManifest] = useState<LoadState<Manifest>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [knowledgeMap, setKnowledgeMap] = useState<KnowledgeMapData | null>(null);
   const [localNotes, setLocalNotes] = useState<LocalNote[]>([]);
   const [noteState, setNoteState] = useState<{ id: string; state: LoadState<NoteData> }>();
   const [index, setIndex] = useState<LoadState<SearchEntry[]>>();
@@ -162,6 +166,8 @@ export function KnowledgeApp() {
     return () => { live = false; };
   }, [attempt]);
   useEffect(() => { void getRecent().then(setRecentIds).catch(() => {}); void listLocalNotes().then(setLocalNotes).catch(() => {}); }, []);
+  // The knowledge map belongs to the library home: other views never request it.
+  useEffect(() => { if (view === "home" && !knowledgeMap) void loadKnowledgeMap().then(setKnowledgeMap); }, [view]);
   useEffect(() => {
     const pop = () => { setCurrent(route()); setSearch(""); setSearchOpen(false); setError(""); };
     const shortcut = (event: KeyboardEvent) => {
@@ -249,7 +255,7 @@ export function KnowledgeApp() {
   const activePage = documentModel?.pages.find((page) => page.id === activeReaderPage);
   const contentsLinks = documentModel?.headings ?? [];
   const activeContentsTarget = fragment || activePage?.headings[0]?.id;
-  const librarySectionLinks = ["Recent", "Folders", "Tags"].map((title) => ({ id: `library-${title.toLowerCase()}`, title }));
+  const librarySectionLinks = [...(knowledgeMap ? ["Knowledge map"] : []), "Recent", "Folders", "Tags"].map((title) => ({ id: `library-${title.toLowerCase().replace(/\s+/g, "-")}`, title }));
   function intercept(event: MouseEvent<HTMLDivElement>) {
     if (!plainClick(event)) return;
     const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
@@ -298,6 +304,9 @@ export function KnowledgeApp() {
       {error && <div className="library-notice" role="alert"><p>{error}</p><Button onClick={() => setError("")}>Dismiss</Button></div>}
       {manifest.status === "loading" ? <p role="status">Opening your library…</p> : manifest.status === "error" ? <div className="library-notice" role="alert"><p>{manifest.message}</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : view === "home" ? <>
         <h1>Your library</h1><p className="library-description">A quiet place for your notes. Pick up where you left off.</p>
+        {knowledgeMap && <Section title="Knowledge map">
+          <Suspense fallback={<p role="status">Loading the knowledge map…</p>}><KnowledgeMap data={knowledgeMap} theme={theme} noteHref={(noteId) => noteHref(noteId)} /></Suspense>
+        </Section>}
         <Section title="Recent" count={recent.length} more={recent.length > 3 ? href({ view: "recent" }) : undefined}>{recent.length ? <div className="library-grid">{recent.slice(0, 3).map((note) => <NoteCard key={note.id} entry={note} from="" />)}</div> : <div className="library-empty"><p>No reading history yet. Open a note to find it here next time.</p></div>}</Section>
         <Section title="Folders" count={manifest.value.folders.length}><div className="library-grid">{manifest.value.folders.map((folder) => <FolderCard key={folder.id} folder={folder} folders={manifest.value.folders} />)}</div></Section>
         <Section title="Tags" count={tags.length} more={tags.length > 6 ? href({ view: "tags" }) : undefined}>{tags.length ? <div className="library-grid">{tags.slice(0, 6).map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div> : <p className="library-empty">Tags from your notes appear here.</p>}</Section>

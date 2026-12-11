@@ -76,6 +76,9 @@ func build(o options, stderr io.Writer) error {
 	if err := os.WriteFile(filepath.Join(o.out, "search-index.json"), mustJSON(index), 0o644); err != nil {
 		return err
 	}
+	if err := writeKnowledgeMap(s, o); err != nil {
+		return err
+	}
 	// Stale files go last, so the manifest on disk never names a missing file.
 	if err := prune(o); err != nil {
 		return err

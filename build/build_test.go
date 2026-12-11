@@ -298,3 +298,37 @@ func TestWorkAreasAreNotPublished(t *testing.T) {
 		t.Errorf("only materials/note.md should be published, got %v", files)
 	}
 }
+
+func TestKnowledgeMapResolvesNotes(t *testing.T) {
+	content := t.TempDir()
+	course := filepath.Join(content, "Semester-1", "c")
+	os.MkdirAll(filepath.Join(course, "UAS", "materials"), 0o755)
+	os.WriteFile(filepath.Join(course, "folder.json"), []byte(`{"id":"c","name":"Course"}`), 0o644)
+	os.WriteFile(filepath.Join(course, "UAS", "materials", "note.md"), []byte("---\ntitle: Catatan Satu\n---\n## One\n"), 0o644)
+	os.MkdirAll(filepath.Join(content, "_knowledge-map"), 0o755)
+	graph := `{"domains":[{"id":"d","label":"D"}],"courses":[{"id":"c1","label":"C1 Course","semester":1,"domain":"d","topics":[
+	  {"id":"t","label":"Topik","phase":"UAS","phase_source":"notes","concepts":[{"id":"k","label":"Konsep"}],
+	   "notes":["Semester-1/c/UAS/materials/note","Semester-1/c/UAS/materials/missing"]}]}],
+	  "relations":[{"from":"c1/t.k","to":"c1/t.k","text":"x"}]}`
+	os.WriteFile(filepath.Join(content, "_knowledge-map", "graph.json"), []byte(graph), 0o644)
+	out, log, err := runBuild(t, content)
+	if err != nil {
+		t.Fatal(err, log)
+	}
+	km := readJSON[KnowledgeMap](t, filepath.Join(out, "knowledge-map.json"))
+	notes := km.Courses[0].Topics[0].Notes
+	if len(notes) != 1 || notes[0].Title != "Catatan Satu" || !strings.HasSuffix(notes[0].ID, "note") {
+		t.Errorf("topic notes = %+v", notes)
+	}
+	if !strings.Contains(log, "unpublished note") {
+		t.Errorf("missing note should warn, log: %s", log)
+	}
+	os.RemoveAll(filepath.Join(content, "_knowledge-map"))
+	var stderr bytes.Buffer
+	if err := run([]string{content, out}, &stderr); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "knowledge-map.json")); !os.IsNotExist(err) {
+		t.Errorf("knowledge-map.json should be removed when graph.json is gone")
+	}
+}
