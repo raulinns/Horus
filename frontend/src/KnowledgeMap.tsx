@@ -186,9 +186,14 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
     }, { initialize: () => {} }));
     // Fit once the simulation settles after new data.
     g.onEngineStop(() => { if (needFit.current) { needFit.current = false; fitRef.current(); } });
-    const resize = new ResizeObserver(() => g.width(el.clientWidth).height(el.clientHeight));
+    // Fit again whenever the canvas changes size: on first load the card gets its final width after the graph starts.
+    let resizeTimer = 0;
+    const resize = new ResizeObserver(() => {
+      g.width(el.clientWidth).height(el.clientHeight);
+      window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(() => fitRef.current(0), 80);
+    });
     resize.observe(el);
-    return () => { resize.disconnect(); g._destructor(); graph.current = null; };
+    return () => { resize.disconnect(); window.clearTimeout(resizeTimer); g._destructor(); graph.current = null; };
   }, []);
 
   useEffect(() => {
@@ -234,8 +239,8 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
     } else for (const n of graphData.nodes) { delete n.fx; delete n.fy; }
     g.graphData(graphData);
     g.d3ReheatSimulation();
+    needFit.current = true; // fit again when the simulation stops, in both layouts
     if (layout === "layered") { const timer = window.setTimeout(() => fit(), 120); return () => window.clearTimeout(timer); }
-    needFit.current = true;
     const early = window.setTimeout(() => fit(500), 900); // a first fit while the layout settles
     return () => window.clearTimeout(early);
   }, [graphData, layout]);
