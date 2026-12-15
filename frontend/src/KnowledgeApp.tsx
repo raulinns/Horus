@@ -24,6 +24,8 @@ const knowledgePath = "/knowledge";
 const href = (values: Record<string, string>) => `${knowledgePath}?${new URLSearchParams(values)}`;
 const ONE_SECTION_PER_PAGE_KEY = "horus-one-section-per-page";
 const DEFAULT_ONE_SECTION_PER_PAGE = false;
+const FULL_MODE_KEY = "horus-full-mode";
+const DEFAULT_FULL_MODE = false;
 const noteHref = (id: string, from?: string) => href({ view: "note", id, ...(from ? { from } : {}) });
 const folderHref = (id: string) => href({ view: "folder", id });
 const plainClick = (event: MouseEvent) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
@@ -137,6 +139,8 @@ export function KnowledgeApp() {
   const [searchOpen, setSearchOpen] = useState(false);
   // Horus setting "One section per page": off unless this device turned it on (all H2 sections on one page).
   const [paged, setPaged] = useState(() => { try { const stored = localStorage.getItem(ONE_SECTION_PER_PAGE_KEY); return stored === null ? DEFAULT_ONE_SECTION_PER_PAGE : stored === "on"; } catch { return DEFAULT_ONE_SECTION_PER_PAGE; } });
+  // Horus setting "Mode lengkap": off (ringkas) unless this device turned it on; on opens every layer fold of a note.
+  const [fullMode, setFullMode] = useState(() => { try { const stored = localStorage.getItem(FULL_MODE_KEY); return stored === null ? DEFAULT_FULL_MODE : stored === "on"; } catch { return DEFAULT_FULL_MODE; } });
   const [readingWidth, setReadingWidth] = useState(1040);
   const [widthInput, setWidthInput] = useState("1040");
   const [collectionView, setCollectionView] = useState<"cards" | "list">("cards");
@@ -181,6 +185,7 @@ export function KnowledgeApp() {
     document.addEventListener("pointerdown", dismiss);
     return () => { window.removeEventListener("popstate", pop); window.removeEventListener("hashchange", pop); document.removeEventListener("keydown", shortcut); document.removeEventListener("pointerdown", dismiss); };
   }, []);
+  useEffect(() => { try { localStorage.setItem(FULL_MODE_KEY, fullMode ? "on" : "off"); } catch { /* storage unavailable: setting stays in memory */ } }, [fullMode]);
   useEffect(() => { try { localStorage.setItem(ONE_SECTION_PER_PAGE_KEY, paged ? "on" : "off"); } catch { /* storage unavailable: setting stays in memory */ } }, [paged]);
   useEffect(() => { document.documentElement.style.colorScheme = theme; try { localStorage.setItem("horus-theme", theme); } catch { /* storage unavailable: theme stays in memory */ } }, [theme]);
   useLayoutEffect(() => {
@@ -284,7 +289,7 @@ export function KnowledgeApp() {
           {!index || index.status === "loading" ? <p role="status">Loading search…</p> : index.status === "error" ? <p role="alert">{index.message} <Button onClick={startIndex}>Try again</Button></p> : <><p role="status">{results.length ? `${results.length} matching ${results.length === 1 ? "note" : "notes"}` : `No notes match “${search}”. Try a title, phrase or tag.`}</p>{results.slice(0, 30).map((result) => <a key={result.id} href={noteHref(result.id, view === "note" ? from : location.search)}>{result.title}<small>{result.tags.join(", ") || "No tags"}</small></a>)}{results.length > 30 && <p>Showing the first 30 matches. Add another word to narrow your search.</p>}</>}
         </div>}
       </ViewerSearch>}
-      actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label> : <p>Reading preferences apply when you open a note.</p>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
+      actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <><label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label><label className="page-mode"><span>Mode lengkap</span><Switch checked={fullMode} onChange={(event) => setFullMode(event.target.checked)} /></label></> : <p>Reading preferences apply when you open a note.</p>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
       {documentModel && activeNote ? <ViewerNavigation label="Material navigation"
         leading={<Button className="toc-toggle" onClick={() => setContentsOpen(!contentsOpen)} aria-label={contentsOpen ? "Hide contents" : "Show contents"} aria-controls="note-contents" aria-expanded={contentsOpen}><List aria-hidden /><span>Contents</span></Button>}
         trailing={labEntry ? <Button className="dock-toggle" onClick={() => setDockOpen(!dockOpen)} aria-label={dockOpen ? "Hide demonstrations" : "Show demonstrations"} aria-controls="demo-dock" aria-expanded={dockVisible}><Flask aria-hidden /><span>Demo</span></Button> : <span />}>
@@ -313,10 +318,10 @@ export function KnowledgeApp() {
         <Section title="On this device" subtitle="Private drafts stay in this browser. They are never published or searched."><div className="library-actions"><input ref={fileRef} type="file" accept=".md,text/markdown" hidden aria-label="Choose a Markdown file" onChange={(event) => void uploadLocal(event.target.files?.[0])} /><Button onClick={() => fileRef.current?.click()}><UploadSimple aria-hidden /> Open a Markdown file</Button></div>{!!localNotes.length && <div className="library-grid">{localNotes.map((note) => <LibraryCard key={note.id} href={href({ view: "local", id: note.id })} metadata="On this device" title={note.title} icon={<FileText size={56} weight="light" aria-hidden />} footer={note.filename} />)}</div>}</Section>
       </> : view === "folder" ? trail ? <FolderPage trail={trail} manifest={manifest.value} collectionView={collectionView} setCollectionView={setCollectionView} /> : <Missing /> : view === "note" ? !entry ? <Missing /> : noteLoading ? <p role="status">Opening note…</p> : noteFailed ? <div className="library-notice" role="alert"><p>This note could not be loaded.</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Back to {back === knowledgePath ? "library" : "collection"}</a></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} onDemo={openDemo} />
+        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
       </> : null : view === "local" ? localNote && activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={knowledgePath}><ArrowLeft aria-hidden /> Back to library</a><p>This note is on this device only.</p></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} documentModel={documentModel} onDemo={openDemo} />
+        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
       </> : <Missing /> : view === "tags" ? <>
         <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div>{!tags.length && <p>No tags yet.</p>}
       </> : ["all", "recent", "tag"].includes(view) ? <>
@@ -330,7 +335,7 @@ export function KnowledgeApp() {
 
 function Missing() { return <><h1>We couldn’t find that page</h1><p>The note or folder may not be published.</p><a href={knowledgePath}>Return to your library</a></>; }
 
-function NoteReader({ note, current, base, paged, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
+function NoteReader({ note, current, base, paged, fullMode, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; fullMode: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
   const [missing, setMissing] = useState("");
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
@@ -372,7 +377,7 @@ function NoteReader({ note, current, base, paged, documentModel, onDemo }: { not
     {note.warnings.length > 0 && <div className="library-notice" role="status">{note.warnings.join(" ")}</div>}
     <article className="reference-viewer horus-reading" onClick={handleContentLink}>
       <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
-        {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} /></Fragment>)}
+        {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} fullMode={fullMode} /></Fragment>)}
         {paged && !printing && <ViewerPager label="Section navigation" announce previous={{ disabled: pageIndex === 0, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex - 1]!.id}`), children: "← Previous" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex + 1]!.id}`), children: "Next →" }}>Page {pageIndex + 1} of {documentModel.pages.length}　 Chapter {activePage.title}</ViewerPager>}
       </div>
     </article>

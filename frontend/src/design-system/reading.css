@@ -23,6 +23,8 @@
 .horus-reading blockquote { margin: 24px 0; padding: 0 24px; border-left: 3px solid var(--line); }
 .horus-reading .katex-display { overflow-x: auto; overflow-y: hidden; }
 .horus-reading .table-wrap { max-width: 100%; overflow-x: auto; margin: 24px 0; }
+.horus-reading strong { color: var(--horus-reading-strong); font-weight: 700; }
+.horus-reading mark { padding: 0 .2em; border-radius: var(--horus-radius-xs); background: var(--horus-reading-mark); color: var(--horus-reading-mark-text); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .horus-reading .obsidian-callout { margin: 24px 0; padding: 20px 24px; border: 0; border-left: 4px solid var(--horus-callout-info); border-radius: 6px; background: var(--horus-callout-surface); overflow-wrap: anywhere; }
 .horus-reading .obsidian-callout .callout-title { display: block; margin-bottom: 8px; color: var(--horus-callout-title); font: 700 15px/1.5 var(--horus-font-heading); }
 .horus-reading .obsidian-callout p:last-child { margin-bottom: 0; }

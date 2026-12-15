@@ -83,12 +83,24 @@ const detailsState: Map<string, boolean[]> = (() => {
 })();
 const persistDetails = () => { try { sessionStorage.setItem(detailsStorageKey, JSON.stringify(Object.fromEntries(detailsState))); } catch { /* storage unavailable: keep in-memory state only */ } };
 
-export function ReaderPage({ page, memoryKey }: { page: ReaderPageModel; memoryKey: string }) {
+// Folds of a layered Material (layout: berlapis): Penjelasan, Prasyarat and Turunan. "Mode lengkap" opens them all.
+export const LAYER_FOLD_SELECTOR = "details.callout-note, details.callout-abstract, details.callout-tip";
+export function setLayerFolds(root: ParentNode, open: boolean) { root.querySelectorAll<HTMLDetailsElement>(LAYER_FOLD_SELECTOR).forEach((details) => { details.open = open; }); }
+
+export function ReaderPage({ page, memoryKey, fullMode = false }: { page: ReaderPageModel; memoryKey: string; fullMode?: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  const appliedMode = useRef<boolean | undefined>(undefined);
   useLayoutEffect(() => {
     const element = ref.current!;
-    const saved = detailsState.get(memoryKey);
-    if (saved) element.querySelectorAll("details").forEach((details, index) => { if (saved[index] !== undefined) details.open = saved[index]!; });
+    if (appliedMode.current === fullMode) return;
+    const firstRender = appliedMode.current === undefined;
+    appliedMode.current = fullMode;
+    // First render keeps the folds the reader opened by hand; a mode change resets them all.
+    if (firstRender) { const saved = detailsState.get(memoryKey); if (saved) element.querySelectorAll("details").forEach((details, index) => { if (saved[index] !== undefined) details.open = saved[index]!; }); if (fullMode) setLayerFolds(element, true); }
+    else setLayerFolds(element, fullMode);
+  }, [fullMode, memoryKey]);
+  useLayoutEffect(() => {
+    const element = ref.current!;
     const remember = () => { detailsState.set(memoryKey, [...element.querySelectorAll("details")].map((details) => details.open)); persistDetails(); };
     element.addEventListener("toggle", remember, true); // toggle does not bubble
     return () => element.removeEventListener("toggle", remember, true);

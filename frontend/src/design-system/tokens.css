@@ -79,6 +79,9 @@
   --horus-reading-border: #dde2e6;
   --horus-reading-code: #f3f5f6;
   --horus-reading-subtle: #f6f7f8;
+  --horus-reading-strong: #11161d;
+  --horus-reading-mark: #fbe9a0;
+  --horus-reading-mark-text: #1d2631;
   --horus-callout-surface: #e9effc;
   --horus-callout-title: #244e99;
   --horus-callout-info: #3867bc;
@@ -127,6 +130,9 @@
   --horus-reading-border: #666666;
   --horus-reading-code: #181818;
   --horus-reading-subtle: #141414;
+  --horus-reading-strong: #ffffff;
+  --horus-reading-mark: #5c4a08;
+  --horus-reading-mark-text: #fff6d6;
   --horus-callout-surface: #203340;
   --horus-callout-title: #b7d4f3;
   --horus-callout-warning-surface: #203340;
