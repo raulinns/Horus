@@ -83,8 +83,9 @@ const detailsState: Map<string, boolean[]> = (() => {
 })();
 const persistDetails = () => { try { sessionStorage.setItem(detailsStorageKey, JSON.stringify(Object.fromEntries(detailsState))); } catch { /* storage unavailable: keep in-memory state only */ } };
 
-// Folds of a layered Material (layout: berlapis): Penjelasan, Prasyarat and Turunan. "Mode lengkap" opens them all.
-export const LAYER_FOLD_SELECTOR = "details.callout-note, details.callout-abstract, details.callout-tip";
+// Folds of a Material: Penjelasan, Prasyarat, Turunan and the author's own additions. "Mode lengkap" opens them all.
+// Answers in a question map are callout-example, so they stay closed.
+export const LAYER_FOLD_SELECTOR = "details.callout-note, details.callout-abstract, details.callout-tip, details.callout-extra";
 export function setLayerFolds(root: ParentNode, open: boolean) { root.querySelectorAll<HTMLDetailsElement>(LAYER_FOLD_SELECTOR).forEach((details) => { details.open = open; }); }
 
 export function ReaderPage({ page, memoryKey, fullMode = false }: { page: ReaderPageModel; memoryKey: string; fullMode?: boolean }) {

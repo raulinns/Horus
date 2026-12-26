@@ -12,7 +12,8 @@ describe("Mode lengkap", () => {
     setLayerFolds(root, false);
     expect(folds.map((fold) => fold.open)).toEqual([false, false]);
     expect(queried[0]).toBe(LAYER_FOLD_SELECTOR);
-    expect(LAYER_FOLD_SELECTOR.split(", ")).toEqual(["details.callout-note", "details.callout-abstract", "details.callout-tip"]);
+    expect(LAYER_FOLD_SELECTOR.split(", ")).toEqual(["details.callout-note", "details.callout-abstract", "details.callout-tip", "details.callout-extra"]);
+    expect(LAYER_FOLD_SELECTOR).not.toContain("callout-example"); // answers in a question map
   });
 
   it("defaults to ringkas and persists per device like One section per page", () => {
