@@ -77,12 +77,30 @@ test("search index loads on first search only, with retry on failure", async ({ 
   await page.goto("/knowledge");
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
   expect(urls).not.toContain("/content/search-index.json");
-  await page.getByLabel("Search notes").fill("zebra");
+  await page.getByLabel("Search notes").fill("calout body");
   await expect(page.getByText("Search could not load.")).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("link", { name: /Alpha note/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /Alpha note/ })).toBeVisible();
   expect(urls.filter((url) => url.endsWith("search-index.json"))).toHaveLength(2);
+});
+
+test("a search result opens its heading, marks the words, and works from the keyboard", async ({ page }) => {
+  await page.goto("/knowledge");
+  const input = page.getByRole("combobox", { name: "Search notes" });
+  await input.fill("chapter");
+  const options = page.getByRole("option");
+  await expect(options).toHaveCount(3);
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await input.press("ArrowUp");
+  await expect(options.last()).toHaveAttribute("aria-selected", "true");
+  await expect(input).toHaveAttribute("aria-activedescendant", (await options.last().getAttribute("id"))!);
+  await input.press("Escape");
+  await expect(options).toHaveCount(0);
+  await input.fill("mroe text");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/id=if3170%2Futs%2Falpha.*#user-content-second-chapter$/);
+  await expect.poll(() => page.evaluate(() => [...CSS.highlights.get("search-hit") ?? []].map(String))).toEqual(["More", "text"]);
 });
 
 test("a demo runs only after the demo panel is opened", async ({ page }) => {
@@ -128,6 +146,6 @@ test("local upload loads on demand and stays out of manifest and search", async 
   await expect(page.getByRole("heading", { name: "Private draft" })).toBeVisible();
   await page.goto("/knowledge");
   await page.getByLabel("Search notes").fill("quokka");
-  await expect(page.getByText(/No notes match/)).toBeVisible();
+  await expect(page.getByText(/Nothing matches/)).toBeVisible();
   await expect(page.locator("#library-on-this-device")).toContainText("Private draft");
 });
