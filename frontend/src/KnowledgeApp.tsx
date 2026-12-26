@@ -11,6 +11,7 @@ import type { DemoModule } from "./demo-kit";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
 import { SideNoteArticle } from "./side-notes";
+import readingGuide from "./reading-guide.md?raw";
 
 // Demos are static files in /public; the loader in public/demo-loader.js bypasses Vite dev, which rejects them.
 const importDemo = (url: string): Promise<DemoModule> => (window as unknown as { __importDemo: (u: string) => Promise<DemoModule> }).__importDemo(url);
@@ -228,7 +229,7 @@ export function KnowledgeApp() {
     if (!location.hash) void getPosition(entry.id).then((saved) => { if (saved && !location.hash) navigate(`${location.pathname}${location.search}#${saved}`, true); }).catch(() => {});
   }, [entry?.id, !!activeNote]);
   useEffect(() => { if (entry && activeNote && fragment) void setPosition(entry.id, fragment).catch(() => {}); }, [entry?.id, fragment, !!activeNote]);
-  useEffect(() => { if (view !== "note" && view !== "local") document.title = `${view === "home" ? "Your library" : "Library"} · Horus`; if (view === "local" && localNote) document.title = `${localNote.title} · Horus`; }, [view, localNote]);
+  useEffect(() => { if (view !== "note" && view !== "local") document.title = `${view === "home" ? "Your library" : view === "guide" ? "Petunjuk membaca" : "Library"} · Horus`; if (view === "local" && localNote) document.title = `${localNote.title} · Horus`; }, [view, localNote]);
   useEffect(() => { setFocus(false); if (isNarrowScreen()) setContentsOpen(false); }, [view, id]);
   useEffect(() => { if (!isNarrowScreen()) try { sessionStorage.setItem(contentsStorageKey, contentsOpen ? "1" : "0"); } catch { /* storage unavailable: state stays in memory */ } }, [contentsOpen]);
   useLayoutEffect(() => {
@@ -255,7 +256,7 @@ export function KnowledgeApp() {
   }, [labEntry?.id, dockOpen]);
   const dockVisible = dockOpen && !!documentModel && dockDemos.length > 0;
   useEffect(() => { try { localStorage.setItem(`${dockStorageKey}-open`, dockOpen ? "1" : "0"); } catch { /* storage unavailable */ } }, [dockOpen]);
-  const contextTitle = view === "note" || view === "local" ? activeNote?.title ?? "Library" : view === "folder" ? trail?.at(-1)?.name ?? "Folder" : view === "tag" ? `#${id}` : ({ home: "Library", all: "All notes", recent: "Recently opened", tags: "Tags" }[view] ?? "Library");
+  const contextTitle = view === "note" || view === "local" ? activeNote?.title ?? "Library" : view === "folder" ? trail?.at(-1)?.name ?? "Folder" : view === "tag" ? `#${id}` : ({ home: "Library", all: "All notes", recent: "Recently opened", tags: "Tags", guide: "Petunjuk membaca" }[view] ?? "Library");
   const readerBase = view === "local" ? href({ view: "local", id }) : noteHref(id, from);
   const activeReaderPage = documentModel?.targets.get(fragment) ?? documentModel?.pages[0]?.id;
   const activePage = documentModel?.pages.find((page) => page.id === activeReaderPage);
@@ -290,7 +291,7 @@ export function KnowledgeApp() {
           {!index || index.status === "loading" ? <p role="status">Loading search…</p> : index.status === "error" ? <p role="alert">{index.message} <Button onClick={startIndex}>Try again</Button></p> : <><p role="status">{results.length ? `${results.length} matching ${results.length === 1 ? "note" : "notes"}` : `No notes match “${search}”. Try a title, phrase or tag.`}</p>{results.slice(0, 30).map((result) => <a key={result.id} href={noteHref(result.id, view === "note" ? from : location.search)}>{result.title}<small>{result.tags.join(", ") || "No tags"}</small></a>)}{results.length > 30 && <p>Showing the first 30 matches. Add another word to narrow your search.</p>}</>}
         </div>}
       </ViewerSearch>}
-      actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <><label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label><label className="page-mode"><span>Mode lengkap</span><Switch checked={fullMode} onChange={(event) => setFullMode(event.target.checked)} /></label></> : <p>Reading preferences apply when you open a note.</p>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
+      actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <><label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label><label className="page-mode"><span>Mode lengkap</span><Switch checked={fullMode} onChange={(event) => setFullMode(event.target.checked)} /></label></> : <p>Reading preferences apply when you open a note.</p>}{view !== "guide" && <a className="reading-guide-link" href={href({ view: "guide", from: location.search })} onClick={(event) => { event.currentTarget.closest("details")!.open = false; }}>Petunjuk membaca</a>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
       {documentModel && activeNote ? <ViewerNavigation label="Material navigation"
         leading={<Button className="toc-toggle" onClick={() => setContentsOpen(!contentsOpen)} aria-label={contentsOpen ? "Hide contents" : "Show contents"} aria-controls="note-contents" aria-expanded={contentsOpen}><List aria-hidden /><span>Contents</span></Button>}
         trailing={labEntry ? <Button className="dock-toggle" onClick={() => setDockOpen(!dockOpen)} aria-label={dockOpen ? "Hide demonstrations" : "Show demonstrations"} aria-controls="demo-dock" aria-expanded={dockVisible}><Flask aria-hidden /><span>Demo</span></Button> : <span />}>
@@ -323,7 +324,7 @@ export function KnowledgeApp() {
       </> : null : view === "local" ? localNote && activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={knowledgePath}><ArrowLeft aria-hidden /> Back to library</a><p>This note is on this device only.</p></div>
         <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
-      </> : <Missing /> : view === "tags" ? <>
+      </> : <Missing /> : view === "guide" ? <ReadingGuide back={`${knowledgePath}${from.startsWith("?") ? from : ""}`} /> : view === "tags" ? <>
         <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div>{!tags.length && <p>No tags yet.</p>}
       </> : ["all", "recent", "tag"].includes(view) ? <>
         <a href={knowledgePath}>← Library</a><h1>{view === "all" ? "All notes" : view === "recent" ? "Recently opened" : `#${id}`}</h1><p className="library-description">{collectionNotes.length} {collectionNotes.length === 1 ? "note" : "notes"}{view === "recent" ? " · Most recently opened first" : ""}</p>
@@ -335,6 +336,10 @@ export function KnowledgeApp() {
 }
 
 function Missing() { return <><h1>We couldn’t find that page</h1><p>The note or folder may not be published.</p><a href={knowledgePath}>Return to your library</a></>; }
+
+function ReadingGuide({ back }: { back: string }) {
+  return <><div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Kembali</a></div><SideNoteArticle className="reference-viewer horus-reading" lang="id">{renderShowcase(readingGuide)}</SideNoteArticle></>;
+}
 
 function NoteReader({ note, current, base, paged, fullMode, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; fullMode: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
   const [missing, setMissing] = useState("");

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { JSDOM } from "jsdom";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -45,5 +46,17 @@ describe("side notes", () => {
 
   it("moves a note down instead of covering the previous one", () => {
     expect(stackSideNotes([{ top: 10, height: 50 }, { top: 20, height: 30 }, { top: 300, height: 10 }])).toEqual([10, 72, 300]);
+  });
+});
+
+describe("Petunjuk membaca", () => {
+  it("shows every mark and fold colour with the real renderer", () => {
+    const document = render(readFileSync("src/reading-guide.md", "utf8"));
+    expect([...document.querySelectorAll("details > summary")].map((title) => title.textContent)).toEqual(["Penjelasan", "Prasyarat", "Turunan", "Contoh", "Miskonsepsi umum", "Tambahan penulis"]);
+    for (const selector of ["li strong", "li mark", "li .side-note", ".callout-extra"]) expect(document.querySelector(selector), selector).not.toBeNull();
+  });
+
+  it("is linked from the Display panel", () => {
+    expect(readFileSync("src/KnowledgeApp.tsx", "utf8")).toContain('className="reading-guide-link"');
   });
 });
