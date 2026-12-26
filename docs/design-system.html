@@ -509,6 +509,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .horus-reading .callout-success .callout-title, .horus-reading .callout-celebrate .callout-title { background: linear-gradient(90deg, #236f59, #3564b1, #236f59); background-size: 200% auto; background-clip: text; color: transparent; animation: callout-gradient 5s linear infinite; }
 @keyframes callout-gradient { to { background-position: 200% center; } }
 @media (prefers-reduced-motion: reduce) { .horus-reading .callout-title { animation: none !important; } }
+.horus-reading .side-note-marker { margin: 0 2px; color: var(--accent); font: 700 12px/1 var(--horus-font-ui); vertical-align: super; }
+.horus-reading button.side-note-marker { position: relative; min-width: 20px; padding: 3px 5px; border: 1px solid currentColor; border-radius: 10px; background: var(--paper); cursor: pointer; }
+.horus-reading button.side-note-marker::after { content: ""; position: absolute; inset: -6px; }
+.horus-reading button.side-note-marker[aria-expanded="true"] { background: var(--accent); color: var(--paper); }
+.horus-reading .side-note-body { color: var(--muted); font: 400 14px/1.6 var(--horus-font-ui); text-align: left; overflow-wrap: break-word; }
+.horus-reading:not([data-side-notes="margin"]) .side-note-body:not([hidden]) { display: block; contain: inline-size; margin: 8px 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--bg); color: var(--ink); }
+.horus-reading[data-side-notes="margin"] { position: relative; left: calc(-1 * var(--side-note-shift)); }
+.horus-reading[data-side-notes="margin"] .side-note-body { position: absolute; left: calc(100% + 24px); width: var(--side-note-width); font-size: 13px; }
+.horus-reading[data-side-notes="margin"] .side-note:hover .side-note-body { color: var(--ink); }
+.horus-reading .side-note-number { margin-right: 6px; color: var(--accent); font-weight: 700; }
 .horus-reading .embedded-note { display: inline-block; padding: 14px 16px; background: var(--bg); border-left: 3px solid var(--accent); }
 .horus-reading .vault-tag { color: var(--accent); }
 .horus-reading .mermaid-diagram { max-width: 100%; overflow: auto; margin: 32px 0; }
@@ -518,6 +528,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .horus-reading summary { cursor: pointer; font-weight: 600; }
 .horus-reading img { max-width: 100%; height: auto; }
 @media (max-width: 760px) { .horus-reading { padding: 40px 24px 64px; font-size: 16px; } .horus-reading h1 { font-size: 36px; line-height: 1.18; } .horus-reading h2 { font-size: 28px; } .horus-reading h3 { font-size: 22px; } .horus-reading pre { padding: 16px; font-size: 12px; } }
+@media print {
+  .horus-reading[data-side-notes="margin"] { left: 0; }
+  .horus-reading .side-note-marker, .horus-reading .side-note-number { display: none; }
+  .horus-reading .side-note-body { display: inline !important; contain: none !important; position: static !important; padding: 0 !important; border: 0 !important; color: inherit !important; background: none !important; font-size: .85em !important; }
+  .horus-reading .side-note-body::before { content: " ("; }
+  .horus-reading .side-note-body::after { content: ")"; }
+}
 
 
 body { margin: 0; font: 15px/1.6 Inter, sans-serif; color: var(--foreground, #18212f); }

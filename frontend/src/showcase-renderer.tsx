@@ -13,6 +13,7 @@ import showcase from "./showcase.md?raw";
 import folderImage from "./showcase-folder.svg?no-inline";
 import { maskFencedCode } from "./markdown";
 import { readerHeadingIds } from "./reader-document";
+import { SideNote } from "./side-notes";
 
 const trustedDiagrams = new Set([showcase].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
 const slug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
@@ -50,6 +51,20 @@ type Editable = { type: string; value?: string; children?: Editable[]; data?: { 
 
 function extendedSyntax(options?: { resolveLink?: (target: string) => string; resolveImage?: (target: string) => string | undefined; english?: boolean }) {
   return (tree: Root) => {
+    // prepareShowcase turns `^[teks]` into footnotes so that Markdown parses its text; here the text returns to its term.
+    const inlineNotes = new Map<string, Editable[]>();
+    visit(tree, "footnoteDefinition", (node, index, parent) => {
+      const paragraph = node.children[0];
+      if (!node.identifier.startsWith("inline-showcase-") || paragraph?.type !== "paragraph" || index === undefined) return;
+      inlineNotes.set(node.identifier, paragraph.children as Editable[]);
+      parent!.children.splice(index, 1);
+      return index;
+    });
+    let sideNote = 0;
+    visit(tree, "footnoteReference", (node) => {
+      const children = inlineNotes.get(node.identifier);
+      if (children) Object.assign(node, { type: "sideNote", children, data: { hName: "span", hProperties: { id: `side-note-${++sideNote}`, className: ["side-note"] } } });
+    });
     for (let index = 0; index < tree.children.length; index += 1) {
       const node = tree.children[index];
       if (node?.type !== "heading") continue;
@@ -193,6 +208,7 @@ export function renderShowcase(markdown: string, options?: { resolveLink?: (targ
       const external = !!resolved && /^https:/i.test(resolved);
       return <a {...props} href={resolved} target={external ? "_blank" : props.target} rel={external ? "noopener noreferrer" : props.rel}>{children}</a>;
     },
+    span: ({ node: _node, ...props }: ComponentProps<"span"> & { node?: unknown }) => props.className === "side-note" ? <SideNote id={props.id}>{props.children}</SideNote> : <span {...props} />,
     input: ({ checked, type }) => type === "checkbox" ? <input type="checkbox" checked={checked} disabled aria-label={options?.english ? checked ? "Completed" : "Not completed" : checked ? "Selesai" : "Belum dikerjakan"} /> : null,
     img: ({ src, alt, width }) => { const safeSrc = src === folderImage ? src : src && options?.resolveImage?.(src); return safeSrc ? <img src={safeSrc} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>; },
     pre: ({ children, node }) => {

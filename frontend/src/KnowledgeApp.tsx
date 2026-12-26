@@ -10,6 +10,7 @@ import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-d
 import type { DemoModule } from "./demo-kit";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
+import { SideNoteArticle } from "./side-notes";
 
 // Demos are static files in /public; the loader in public/demo-loader.js bypasses Vite dev, which rejects them.
 const importDemo = (url: string): Promise<DemoModule> => (window as unknown as { __importDemo: (u: string) => Promise<DemoModule> }).__importDemo(url);
@@ -375,11 +376,11 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
   return <div className="library-print-content">
     {missing && <div className="library-notice" role="alert">{missing}. Check the link, or publish the target note.<Button onClick={() => setMissing("")}>Dismiss</Button></div>}
     {note.warnings.length > 0 && <div className="library-notice" role="status">{note.warnings.join(" ")}</div>}
-    <article className="reference-viewer horus-reading" onClick={handleContentLink}>
+    <SideNoteArticle className="reference-viewer horus-reading" onClick={handleContentLink}>
       <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
         {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} fullMode={fullMode} /></Fragment>)}
         {paged && !printing && <ViewerPager label="Section navigation" announce previous={{ disabled: pageIndex === 0, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex - 1]!.id}`), children: "← Previous" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex + 1]!.id}`), children: "Next →" }}>Page {pageIndex + 1} of {documentModel.pages.length}　 Chapter {activePage.title}</ViewerPager>}
       </div>
-    </article>
+    </SideNoteArticle>
   </div>;
 }
