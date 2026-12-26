@@ -188,34 +188,3 @@ func linkKey(target string) string {
 	base := path.Base(strings.ReplaceAll(decode(target), "\\", "/"))
 	return strings.ToLower(strings.TrimSuffix(base, path.Ext(base)))
 }
-
-var (
-	mathBlockRe = regexp.MustCompile(`(?s)\$\$.*?\$\$`)
-	punctRe     = regexp.MustCompile(`[#>*_|\[\]()!~=^{}$\x60]+`)
-)
-
-// plainText strips Markdown for the search index. Code and math are dropped.
-func plainText(body string) string {
-	var out strings.Builder
-	fence := ""
-	for _, line := range strings.Split(body, "\n") {
-		trimmed := strings.TrimLeft(line, " ")
-		if fence != "" {
-			if strings.HasPrefix(trimmed, fence) {
-				fence = ""
-			}
-			continue
-		}
-		if openFenceRe.MatchString(trimmed) {
-			fence = openFenceRe.FindString(trimmed)[:3]
-			continue
-		}
-		out.WriteString(line)
-		out.WriteByte('\n')
-	}
-	text := mathBlockRe.ReplaceAllString(out.String(), " ")
-	text = regexp.MustCompile(`\$[^$\n]+\$`).ReplaceAllString(text, " ")
-	text = regexp.MustCompile(`\[!\w+\][+-]?`).ReplaceAllString(text, " ")
-	text = punctRe.ReplaceAllString(text, " ")
-	return strings.TrimSpace(spaceRe.ReplaceAllString(text, " "))
-}

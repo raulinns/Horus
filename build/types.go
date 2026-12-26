@@ -65,10 +65,16 @@ type NoteData struct {
 	Warnings    []string          `json:"warnings"`
 }
 
+// SearchSection is one heading of a note with the text blocks below it; the first one has no slug when text precedes every heading.
+type SearchSection struct {
+	Slug   string   `json:"slug"`
+	Title  string   `json:"title"`
+	Blocks []string `json:"blocks"`
+}
+
 type SearchEntry struct {
-	ID       string   `json:"id"`
-	Title    string   `json:"title"`
-	Headings []string `json:"headings"`
-	Tags     []string `json:"tags"`
-	Text     string   `json:"text"`
+	ID       string          `json:"id"`
+	Title    string          `json:"title"`
+	Tags     []string        `json:"tags"`
+	Sections []SearchSection `json:"sections"`
 }

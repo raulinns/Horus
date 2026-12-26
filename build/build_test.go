@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -194,7 +195,8 @@ func TestSearchIndexAndNoBinaries(t *testing.T) {
 			alpha = e
 		}
 	}
-	if alpha.Title != "Alpha note" || len(alpha.Headings) != 3 || !strings.Contains(alpha.Text, "Intro with") || strings.Contains(alpha.Text, "not-a-link") {
+	text := fmt.Sprint(alpha.Sections)
+	if alpha.Title != "Alpha note" || len(alpha.Sections) != 3 || !strings.Contains(text, "Intro with") || strings.Contains(text, "not-a-link") {
 		t.Errorf("alpha = %+v", alpha)
 	}
 	filepath.Walk(out, func(p string, info os.FileInfo, _ error) error {
@@ -365,5 +367,28 @@ func TestKnowledgeMapResolvesNotes(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(out, "knowledge-map.json")); !os.IsNotExist(err) {
 		t.Errorf("knowledge-map.json should be removed when graph.json is gone")
+	}
+}
+
+func TestSearchSections(t *testing.T) {
+	body := strings.Join([]string{
+		"Lead **bold** and ==marked== text", "on two lines.", "",
+		"## Uji $\\sigma$ dan `me_cleaner`", "",
+		"- first [link](a.md) term^[Side *note*.]", "- ## Inner", "- a*b **c *d* e**", "- second [[note|alias]]", "",
+		"| A | B |", "| --- | --- |", "| `x \\| y` | $\\sigma_1^{2}$ |", "",
+		"> [!note]- Penjelasan", "> Folded *text* with $\\frac{1}{2}$ kept.", ">", "> $$", "> hidden", "> $$", "",
+		"> ```sql", "> SELECT hidden", "> ```", "",
+		"### Contoh dan Maknanya", "", "Contoh &amp; isi 2 * 3.", "",
+		"## Sama", "", "satu", "", "## Sama", "", "dua", "", "dua",
+	}, "\n")
+	want := []SearchSection{
+		{"", "", []string{"Lead bold and marked text on two lines."}},
+		{"uji-sigma-dan-mecleaner", "Uji sigma dan me_cleaner", []string{"first link term", "Side note."}},
+		{"inner", "Inner", []string{"a*b c d e", "second alias", "A · B", "x | y · sigma12", "Penjelasan", "Folded text with … kept.", "Contoh & isi 2 * 3."}},
+		{"sama", "Sama", []string{"satu"}},
+		{"sama-2", "Sama", []string{"dua"}},
+	}
+	if got := searchSections(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("got  %q\nwant %q", got, want)
 	}
 }

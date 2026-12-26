@@ -63,17 +63,17 @@ func build(o options, stderr io.Writer) error {
 		}
 		n.entry.File = file
 		manifest.Notes = append(manifest.Notes, n.entry)
-		headings := []string{}
-		for _, h := range n.data.Outline {
-			headings = append(headings, h.Title)
-		}
-		index = append(index, SearchEntry{ID: n.id, Title: n.data.Title, Headings: headings, Tags: n.entry.Tags, Text: plainText(n.data.Body)})
+		index = append(index, SearchEntry{ID: n.id, Title: n.data.Title, Tags: n.entry.Tags, Sections: searchSections(n.data.Body)})
 	}
 	attachSourceURLs(folders, o)
 	if err := os.WriteFile(filepath.Join(o.out, "manifest.json"), mustJSON(manifest), 0o644); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(o.out, "search-index.json"), mustJSON(index), 0o644); err != nil {
+	compact, err := json.Marshal(index)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(o.out, "search-index.json"), compact, 0o644); err != nil {
 		return err
 	}
 	if err := writeKnowledgeMap(s, o); err != nil {

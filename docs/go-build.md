@@ -15,7 +15,7 @@ Standard library only, plus `gopkg.in/yaml.v3` for frontmatter (arbitrary YAML: 
 | --- | --- |
 | `manifest.json` | Folder tree with recursive note counts, one entry per note, `Materi` sources (name, size, raw GitHub URL). |
 | `notes/<id>.<hash>.json` | Frontmatter, H2/H3 outline, raw Markdown body, resolved links with `missing`, asset URLs, demos, warnings. No HTML. |
-| `search-index.json` | Per note: title, headings, tags, plain text (code and math dropped). |
+| `search-index.json` | Per note: title, tags, and sections: heading slug, heading, and text blocks (paragraph, list item, table row, callout title, side note). Fenced code and display math are dropped; a long formula becomes "…". |
 | `demos/`, `assets/` | Demo modules and images up to 512 kB, hashed names. Binaries are never copied. |
 
 Types: `build/types.go` and `frontend/src/content-types.ts` (keep both in step).
@@ -36,7 +36,7 @@ Types: `build/types.go` and `frontend/src/content-types.ts` (keep both in step).
 ## Spike answers
 
 - Binary URL: `https://raw.githubusercontent.com/<repo>/<ref>/<path>` (set with `-repo`, `-ref`). jsDelivr was not chosen: its file size limit is lower than the 100 MB Horus-Content limit. Not verified against the live repository yet; check once the repository is public.
-- Search index: one JSON array. For the current vault (127 notes) it is 205 kB gzip, loaded when search first opens. Re-measure past ~1,000 notes; split by Semester if it grows.
+- Search index: one JSON array. For the current vault (184 notes) it is 3.0 MB, 0.9 MB gzip, loaded when search first opens. Re-measure past ~1,000 notes; split by Semester if it grows.
 - Output size for the current vault: about 2.8 MB, far below the Vercel 100 MB static cap.
 - Speed: 127 real notes build in about 0.6 s; 1,000 generated notes pass a 5 s test budget.
 
