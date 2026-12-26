@@ -18,6 +18,7 @@ import readingGuide from "./reading-guide.md?raw";
 const importDemo = (url: string): Promise<DemoModule> => (window as unknown as { __importDemo: (u: string) => Promise<DemoModule> }).__importDemo(url);
 import { KnowledgeSwitcher, ViewerActions, ViewerChrome, ViewerNavigation, ViewerPager, ViewerSearch } from "./ViewerChrome";
 import { LibraryCard, LibrarySection as Section } from "./library-components";
+import { QuestionMap } from "./QuestionMap";
 import "./library.css";
 
 // The map and its graph library load only on the library home page.
@@ -347,8 +348,9 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
   const fragment = !documentModel.targets.has(rawFragment) && documentModel.targets.has(`user-content-${rawFragment}`) ? `user-content-${rawFragment}` : rawFragment;
   const activePage = documentModel.pages.find((page) => page.id === documentModel.targets.get(fragment)) ?? documentModel.pages[0]!;
   const pageIndex = documentModel.pages.indexOf(activePage);
+  const questionMap = note.frontmatter.format === "soal";
   useLayoutEffect(() => {
-    if (!fragment) return;
+    if (!fragment || questionMap) return; // a question map moves to its own fragments
     const target = document.getElementById(fragment);
     if (target) {
       let parent: HTMLElement | null = target;
@@ -373,11 +375,12 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
   return <div className="library-print-content">
     {missing && <div className="library-notice" role="alert">{missing}. Check the link, or publish the target note.<Button onClick={() => setMissing("")}>Dismiss</Button></div>}
     {note.warnings.length > 0 && <div className="library-notice" role="status">{note.warnings.join(" ")}</div>}
-    <SideNoteArticle className="reference-viewer horus-reading" onClick={handleContentLink}>
+    {questionMap && <QuestionMap title={note.title} documentModel={documentModel} fragment={fragment} base={base} fullMode={fullMode} onOpen={(target, replace) => navigate(`${base}#${target}`, replace)} onContentClick={handleContentLink} />}
+    {(!questionMap || printing) && <SideNoteArticle className="reference-viewer horus-reading" onClick={handleContentLink}>
       <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
         {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} fullMode={fullMode} /></Fragment>)}
         {paged && !printing && <ViewerPager label="Section navigation" announce previous={{ disabled: pageIndex === 0, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex - 1]!.id}`), children: "← Previous" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex + 1]!.id}`), children: "Next →" }}>Page {pageIndex + 1} of {documentModel.pages.length}　 Chapter {activePage.title}</ViewerPager>}
       </div>
-    </SideNoteArticle>
+    </SideNoteArticle>}
   </div>;
 }
