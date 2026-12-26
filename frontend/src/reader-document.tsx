@@ -34,7 +34,7 @@ function flatNodes(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) => isValidElement<NodeProps>(child) && child.type === Fragment ? flatNodes(child.props.children) : [child]);
 }
 
-function textFromReact(children: ReactNode): string {
+export function textFromReact(children: ReactNode): string {
   return Children.toArray(children).map((child) => typeof child === "string" || typeof child === "number" ? String(child) : isValidElement<NodeProps>(child) ? textFromReact(child.props.children) : "").join("");
 }
 
