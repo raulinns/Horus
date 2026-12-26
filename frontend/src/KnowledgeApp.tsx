@@ -2,14 +2,15 @@ import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, 
 import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
-import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadKnowledgeMap, loadManifest, loadNote, loadSearchIndex, searchIndex } from "./content-client";
+import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadKnowledgeMap, loadManifest, loadNote } from "./content-client";
 import type { KnowledgeMapData } from "./knowledge-map-model";
-import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry, SearchEntry } from "./content-types";
+import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry } from "./content-types";
 import { addRecent, getLocalNote, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
 import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-document";
 import type { DemoModule } from "./demo-kit";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
+import { useNoteSearch } from "./NoteSearch";
 import { SideNoteArticle } from "./side-notes";
 import readingGuide from "./reading-guide.md?raw";
 
@@ -133,7 +134,6 @@ export function KnowledgeApp() {
   const [knowledgeMap, setKnowledgeMap] = useState<KnowledgeMapData | null>(null);
   const [localNotes, setLocalNotes] = useState<LocalNote[]>([]);
   const [noteState, setNoteState] = useState<{ id: string; state: LoadState<NoteData> }>();
-  const [index, setIndex] = useState<LoadState<SearchEntry[]>>();
   const [error, setError] = useState("");
   const [current, setCurrent] = useState(route);
   const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("horus-theme") === "dark" ? "dark" : "light"; } catch { return "light"; } });
@@ -194,13 +194,6 @@ export function KnowledgeApp() {
     if (previousView.current !== location.search) { mainRef.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" }); previousView.current = location.search; }
   }, [current]);
 
-  // The search index downloads the first time the search opens.
-  const startIndex = () => {
-    setIndex({ status: "loading" });
-    loadSearchIndex().then((value) => setIndex({ status: "ready", value })).catch(() => setIndex({ status: "error", message: "Search could not load." }));
-  };
-  useEffect(() => { if (searchOpen && !index) startIndex(); }, [searchOpen]);
-
   const entry = view === "note" ? library?.notes.find((note) => note.id === id) : undefined;
   const localNote = view === "local" ? localNotes.find((note) => note.id === id) : undefined;
   useEffect(() => {
@@ -238,7 +231,8 @@ export function KnowledgeApp() {
     if (target) { target.scrollIntoView({ block: "start", behavior: "instant" }); target.tabIndex = -1; target.focus({ preventScroll: true }); }
   }, [view, fragment, !!library]);
 
-  const results = index?.status === "ready" ? searchIndex(index.value, search) : [];
+  const placeOf = (noteId: string) => { const folderId = library?.notes.find((note) => note.id === noteId)?.folderId; return (library && folderId && findFolder(library.folders, folderId) || []).slice(1).map((folder) => folder.name).join(" / "); };
+  const noteSearch = useNoteSearch({ query: search, open: searchOpen, current, readyNoteId: documentModel && view === "note" ? activeNote?.id : undefined, noteHref: (noteId) => noteHref(noteId, view === "note" ? from : location.search), placeOf, navigate });
   const recent = recentIds.flatMap((recentId) => library?.notes.find((note) => note.id === recentId) ?? []);
   const tags = [...new Set((library?.notes ?? []).flatMap((note) => note.tags))].sort();
   const tagCount = (tag: string) => library?.notes.filter((note) => note.tags.includes(tag)).length ?? 0;
@@ -286,10 +280,8 @@ export function KnowledgeApp() {
   return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--horus-reading-measure": "none", "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
     <a className="skip-link" href="#library-main">Skip to content</a>
     <ViewerChrome contextTitle={contextTitle} brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
-      search={<ViewerSearch id="library-search" label="Search notes" ref={searchContainer} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onClear={search ? () => { setSearch(""); searchRef.current?.focus(); } : undefined} inputProps={{ ref: searchRef, placeholder: "Search notes…", value: search, onFocus: () => setSearchOpen(true), onChange: (event) => { setSearch(event.target.value); setSearchOpen(true); }, "aria-controls": searchOpen && search.trim() ? "library-search-results" : undefined, autoComplete: "off" }}>
-        {searchOpen && search.trim() && <div className="search-results library-results" id="library-search-results">
-          {!index || index.status === "loading" ? <p role="status">Loading search…</p> : index.status === "error" ? <p role="alert">{index.message} <Button onClick={startIndex}>Try again</Button></p> : <><p role="status">{results.length ? `${results.length} matching ${results.length === 1 ? "note" : "notes"}` : `No notes match “${search}”. Try a title, phrase or tag.`}</p>{results.slice(0, 30).map((result) => <a key={result.id} href={noteHref(result.id, view === "note" ? from : location.search)}>{result.title}<small>{result.tags.join(", ") || "No tags"}</small></a>)}{results.length > 30 && <p>Showing the first 30 matches. Add another word to narrow your search.</p>}</>}
-        </div>}
+      search={<ViewerSearch id="library-search" label="Search notes" ref={searchContainer} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onClear={search ? () => { setSearch(""); searchRef.current?.focus(); } : undefined} inputProps={{ ref: searchRef, placeholder: "Search notes…", value: search, onFocus: () => setSearchOpen(true), onChange: (event) => { setSearch(event.target.value); setSearchOpen(true); }, autoComplete: "off", ...noteSearch.inputProps }}>
+        {noteSearch.panel}
       </ViewerSearch>}
       actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <><label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label><label className="page-mode"><span>Mode lengkap</span><Switch checked={fullMode} onChange={(event) => setFullMode(event.target.checked)} /></label></> : <p>Reading preferences apply when you open a note.</p>}{view !== "guide" && <a className="reading-guide-link" href={href({ view: "guide", from: location.search })} onClick={(event) => { event.currentTarget.closest("details")!.open = false; }}>Petunjuk membaca</a>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
       {documentModel && activeNote ? <ViewerNavigation label="Material navigation"

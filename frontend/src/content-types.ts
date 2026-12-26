@@ -27,5 +27,7 @@ export interface NoteData {
   demos: NoteDemo[];
   warnings: string[];
 }
-export interface SearchEntry { id: string; title: string; headings: string[]; tags: string[]; text: string }
+/** One heading with the text blocks below it (paragraph, list item, table row, or callout title). Text above every heading has an empty slug. */
+export interface SearchSection { slug: string; title: string; blocks: string[] }
+export interface SearchEntry { id: string; title: string; tags: string[]; sections: SearchSection[] }
 export const fixedTopFolders = ["Extracurricular", "Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8"] as const;

@@ -1,4 +1,8 @@
 [
-  { "id": "if3170/uts/alpha", "title": "Alpha note", "headings": ["First chapter", "Second chapter"], "tags": ["ml", "uts"], "text": "Intro callout body zebra" },
-  { "id": "if3170/uts/beta", "title": "Beta note", "headings": ["Only chapter"], "tags": ["ml"], "text": "Beta body" }
+  { "id": "if3170/uts/alpha", "title": "Alpha note", "tags": ["ml", "uts"], "sections": [
+    { "slug": "alpha-note", "title": "Alpha note", "blocks": ["Intro with math x2.", "Callout title", "Callout body."] },
+    { "slug": "first-chapter", "title": "First chapter", "blocks": ["See beta and gone."] },
+    { "slug": "second-chapter", "title": "Second chapter", "blocks": ["More text."] }
+  ] },
+  { "id": "if3170/uts/beta", "title": "Beta note", "tags": ["ml"], "sections": [{ "slug": "only-chapter", "title": "Only chapter", "blocks": ["Beta body"] }] }
 ]

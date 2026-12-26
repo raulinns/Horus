@@ -43,12 +43,6 @@ export function findFolder(folders: FolderNode[], id: string, trail: FolderNode[
   }
 }
 
-export function searchIndex(index: SearchEntry[], query: string): SearchEntry[] {
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
-  return index.filter((entry) => { const haystack = [entry.title, ...entry.headings, ...entry.tags, entry.text].join(" ").toLocaleLowerCase(); return terms.every((term) => haystack.includes(term)); });
-}
-
 export const formatSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} kB`;
 
 /** Heading id rule shared with the Go build; shared/link-contract.json holds the cases. */

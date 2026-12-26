@@ -1,0 +1,13 @@
+.note-search { left: auto; right: 0; width: min(620px, calc(100vw - 28px)); max-height: min(560px, calc(100dvh - 90px)); }
+.note-search a { padding: 10px 12px; }
+.note-search a[aria-selected="true"] { background: var(--accent-soft); }
+.note-search strong { display: block; font-size: 14px; font-weight: 600; }
+.note-search small { display: block; color: var(--horus-text-secondary); font-size: 12px; }
+.note-search a > span { display: block; margin-top: 3px; color: var(--horus-text-secondary); line-height: 1.5; overflow-wrap: anywhere; }
+.note-search mark { padding: 0 1px; border-radius: var(--horus-radius-xs); background: var(--horus-reading-mark); color: var(--horus-reading-mark-text); }
+/* On a phone the search box starts at the left edge and other buttons stand to its right. */
+@media (max-width: 760px) { .note-search { left: 0; right: auto; width: calc(100vw - 24px); } }
+
+/* Words found by the search in the open note; the attribute marks the whole block where the Highlight API is missing. */
+::highlight(search-hit) { background-color: #ffd54a; color: #1d2631; }
+[data-search-hit] { background: var(--horus-reading-mark); color: var(--horus-reading-mark-text); }
