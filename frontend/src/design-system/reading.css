@@ -31,6 +31,8 @@
 .horus-reading .callout-warning, .horus-reading .callout-caution, .horus-reading .callout-attention { border-color: var(--horus-callout-warning); background: var(--horus-callout-warning-surface); }
 .horus-reading .callout-danger, .horus-reading .callout-error, .horus-reading .callout-failure, .horus-reading .callout-fail, .horus-reading .callout-bug { border-color: var(--horus-callout-danger); background: var(--horus-callout-danger-surface); }
 .horus-reading .callout-success, .horus-reading .callout-check, .horus-reading .callout-done, .horus-reading .callout-pro { border-color: var(--horus-callout-success); background: var(--horus-callout-success-surface); }
+.horus-reading .callout-extra { border-color: var(--horus-callout-extra); background: var(--horus-callout-extra-surface); }
+.horus-reading .callout-extra .callout-title { color: var(--horus-callout-extra-title); }
 .horus-reading .callout-success .callout-title, .horus-reading .callout-celebrate .callout-title { background: linear-gradient(90deg, #236f59, #3564b1, #236f59); background-size: 200% auto; background-clip: text; color: transparent; animation: callout-gradient 5s linear infinite; }
 @keyframes callout-gradient { to { background-position: 200% center; } }
 @media (prefers-reduced-motion: reduce) { .horus-reading .callout-title { animation: none !important; } }

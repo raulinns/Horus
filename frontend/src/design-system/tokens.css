@@ -91,6 +91,9 @@
   --horus-callout-danger-surface: #fff0ef;
   --horus-callout-success: #31836c;
   --horus-callout-success-surface: #e8f5ee;
+  --horus-callout-extra: #7d55c7;
+  --horus-callout-extra-surface: #f3edfc;
+  --horus-callout-extra-title: #5f3a9e;
   --horus-button-radius: var(--horus-radius-control);
   --horus-button-height: 36px;
   --horus-input-radius: var(--horus-radius-md);
@@ -138,4 +141,7 @@
   --horus-callout-warning-surface: #203340;
   --horus-callout-danger-surface: #203340;
   --horus-callout-success-surface: #203340;
+  --horus-callout-extra: #a98be3;
+  --horus-callout-extra-surface: #2d2345;
+  --horus-callout-extra-title: #d6c6f8;
 }

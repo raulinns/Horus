@@ -365,6 +365,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --horus-reading-border: #dde2e6;
   --horus-reading-code: #f3f5f6;
   --horus-reading-subtle: #f6f7f8;
+  --horus-reading-strong: #11161d;
+  --horus-reading-mark: #fbe9a0;
+  --horus-reading-mark-text: #1d2631;
   --horus-callout-surface: #e9effc;
   --horus-callout-title: #244e99;
   --horus-callout-info: #3867bc;
@@ -374,6 +377,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --horus-callout-danger-surface: #fff0ef;
   --horus-callout-success: #31836c;
   --horus-callout-success-surface: #e8f5ee;
+  --horus-callout-extra: #7d55c7;
+  --horus-callout-extra-surface: #f3edfc;
+  --horus-callout-extra-title: #5f3a9e;
   --horus-button-radius: var(--horus-radius-control);
   --horus-button-height: 36px;
   --horus-input-radius: var(--horus-radius-md);
@@ -413,11 +419,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --horus-reading-border: #666666;
   --horus-reading-code: #181818;
   --horus-reading-subtle: #141414;
+  --horus-reading-strong: #ffffff;
+  --horus-reading-mark: #5c4a08;
+  --horus-reading-mark-text: #fff6d6;
   --horus-callout-surface: #203340;
   --horus-callout-title: #b7d4f3;
   --horus-callout-warning-surface: #203340;
   --horus-callout-danger-surface: #203340;
   --horus-callout-success-surface: #203340;
+  --horus-callout-extra: #a98be3;
+  --horus-callout-extra-surface: #2d2345;
+  --horus-callout-extra-title: #d6c6f8;
 }
 
 .horus-button {
@@ -484,12 +496,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .horus-reading blockquote { margin: 24px 0; padding: 0 24px; border-left: 3px solid var(--line); }
 .horus-reading .katex-display { overflow-x: auto; overflow-y: hidden; }
 .horus-reading .table-wrap { max-width: 100%; overflow-x: auto; margin: 24px 0; }
+.horus-reading strong { color: var(--horus-reading-strong); font-weight: 700; }
+.horus-reading mark { padding: 0 .2em; border-radius: var(--horus-radius-xs); background: var(--horus-reading-mark); color: var(--horus-reading-mark-text); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .horus-reading .obsidian-callout { margin: 24px 0; padding: 20px 24px; border: 0; border-left: 4px solid var(--horus-callout-info); border-radius: 6px; background: var(--horus-callout-surface); overflow-wrap: anywhere; }
 .horus-reading .obsidian-callout .callout-title { display: block; margin-bottom: 8px; color: var(--horus-callout-title); font: 700 15px/1.5 var(--horus-font-heading); }
 .horus-reading .obsidian-callout p:last-child { margin-bottom: 0; }
 .horus-reading .callout-warning, .horus-reading .callout-caution, .horus-reading .callout-attention { border-color: var(--horus-callout-warning); background: var(--horus-callout-warning-surface); }
 .horus-reading .callout-danger, .horus-reading .callout-error, .horus-reading .callout-failure, .horus-reading .callout-fail, .horus-reading .callout-bug { border-color: var(--horus-callout-danger); background: var(--horus-callout-danger-surface); }
 .horus-reading .callout-success, .horus-reading .callout-check, .horus-reading .callout-done, .horus-reading .callout-pro { border-color: var(--horus-callout-success); background: var(--horus-callout-success-surface); }
+.horus-reading .callout-extra { border-color: var(--horus-callout-extra); background: var(--horus-callout-extra-surface); }
+.horus-reading .callout-extra .callout-title { color: var(--horus-callout-extra-title); }
 .horus-reading .callout-success .callout-title, .horus-reading .callout-celebrate .callout-title { background: linear-gradient(90deg, #236f59, #3564b1, #236f59); background-size: 200% auto; background-clip: text; color: transparent; animation: callout-gradient 5s linear infinite; }
 @keyframes callout-gradient { to { background-position: 200% center; } }
 @media (prefers-reduced-motion: reduce) { .horus-reading .callout-title { animation: none !important; } }

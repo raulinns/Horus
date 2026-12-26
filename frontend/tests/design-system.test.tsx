@@ -129,8 +129,13 @@ describe("extracted tokens", () => {
       ["--horus-text-secondary", "--horus-canvas"],
       ["--horus-action-text", "--horus-action-subtle"],
       ["--horus-reading-text", "--horus-reading-surface"],
-      ["--horus-reading-link", "--horus-reading-surface"]
+      ["--horus-reading-link", "--horus-reading-surface"],
+      ["--horus-reading-muted", "--horus-reading-surface"],
+      ["--horus-reading-text", "--horus-callout-extra-surface"],
+      ["--horus-reading-link", "--horus-callout-extra-surface"],
+      ["--horus-callout-extra-title", "--horus-callout-extra-surface"]
     ]) expect(contrastRatio(resolveToken(values, foreground!), resolveToken(values, background!))).toBeGreaterThanOrEqual(4.5);
+    for (const values of Object.values(modes)) expect(contrastRatio(resolveToken(values, "--horus-callout-extra"), resolveToken(values, "--horus-reading-surface"))).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(resolveToken(modes.light, "--horus-border"), resolveToken(modes.light, "--horus-surface"))).toBeLessThan(3);
     expect(contrastRatio("#000000", "#ffffff")).toBe(21);
   });
