@@ -270,6 +270,13 @@ func sortByOrder(notes []*scanNote, rank map[string]int) {
 
 func (s *scanner) topic(node *FolderNode, dir, id string, root bool) {
 	var found []*scanNote
+	// A materials folder belongs to the Topic above it: its notes name images relative to that Topic.
+	base := dir
+	if parent := filepath.Dir(dir); filepath.Base(dir) == "materials" {
+		if _, ok := s.readFolderJSON(parent); ok {
+			base = parent
+		}
+	}
 	for _, e := range s.entries(dir) {
 		abs := filepath.Join(dir, e.Name())
 		if e.Type()&fs.ModeSymlink != 0 {
@@ -294,7 +301,7 @@ func (s *scanner) topic(node *FolderNode, dir, id string, root bool) {
 			}
 		} else if strings.HasSuffix(strings.ToLower(e.Name()), ".md") {
 			note := s.noteFile(abs, e.Name(), id, id, "")
-			note.base = dir
+			note.base = base
 			found = append(found, note)
 		}
 	}

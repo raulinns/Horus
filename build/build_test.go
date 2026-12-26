@@ -299,6 +299,41 @@ func TestWorkAreasAreNotPublished(t *testing.T) {
 	}
 }
 
+func TestTopicMaterialsUseTheTopicAsImageBase(t *testing.T) {
+	content := t.TempDir()
+	topic := filepath.Join(content, "Extracurricular", "IT", "Security")
+	loose := filepath.Join(content, "Extracurricular", "Loose")
+	for _, dir := range []string{topic, loose} {
+		for _, sub := range []string{"materials", "diagrams"} {
+			os.MkdirAll(filepath.Join(dir, sub), 0o755)
+		}
+		os.WriteFile(filepath.Join(dir, "materials", "note.md"), []byte("## One\n\n![Dot](diagrams/dot.svg)\n"), 0o644)
+		os.WriteFile(filepath.Join(dir, "diagrams", "dot.svg"), []byte("<svg/>"), 0o644)
+	}
+	os.WriteFile(filepath.Join(topic, "folder.json"), []byte(`{"name":"Security"}`), 0o644)
+	out, log, err := runBuild(t, content)
+	if err != nil {
+		t.Fatal(err, log)
+	}
+	if strings.Contains(log, `Security/materials/note.md: image`) {
+		t.Errorf("image of the Topic should be found:\n%s", log)
+	}
+	// Without folder.json the parent is not a Topic, so its files stay out of reach.
+	if !strings.Contains(log, `Loose/materials/note.md: image "diagrams/dot.svg" not found`) {
+		t.Errorf("image outside a Topic should warn:\n%s", log)
+	}
+	for _, n := range readJSON[Manifest](t, filepath.Join(out, "manifest.json")).Notes {
+		if n.ID != "extracurricular/it/security/materials/note" {
+			continue
+		}
+		if url := readJSON[NoteData](t, filepath.Join(out, n.File)).Assets["diagrams/dot.svg"]; !strings.Contains(url, "/assets/img.") {
+			t.Errorf("asset url = %q", url)
+		}
+		return
+	}
+	t.Error("note id of the materials folder changed")
+}
+
 func TestKnowledgeMapResolvesNotes(t *testing.T) {
 	content := t.TempDir()
 	course := filepath.Join(content, "Semester-1", "c")

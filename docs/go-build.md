@@ -25,6 +25,7 @@ Types: `build/types.go` and `frontend/src/content-types.ts` (keep both in step).
 - Tree: path is the only place. `Semester-1..8` and `Extracurricular` always listed. A Course needs `folder.json` (missing: warning, folder name used). Assessment folders are `UTS`, `UAS`, `Praktikum`, `Tugas-Besar`, `Others`; Course and Assessment appear only when a note exists. Praktikum and Tugas-Besar read only `Catatan/`.
 - Ignored: names starting with `.` or `_`, `node_modules`, `__pycache__`, `target`, `dist`, `build`, `Praktikum-*`, `Tubes`, `Tubes-*`, `Tugas-Kecil`, `PR`, directories with their own `.git`, symbolic links. `"publish": false` hides a folder.
 - Note id: `<course-id>/<assessment>/<slug>`; Extracurricular: `extracurricular/<topic path>/<slug>`. Slug is the lowercase path under the notes folder. A duplicate id fails the build.
+- Images: a note names an image relative to itself or to its notes folder. In Extracurricular, a `materials` folder uses the Topic above it (the folder with `folder.json`).
 - `alsoIn: ["semester-N"]` in a Course `folder.json` adds a Shortcut in that Semester.
 - Links: `[[x]]`, `[[x|alias]]`, `[[x#h]]`, `[[x#h|alias]]` (`[[#h]]` stays inside the note), and Markdown links to `.md`/`.js`. A target matches by base name or title, same Course first. Broken links get `missing: true` and a build warning. Links in code are ignored.
 - Heading ids and link-name rules are checked on both sides with `shared/link-contract.json` (`go test` and `frontend/tests/link-contract.test.ts`).
