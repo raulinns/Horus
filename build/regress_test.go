@@ -202,6 +202,27 @@ func TestEmptyContentWritesLists(t *testing.T) {
 	}
 }
 
+func TestKnowledgeMapRolesAndOutlines(t *testing.T) {
+	root := tree(t, map[string]string{
+		courseC:                       `{"id":"c"}`,
+		"Semester-1/c/UTS/full.md":    "## A\n\nTeks.\n",
+		"Semester-1/c/UTS/outline.md": "---\ntitle: O\n---\n\n## A\n\n<!-- nanti -->\n\n## Prasyarat dan lanjutan\n\n### Prasyarat\n\n- [Full](full.md)\n",
+		"_knowledge-map/graph.json": `{"courses":[{"id":"c","topics":[{"id":"t","notes":["Semester-1/c/UTS/full","Semester-1/c/UTS/outline"]}]}],
+		  "roles":[{"id":"soc","label":"SOC","topics":["c/t"]}]}`,
+	})
+	out, log, err := runBuild(t, root)
+	if err != nil {
+		t.Fatal(err, log)
+	}
+	km := readJSON[KnowledgeMap](t, filepath.Join(out, "knowledge-map.json"))
+	if len(km.Roles) != 1 || km.Roles[0].Label != "SOC" || strings.Join(km.Roles[0].Topics, ",") != "c/t" {
+		t.Errorf("roles = %+v", km.Roles)
+	}
+	if notes := km.Courses[0].Topics[0].Notes; len(notes) != 2 || notes[0].Outline || !notes[1].Outline {
+		t.Errorf("notes = %+v", notes)
+	}
+}
+
 func TestKnowledgeMapEdges(t *testing.T) {
 	root := tree(t, map[string]string{"_knowledge-map/graph.json": `{"courses":[]}`})
 	out, _, err := runBuild(t, root)

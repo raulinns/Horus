@@ -20,6 +20,15 @@ type kmConcept struct {
 type kmNoteRef struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
+	// Outline marks a note that has headings but no content yet.
+	Outline bool `json:"outline,omitempty"`
+}
+
+// kmRole names the target topics of a job role; the reader adds their prerequisites.
+type kmRole struct {
+	ID     string   `json:"id"`
+	Label  string   `json:"label"`
+	Topics []string `json:"topics"`
 }
 
 type kmTopic struct {
@@ -55,6 +64,7 @@ type kmSource struct {
 	Domains   []kmDomain   `json:"domains"`
 	Courses   []kmCourse   `json:"courses"`
 	Relations []kmRelation `json:"relations"`
+	Roles     []kmRole     `json:"roles"`
 }
 
 // Output contract read by frontend/src/knowledge-map-model.ts.
@@ -79,6 +89,22 @@ type KnowledgeMap struct {
 	Domains   []kmDomain           `json:"domains"`
 	Courses   []KnowledgeMapCourse `json:"courses"`
 	Relations []kmRelation         `json:"relations"`
+	Roles     []kmRole             `json:"roles"`
+}
+
+// isOutline reports that a note has no text besides headings and its list of related notes.
+func isOutline(body string) bool {
+	related := false
+	for _, line := range strings.Split(dropComments(body), "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "## ") {
+			related = strings.EqualFold(strings.TrimSpace(line[3:]), "Prasyarat dan lanjutan")
+		}
+		if line != "" && !related && !anyHeadingRe.MatchString(line) {
+			return false
+		}
+	}
+	return true
 }
 
 func writeKnowledgeMap(s *scanner, o options) error {
@@ -105,9 +131,12 @@ func writeKnowledgeMap(s *scanner, o options) error {
 		}
 		byPath[strings.TrimSuffix(filepath.ToSlash(rel), filepath.Ext(rel))] = n
 	}
-	out := KnowledgeMap{Domains: src.Domains, Relations: src.Relations, Courses: []KnowledgeMapCourse{}}
+	out := KnowledgeMap{Domains: src.Domains, Relations: src.Relations, Roles: src.Roles, Courses: []KnowledgeMapCourse{}}
 	if out.Domains == nil {
 		out.Domains = []kmDomain{}
+	}
+	if out.Roles == nil {
+		out.Roles = []kmRole{}
 	}
 	if out.Relations == nil {
 		out.Relations = []kmRelation{}
@@ -125,7 +154,7 @@ func writeKnowledgeMap(s *scanner, o options) error {
 					s.warn("_knowledge-map: topic %s/%s names unpublished note %q", c.ID, t.ID, p)
 					continue
 				}
-				topic.Notes = append(topic.Notes, kmNoteRef{ID: n.id, Title: n.data.Title})
+				topic.Notes = append(topic.Notes, kmNoteRef{ID: n.id, Title: n.data.Title, Outline: isOutline(n.data.Body)})
 			}
 			course.Topics = append(course.Topics, topic)
 		}
