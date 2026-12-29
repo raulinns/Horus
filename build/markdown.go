@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/url"
 	"path"
 	"regexp"
@@ -11,7 +12,7 @@ import (
 )
 
 var (
-	frontmatterRe = regexp.MustCompile(`(?s)\A\x{FEFF}?---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\z)(.*)\z`)
+	frontmatterRe = regexp.MustCompile(`(?s)\A\x{FEFF}?---\r?\n(?:(.*?)\r?\n)??---[ \t]*(?:\r?\n|\z)(.*)\z`)
 	openFenceRe   = regexp.MustCompile("(?m)^(```+|~~~+)")
 	inlineCodeRe  = regexp.MustCompile("(`+)[^`\n]+?(`+)")
 	wikiRe        = regexp.MustCompile(`(!?)\[\[([^\]\n]+)\]\]`)
@@ -22,6 +23,7 @@ var (
 	slugDropRe    = regexp.MustCompile(`[^\p{L}\p{N}\s-]`)
 	spaceRe       = regexp.MustCompile(`\s+`)
 	imageExtRe    = regexp.MustCompile(`(?i)\.(png|jpe?g|gif|webp|svg)$`)
+	htmlImageRe   = regexp.MustCompile(`(?is)<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')`)
 	schemeRe      = regexp.MustCompile(`(?i)^[a-z][a-z0-9+.-]*:`)
 )
 
@@ -70,26 +72,44 @@ func splitFrontmatter(markdown string) parsedNote {
 		result.Warning = "Invalid YAML frontmatter; metadata was ignored."
 		return result
 	}
+	// YAML allows values that JSON does not, such as .nan and maps with boolean keys.
+	if _, err := json.Marshal(parsed); err != nil {
+		result.Warning = "Frontmatter holds a value that cannot be published; metadata was ignored."
+		return result
+	}
 	if parsed != nil {
 		result.Frontmatter = parsed
 	}
 	return result
 }
 
-// maskCode blanks fenced and inline code so scans never read links or headings inside code.
+// openFence returns the marker of a line that opens a code fence, or "". A backtick after the marker means inline code.
+func openFence(line string) string {
+	marker := openFenceRe.FindString(line)
+	if strings.HasPrefix(marker, "`") && strings.Contains(line[len(marker):], "`") {
+		return ""
+	}
+	return marker
+}
+
+// maskCode blanks fenced and inline code so scans never read links or headings inside code. Byte offsets do not change.
 func maskCode(body string) string {
 	var out strings.Builder
-	fence := ""
+	fence, fenceQuoted := "", false
 	for _, line := range strings.SplitAfter(body, "\n") {
-		trimmed := strings.TrimLeft(line, " ")
+		quoted := quoteRe.MatchString(line)
+		if fenceQuoted && !quoted {
+			fence, fenceQuoted = "", false // the code block ends with its quote
+		}
+		trimmed := strings.TrimLeft(quoteRe.ReplaceAllString(line, ""), " ")
 		switch {
 		case fence != "":
-			if strings.HasPrefix(trimmed, fence) {
-				fence = ""
+			if quoted == fenceQuoted && strings.HasPrefix(trimmed, fence) {
+				fence, fenceQuoted = "", false
 			}
 			out.WriteString(blank(line))
-		case openFenceRe.MatchString(trimmed):
-			fence = openFenceRe.FindString(trimmed)[:3]
+		case openFence(trimmed) != "":
+			fence, fenceQuoted = openFence(trimmed), quoted
 			out.WriteString(blank(line))
 		default:
 			out.WriteString(inlineCodeRe.ReplaceAllStringFunc(line, blank))
@@ -99,12 +119,13 @@ func maskCode(body string) string {
 }
 
 func blank(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r == '\n' {
-			return r
+	out := []byte(s)
+	for i := range out {
+		if out[i] != '\n' {
+			out[i] = ' '
 		}
-		return ' '
-	}, s)
+	}
+	return string(out)
 }
 
 func outline(masked string) []Heading {
@@ -126,7 +147,7 @@ func outline(masked string) []Heading {
 
 func firstH1(masked string) string {
 	if m := h1Re.FindStringSubmatch(masked); m != nil {
-		return strings.TrimSpace(m[1])
+		return strings.TrimSpace(explicitIDRe.ReplaceAllString(m[1], ""))
 	}
 	return ""
 }
@@ -144,7 +165,7 @@ func decode(value string) string {
 	return value
 }
 
-// references finds the five wikilink forms ([[x]], [[x|a]], [[x#h]], [[x#h|a]], [[#h]]), Markdown links to .md/.js, and images.
+// references finds the five wikilink forms ([[x]], [[x|a]], [[x#h]], [[x#h|a]], [[#h]]), Markdown links to .md/.js, and images, also as <img src>.
 func references(masked string) []rawRef {
 	var refs []rawRef
 	for _, m := range wikiRe.FindAllStringSubmatch(masked, -1) {
@@ -180,11 +201,15 @@ func references(masked string) []rawRef {
 			refs = append(refs, rawRef{name, "demo"})
 		}
 	}
+	for _, m := range htmlImageRe.FindAllStringSubmatch(masked, -1) {
+		if name := m[1] + m[2]; imageExtRe.MatchString(name) && !schemeRe.MatchString(name) && !strings.HasPrefix(name, "/") {
+			refs = append(refs, rawRef{name, "image"})
+		}
+	}
 	return refs
 }
 
-// linkKey is how a target is compared: base name, no .md, lower case.
+// linkKey is how a target is compared: base name, no .md, lower case. It must match linkKey in frontend/src/content-client.ts.
 func linkKey(target string) string {
-	base := path.Base(strings.ReplaceAll(decode(target), "\\", "/"))
-	return strings.ToLower(strings.TrimSuffix(base, path.Ext(base)))
+	return strings.TrimSuffix(strings.ToLower(path.Base(strings.ReplaceAll(decode(target), "\\", "/"))), ".md")
 }

@@ -18,7 +18,7 @@ var (
 
 	mathRe       = regexp.MustCompile(`\$\$?([^$]+)\$\$?`)
 	escapeRe     = regexp.MustCompile("\\\\([!-/:-@\\[-`{-~])")
-	commentRe    = regexp.MustCompile(`<!--.*?-->`)
+	commentRe    = regexp.MustCompile(`(?s)<!--.*?-->|%%.*?%%`)
 	imageRe      = regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)|!\[\[[^\]]+\]\]`)
 	wikiTextRe   = regexp.MustCompile(`\[\[(?:[^\]|]+\|)?([^\]|]+)\]\]`)
 	linkTextRe   = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
@@ -38,6 +38,7 @@ var (
 // searchSections splits a note into its headings and the text blocks below each of them.
 // A block is one paragraph, list item, table row, callout title, or side note. Fenced code and display math are left out.
 func searchSections(body string) []SearchSection {
+	body = dropComments(body)
 	sections := []SearchSection{{Blocks: []string{}}}
 	slugs := map[string]bool{}
 	var open []string
@@ -80,9 +81,9 @@ func searchSections(body string) []SearchSection {
 		switch {
 		case line == "" || ruleRe.MatchString(line):
 			flush()
-		case openFenceRe.MatchString(line):
+		case openFence(line) != "":
 			flush()
-			until = openFenceRe.FindString(line)
+			until = openFence(line)
 		case strings.HasPrefix(line, "$$") && strings.Count(line, "$$") == 1:
 			flush()
 			until = "$$"
@@ -114,6 +115,17 @@ func searchSections(body string) []SearchSection {
 		sections = sections[1:]
 	}
 	return sections
+}
+
+// dropComments removes <!-- --> and %% %% comments, which the reader does not show. Comment marks inside code stay.
+func dropComments(body string) string {
+	var out strings.Builder
+	end := 0
+	for _, at := range commentRe.FindAllStringIndex(maskCode(body), -1) {
+		out.WriteString(body[end:at[0]])
+		end = at[1]
+	}
+	return out.String() + body[end:]
 }
 
 // viewerSlug repeats the heading id rule of showcase-renderer.tsx: styled text and link labels are not part of the id.
@@ -156,7 +168,6 @@ func searchText(text string) []string {
 		return ""
 	}) + notes
 	text = escapeRe.ReplaceAllStringFunc(text, func(escape string) string { return keep(escape[1:]) })
-	text = commentRe.ReplaceAllString(text, "")
 	text = imageRe.ReplaceAllString(text, "")
 	text = wikiTextRe.ReplaceAllString(text, "$1")
 	text = linkTextRe.ReplaceAllString(text, "$1")
