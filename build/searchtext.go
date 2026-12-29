@@ -24,7 +24,7 @@ var (
 	linkTextRe   = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
 	breakRe      = regexp.MustCompile(`(?i)<br\s*/?>`)
 	tagRe        = regexp.MustCompile(`</?[a-zA-Z][^>]*>`)
-	sideNoteRe   = regexp.MustCompile(`\^\[([^\]\n]+)\]`)
+	sideNoteRe   = regexp.MustCompile(`\^\[((?:[^\[\]\n]|\[\[[^\]\n]+\]\]|\[[^\[\]\n]*\])+|[^\]\n]+)\]`) // same rule as SIDE_NOTE in showcase-renderer.tsx
 	starRe       = regexp.MustCompile(`\*{1,3}([^\s*](?:[^*]*[^\s*])?)\*{1,3}`)
 	markRe       = regexp.MustCompile(`==|~~`)
 	underscoreRe = regexp.MustCompile(`(^|[^\p{L}\p{N}_])_{1,3}([^_]+)_{1,3}`)

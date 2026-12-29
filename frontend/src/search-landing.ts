@@ -21,7 +21,7 @@ export function blockText(block: Element): BlockText {
       result.pieces.push({ node: node as Text, start: result.text.length });
       result.text += (node as Text).data;
     } else if (node instanceof Element) {
-      if (node.matches("pre, .katex-display, [data-footnote-ref], .side-note-marker, .side-note-number") || (node.matches(BLOCKS) && !block.matches("tr"))) return;
+      if (node.matches("pre, .katex-display, [data-footnote-ref], .side-note-marker, .side-note-number, .side-note-body") || (node.matches(BLOCKS) && !block.matches("tr"))) return;
       if (node.matches(".katex")) { result.text += mathText(node.querySelector("annotation")?.textContent ?? ""); return; }
       if (node.matches("br, td, th")) result.text += " ";
       node.childNodes.forEach(visit);

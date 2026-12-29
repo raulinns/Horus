@@ -178,11 +178,12 @@ func TestMaskCodeFences(t *testing.T) {
 
 func TestSearchLeavesHiddenTextOut(t *testing.T) {
 	for in, want := range map[string]string{
-		"<!-- a\n\nhidden\n-->\ntext":          "text",
-		"<!--\n## Hidden\n- item\n-->\n\ntext": "text",
-		"text %%secret\n\nnote%%":              "text",
-		"text `<!--` a `-->`":                  "text <!-- a -->",
-		"```x``` text":                         "x text",
+		"<!-- a\n\nhidden\n-->\ntext":             "text",
+		"<!--\n## Hidden\n- item\n-->\n\ntext":    "text",
+		"text %%secret\n\nnote%%":                 "text",
+		"text `<!--` a `-->`":                     "text <!-- a -->",
+		"```x``` text":                            "x text",
+		"a ^[lihat [tautan](https://a.b) lagi] b": "a b|lihat tautan lagi",
 	} {
 		s := searchSections(in)
 		if len(s) != 1 || strings.Join(s[0].Blocks, "|") != want {

@@ -4,7 +4,7 @@ import { parse as parseYaml } from "yaml";
 import showcase from "./showcase.md?raw";
 import { renderShowcase } from "./showcase-renderer";
 import { buildReaderDocument, ReaderPage, readerHeadingIds } from "./reader-document";
-
+import { decodeFragment, revealTarget } from "./navigation";
 import { Button, Disclosure, Switch, TabLink } from "./design-system";
 import { ViewerActions, ViewerChrome, ViewerHeadingNavigation, ViewerNavigation, ViewerPager, ViewerSearch } from "./ViewerChrome";
 
@@ -23,15 +23,6 @@ function SourceSection() {
 const sourceIds = new Set(["viewer-sumber", "viewer-references", "viewer-frontmatter", "viewer-markdown-source"]);
 const viewForHash = () => sourceIds.has(location.hash.slice(1)) ? "sumber" : "materi";
 
-function revealTarget(target: HTMLElement) {
-  for (let ancestor: HTMLElement | null = target; ancestor; ancestor = ancestor.parentElement) {
-    if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
-  }
-  target.scrollIntoView({ block: "start", behavior: "instant" });
-  if (!target.matches("a[href], button, input, select, textarea, summary, [tabindex]")) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-}
-
 export function App() {
   const selected = "showcase";
   const [paged, setPaged] = useState(() => new URLSearchParams(location.search).get("mode") !== "all");
@@ -41,7 +32,7 @@ export function App() {
   const [desktopNavOpen, setDesktopNavOpen] = useState(true);
   const [isNarrow, setIsNarrow] = useState(() => window.matchMedia("(max-width: 1100px)").matches);
   const [tabsOpen, setTabsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState(() => decodeURIComponent(location.hash.slice(1)) || "main");
+  const [activeSection, setActiveSection] = useState(() => decodeFragment(location.hash.slice(1)) || "main");
   const [position, setPosition] = useState(activeSection);
   const [search, setSearch] = useState("");
   const [railWidth, setRailWidth] = useState(260);
@@ -87,7 +78,7 @@ export function App() {
   useEffect(() => {
     const syncLocation = () => {
       const query = new URLSearchParams(location.search);
-      const target = decodeURIComponent(location.hash.slice(1)) || "main";
+      const target = decodeFragment(location.hash.slice(1)) || "main";
       setPaged(query.get("mode") !== "all");
       setView(viewForHash()); setActiveSection(target); setPosition(target); setNavOpen(false);
     };

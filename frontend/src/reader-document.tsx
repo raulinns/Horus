@@ -4,7 +4,7 @@ import type { Element, Root } from "hast";
 export interface ReaderHeading { id: string; title: string; level: 1 | 2 | 3 | 4 | 5 | 6 }
 export interface ReaderPageModel { id: string; title: string; headings: ReaderHeading[]; nodes: ReactNode[] }
 export interface ReaderDocument { pages: ReaderPageModel[]; headings: ReaderHeading[]; targets: Map<string, string> }
-type NodeProps = { children?: ReactNode; id?: string; node?: Element; "data-footnotes"?: unknown };
+type NodeProps = { children?: ReactNode; id?: string; className?: string; node?: Element; "data-footnotes"?: unknown; "data-footnote-ref"?: unknown };
 
 const textOf = (node: { value?: string; children?: unknown[] }): string => node.value ?? (node.children ?? []).map((child) => textOf(child as typeof node)).join("");
 
@@ -34,8 +34,13 @@ function flatNodes(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) => isValidElement<NodeProps>(child) && child.type === Fragment ? flatNodes(child.props.children) : [child]);
 }
 
+/** The text a reader sees: a formula counts once (its MathML), and side notes and footnote numbers do not count. */
 export function textFromReact(children: ReactNode): string {
-  return Children.toArray(children).map((child) => typeof child === "string" || typeof child === "number" ? String(child) : isValidElement<NodeProps>(child) ? textFromReact(child.props.children) : "").join("");
+  return Children.toArray(children).map((child) => {
+    if (typeof child === "string" || typeof child === "number") return String(child);
+    if (!isValidElement<NodeProps>(child) || child.type === "annotation" || child.props["data-footnote-ref"] !== undefined || /(^| )(katex-html|side-note)( |$)/.test(child.props.className ?? "")) return "";
+    return textFromReact(child.props.children);
+  }).join("");
 }
 
 export function buildReaderDocument(content: ReactNode, options?: { english?: boolean }): ReaderDocument {
@@ -51,7 +56,7 @@ export function buildReaderDocument(content: ReactNode, options?: { english?: bo
   for (const node of flatNodes(content)) {
     const props = isValidElement<NodeProps>(node) ? node.props : undefined;
     const tag = props?.node?.tagName ?? (isValidElement(node) && typeof node.type === "string" ? node.type : "");
-    const title = (props?.node ? textOf(props.node) : textFromReact(props?.children)).replace(/\s*\{#[^}]+\}\s*$/, "");
+    const title = textFromReact(props?.children).replace(/\s*\{#[^}]+\}\s*$/, "");
     const footnotes = props?.["data-footnotes"] !== undefined;
     if ((tag === "h2" && props?.id) || footnotes) {
       if (current.nodes.some((child) => typeof child !== "string" || child.trim())) pages.push(current);
@@ -101,10 +106,11 @@ export function ReaderPage({ page, memoryKey, fullMode = false }: { page: Reader
     else setLayerFolds(element, fullMode);
   }, [fullMode, memoryKey]);
   useLayoutEffect(() => {
+    if (fullMode) return; // folds that the mode opens are not a choice of the reader
     const element = ref.current!;
     const remember = () => { detailsState.set(memoryKey, [...element.querySelectorAll("details")].map((details) => details.open)); persistDetails(); };
     element.addEventListener("toggle", remember, true); // toggle does not bubble
     return () => element.removeEventListener("toggle", remember, true);
-  }, [memoryKey]);
+  }, [memoryKey, fullMode]);
   return <section ref={ref} id={page.id === "reader-intro" ? page.id : undefined} data-reader-page={page.id} aria-label={page.title}>{page.id === "reader-footnotes" && <h2 id={page.id}>{page.title}</h2>}{page.nodes}</section>;
 }

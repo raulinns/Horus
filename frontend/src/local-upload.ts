@@ -8,10 +8,10 @@ export function parseLocalNote(markdown: string, filename: string): Omit<LocalNo
   if (!/\.md$/i.test(filename)) throw new Error("Choose a Markdown (.md) file.");
   if (!markdown.trim()) throw new Error("This file is empty. Choose a note with content.");
   if (markdown.includes("\0")) throw new Error("This file contains binary data, not Markdown text.");
-  const parts = /^﻿?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(markdown);
+  const parts = /^﻿?---\r?\n(?:([\s\S]*?)\r?\n)??---(?:\r?\n|$)([\s\S]*)$/.exec(markdown);
   let metadata: Record<string, unknown> = {};
   if (parts) {
-    const document = parseDocument(parts[1]!, { uniqueKeys: true });
+    const document = parseDocument(parts[1] ?? "", { uniqueKeys: true });
     if (document.errors.length) throw new Error("Invalid YAML frontmatter. Fix the metadata and try again.");
     const parsed: unknown = document.toJS({ maxAliasCount: 20 });
     if (parsed !== null && (typeof parsed !== "object" || Array.isArray(parsed))) throw new Error("Frontmatter must contain named fields.");
