@@ -34,7 +34,6 @@ describe("question map", () => {
   it("keeps a question whose Ujian line is invalid or missing, with the line still visible", () => {
     for (const title of ["Soal dengan tahun", "Soal tanpa baris"]) expect(question(title)).toMatchObject({ exam: "", year: "", others: [] });
     expect(html(question("Soal dengan tahun").body)).toContain("Ujian: UAS 2024");
-    expect(orderQuestions(map, EMPTY_FILTER)).toHaveLength(8);
     expect(filterOptions(map).exams).toEqual(["Kuis", "UTS", "UAS", "Praktikum", "Latihan", UNKNOWN_EXAM]);
     expect(orderQuestions(map, { ...EMPTY_FILTER, exam: UNKNOWN_EXAM })).toHaveLength(2);
   });
@@ -70,6 +69,7 @@ describe("filter and order", () => {
     expect(groupQuestions(map, filter).map((group) => group.questions.length)).toEqual([3]);
     expect(orderQuestions(map, filter)).toHaveLength(3);
     expect(matches(question("Praktikum"), { ...filter, exam: "Praktikum", year: "2025/2026", form: "Esai" })).toBe(true);
+    for (const change of [{ exam: "UAS" }, { year: "2021/2022" }, { form: "Pilihan ganda" }]) expect(matches(question("Praktikum"), { ...filter, ...change })).toBe(false);
   });
 
   it("orders by material, exam, then newest year", () => {

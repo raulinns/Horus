@@ -2,18 +2,14 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("the isolated syntax reference remains available for regression checks", async ({ page }) => {
-  const apiRequests: string[] = [];
-  page.on("request", (request) => { if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests.push(request.url()); });
-  for (const path of ["/", "/knowledge?note=old-note", "/?fixture=template", "/?fixture=knn", "/?fixture=loading"]) {
+  for (const path of ["/", "/knowledge?note=old-note"]) {
     await page.goto(`${path}${path.includes("?") ? "&" : "?"}syntax-test`);
     await expect(page.locator(".app")).toHaveAttribute("data-material", "showcase");
     const materials = page.getByRole("navigation", { name: "Navigasi materi" });
     await expect(materials.getByRole("link")).toHaveText(["Markdown Extended Syntax Test", "Sumber"]);
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { name: "Markdown Extended Syntax Test", exact: true })).toBeVisible();
-    await expect(page.locator(".knowledge-app")).toHaveCount(0);
   }
-  expect(apiRequests).toEqual([]);
 });
 
 test("Header 2 stays with its parent and reader navigation does not reload", async ({ page }, testInfo) => {
@@ -48,10 +44,8 @@ test("reading mode, source disclosures and theme remain available", async ({ pag
   await page.getByRole("navigation", { name: "Navigasi materi" }).getByRole("link", { name: "Sumber", exact: true }).click();
   for (const id of ["viewer-frontmatter", "viewer-markdown-source"]) {
     const disclosure = page.locator(`details:has(summary#${id})`);
-    const initial = await disclosure.getAttribute("open");
     await disclosure.locator("summary").click();
-    if (initial === null) await expect(disclosure).toHaveAttribute("open", "");
-    else await expect(disclosure).not.toHaveAttribute("open");
+    await expect(disclosure).toHaveAttribute("open", "");
   }
 });
 

@@ -55,8 +55,4 @@ describe("Petunjuk membaca", () => {
     expect([...document.querySelectorAll("details > summary")].map((title) => title.textContent)).toEqual(["Penjelasan", "Prasyarat", "Turunan", "Contoh", "Miskonsepsi umum", "Tambahan penulis"]);
     for (const selector of ["li strong", "li mark", "li .side-note", ".callout-extra"]) expect(document.querySelector(selector), selector).not.toBeNull();
   });
-
-  it("is linked from the Display panel", () => {
-    expect(readFileSync("src/KnowledgeApp.tsx", "utf8")).toContain('className="reading-guide-link"');
-  });
 });

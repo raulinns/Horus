@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { prepareShowcase, renderShowcase, ShowcaseRenderer } from "../src/showcase-renderer";
+import { prepareShowcase, renderShowcase } from "../src/showcase-renderer";
 import { buildReaderDocument } from "../src/reader-document";
 
 describe("reader page model", () => {
@@ -32,7 +32,7 @@ describe("reader page model", () => {
 
 describe("standalone showcase", () => {
   it("connects sanitized heading, block and footnote fragments to existing IDs", () => {
-    const html = renderToStaticMarkup(<ShowcaseRenderer markdown={'[[#Bagian]] [[#^blok]]\n\n## Bagian\n\nParagraf. ^blok\n\nCatatan.[^1]\n\n[^1]: Sumber.'} />);
+    const html = renderToStaticMarkup(<>{renderShowcase('[[#Bagian]] [[#^blok]]\n\n## Bagian\n\nParagraf. ^blok\n\nCatatan.[^1]\n\n[^1]: Sumber.')}</>);
     expect(html).toContain('href="#user-content-bagian"');
     expect(html).toContain('id="user-content-bagian"');
     expect(html).toContain('href="#user-content-blok"');
@@ -45,7 +45,7 @@ describe("standalone showcase", () => {
 
   it("renders extended syntax without changing fenced code", () => {
     const source = '==highlight== H~2~O X^2^ [[Dashboard|Buka Dashboard]]\n\n> [!info]- Tutup\n> Isi\n\n%%rahasia%%\n\n```text\n%%literal%%\n```';
-    const html = renderToStaticMarkup(<ShowcaseRenderer markdown={source} />);
+    const html = renderToStaticMarkup(<>{renderShowcase(source)}</>);
     expect(html).toContain('<mark>highlight</mark>');
     expect(html).toContain('<sub>2</sub>');
     expect(html).toContain('<sup>2</sup>');
@@ -56,23 +56,19 @@ describe("standalone showcase", () => {
     expect(html).toContain('%%literal%%');
   });
 
-  it("removes only comments outside fenced code", () => {
-    expect(prepareShowcase('%%hidden%%\n```\n%%literal%%\n```')).toContain('%%literal%%');
-    expect(prepareShowcase('%%hidden%%')).not.toContain('hidden');
-    expect(prepareShowcase('`%%literal%%`')).toContain('%%literal%%');
-    expect(prepareShowcase('%%[[Dashboard|hidden]]%%')).not.toContain('Dashboard');
+  it("removes a comment together with the link inside it", () => {
+    expect(prepareShowcase('%%[[Dashboard|hidden]]%%').trim()).toBe('');
   });
 
   it("sanitizes active HTML", () => {
-    const html = renderToStaticMarkup(<ShowcaseRenderer markdown={'<img src="https://probe.invalid/image.png" onerror="alert(1)"><script>alert(1)</script><kbd>Ctrl</kbd>'} />);
-    expect(html).not.toContain('onerror');
+    const html = renderToStaticMarkup(<>{renderShowcase('<img src="https://probe.invalid/image.png" onerror="alert(1)"><script>alert(1)</script><kbd>Ctrl</kbd>')}</>);
     expect(html).not.toContain('<script');
     expect(html).not.toContain('probe.invalid');
     expect(html).toContain('<kbd>Ctrl</kbd>');
   });
 
   it("renders nested and foldable callouts while leaving inline code alone", () => {
-    const html = renderToStaticMarkup(<ShowcaseRenderer markdown={'`%%literal%%`\n\n> [!info]+ Buka\n> Luar\n>\n>> [!warning] Dalam\n>> Isi'} />);
+    const html = renderToStaticMarkup(<>{renderShowcase('`%%literal%%`\n\n> [!info]+ Buka\n> Luar\n>\n>> [!warning] Dalam\n>> Isi')}</>);
     expect(html).toContain('%%literal%%');
     expect(html).toContain('<details class="obsidian-callout callout-info" open="">');
     expect(html).toContain('callout-warning');

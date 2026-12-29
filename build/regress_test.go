@@ -85,6 +85,17 @@ func TestFolderRules(t *testing.T) {
 	}
 }
 
+func TestWorkFoldersInsideAnAssessmentAreSkipped(t *testing.T) {
+	files := map[string]string{courseC: `{"id":"c"}`, "Semester-1/c/UTS/a.md": "x"}
+	for _, dir := range []string{"_draf", ".x", "Praktikum-1", "Tubes-1", "node_modules", "nested/.git"} {
+		files["Semester-1/c/UTS/"+dir+"/b.md"] = "x"
+	}
+	files["Semester-1/c/UTS/nested/c.md"] = "x"
+	if _, notes, _, _ := built(t, files); len(notes) != 1 {
+		t.Errorf("only a.md should be published, got %d notes", len(notes))
+	}
+}
+
 func TestFolderErrorsStopTheBuild(t *testing.T) {
 	cases := map[string]map[string]string{
 		"duplicate folder id":            {"Semester-1/A/folder.json": `{"id":"a"}`, "Semester-1/A/UTS/a.md": "x", "Semester-1/B/folder.json": `{"id":"a"}`, "Semester-1/B/UTS/b.md": "x"},

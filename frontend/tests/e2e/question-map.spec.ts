@@ -156,15 +156,13 @@ test("light and dark themes have no accessibility violations", async ({ page }) 
     await page.goto(`${url}#user-content-jarak-euclidean-dan-1-nn`);
     await page.reload();
     await expect(page.locator(".library-app")).toHaveAttribute("data-theme", theme);
-    // Browsers focus a scrolling table by themselves (tested below), which axe does not know.
+    // Browsers focus a scrolling table by themselves (tested above), which axe does not know.
     // The shared note renderer writes KaTeX headers (`| $x_1$ |`) that axe reads as empty; that is not part of this view.
     const scan = () => new AxeBuilder({ page }).include(".question-map").disableRules(["empty-table-header", "scrollable-region-focusable"]).analyze();
     expect((await scan()).violations).toEqual([]);
-    await page.screenshot({ path: test.info().outputPath(`${theme}.png`) });
     for (const name of ["Filter", "Ringkasan"]) {
       await page.locator(".question-head").getByRole("button", { name }).click();
       expect((await scan()).violations).toEqual([]);
-      await page.screenshot({ path: test.info().outputPath(`${theme}-${name}.png`) });
       await page.keyboard.press("Escape");
     }
   }

@@ -5,7 +5,7 @@ import { createNoteIndex, findBlocks } from "../src/note-search";
 import { blockText, landOnBlock, mathText } from "../src/search-landing";
 
 describe("fuzzy search", () => {
-  const index = createIndex(["Clustering membagi data menjadi kelompok.", "Entropy dengan missing value dibiarkan.", "Nilai yang hilang diisi modus.", "Pohon keputusan memakai information gain.", "Missing data berbeda dari value kosong."].map((text) => ({ text })));
+  const index = createIndex(["Clustering membagi data menjadi kelompok.", "Entropy dengan missing value dibiarkan saja karena nilai kosong itu masih dapat dihitung sebagai satu kategori tersendiri.", "Nilai yang hilang diisi modus.", "Pohon keputusan memakai information gain.", "Missing data berbeda dari value kosong."].map((text) => ({ text })));
   const first = (query: string) => search(index, query)[0]?.block.text ?? "";
   it("matches typos, swaps and prefixes", () => {
     for (const query of ["clustering", "clustring", "clsutering", "clust", "CLUSTERING"]) expect(first(query), query).toMatch(/^Clustering/);
@@ -16,7 +16,7 @@ describe("fuzzy search", () => {
     expect(search(index, "missing pohon")).toHaveLength(0);
   });
   it("needs an exact start for short words and finds nothing for noise", () => {
-    expect(search(index, "xq")).toHaveLength(0);
+    for (const query of ["ai", "dri"]) expect(search(index, query), query).toHaveLength(0); // one typo, or inside a word
     expect(search(index, "zzzzzz")).toHaveLength(0);
     expect(distance("gain", "gian", 1)).toBe(1);
   });

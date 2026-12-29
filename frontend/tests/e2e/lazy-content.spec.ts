@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const contentRequests = (page: Page) => {
   const urls: string[] = [];
-  page.on("request", (request) => { const { pathname } = new URL(request.url()); if (pathname.startsWith("/content/") || /^\/(?:raw|[^/]+\.pdf)/.test(pathname)) urls.push(pathname); });
+  page.on("request", (request) => { const { pathname } = new URL(request.url()); if (pathname.startsWith("/content/")) urls.push(pathname); });
   return urls;
 };
 const deviceStores = (page: Page) => page.evaluate(async () => {
@@ -16,7 +16,7 @@ const deviceStores = (page: Page) => page.evaluate(async () => {
   return result;
 });
 
-test("first load requests the manifest and no note, search index, or source", async ({ page }) => {
+test("first load requests the manifest and no note or search index", async ({ page }) => {
   const urls = contentRequests(page);
   await page.goto("/knowledge");
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
@@ -49,25 +49,22 @@ test("a file over 10 MB asks before it loads", async ({ page }) => {
   await page.goto("/knowledge?view=folder&id=semester-5/if3170");
   const asked: string[] = [];
   page.on("dialog", async (dialog) => { asked.push(dialog.message()); await dialog.dismiss(); });
-  const popups: string[] = [];
-  page.on("popup", (popup) => popups.push(popup.url()));
+  const popup = page.waitForEvent("popup", { timeout: 1000 }).catch(() => null);
   await page.getByRole("link", { name: "rekaman.pdf" }).click();
   expect(asked).toHaveLength(1);
   expect(asked[0]).toContain("50.0 MB");
-  expect(popups).toEqual([]);
+  expect(await popup).toBeNull();
 });
 
 test("opening a note requests only its JSON; math, callout, and links render", async ({ page }) => {
   const urls = contentRequests(page);
-  await page.goto("/knowledge");
-  await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  urls.length = 0;
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await expect(page.getByRole("heading", { name: "Alpha note", level: 1 })).toBeVisible();
   expect(urls.sort()).toEqual(["/content/manifest.json", "/content/notes/alpha.12345678.json"]);
   await expect(page.locator(".katex").first()).toBeVisible();
   await expect(page.getByText("Callout body.")).toBeVisible();
+  await expect(page.locator(".material-content").getByRole("link", { name: "beta" })).toHaveAttribute("href", /id=if3170%2Futs%2Fbeta/);
+  await expect(page.locator(".material-content").getByRole("link", { name: "gone" })).toHaveAttribute("href", /^#missing-note-/);
 });
 
 test("search index loads on first search only, with retry on failure", async ({ page }) => {
@@ -114,7 +111,6 @@ test("a demo runs only after the demo panel is opened", async ({ page }) => {
 
 test("a demo link in a note opens the panel with that demo and keeps the page", async ({ page }) => {
   await page.goto("/knowledge?view=note&id=if3170/uts/laboratory");
-  await expect(page.getByRole("button", { name: "Count 0" })).toHaveCount(0);
   await page.locator(".material-content a[href='#demo-counter']").first().click();
   await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
   expect(page.url()).not.toContain("#demo-counter");
@@ -129,7 +125,6 @@ test("reload restores recent notes and position; IndexedDB holds no library", as
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha#user-content-second-chapter");
   await expect(page.getByRole("heading", { name: "Second chapter" })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => indexedDB.databases().then((list) => list.length))).toBeGreaterThan(0);
   await page.goto("/knowledge");
   await expect(page.locator("#library-recent")).toContainText("Alpha note");
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");

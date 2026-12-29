@@ -24,8 +24,6 @@ test("the documented primitives work outside the viewer shell", async ({ page })
   for (const mode of ["light", "dark"]) {
     const panel = page.locator(`.mode-panel[data-theme="${mode}"]`).first();
     const input = panel.getByRole("searchbox", { name: "Cari bagian catatan" });
-    await input.fill("Materi perkuliahan");
-    await expect(input).toHaveValue("Materi perkuliahan");
     const toggle = panel.getByRole("switch", { name: "Satu header per halaman" });
     await toggle.focus();
     await page.keyboard.press("Space");

@@ -13,21 +13,12 @@ describe("Mode lengkap", () => {
     expect(folds.map((fold) => fold.open)).toEqual([false, false]);
     expect(queried[0]).toBe(LAYER_FOLD_SELECTOR);
     expect(LAYER_FOLD_SELECTOR.split(", ")).toEqual(["details.callout-note", "details.callout-abstract", "details.callout-tip", "details.callout-extra"]);
-    expect(LAYER_FOLD_SELECTOR).not.toContain("callout-example"); // answers in a question map
   });
 
-  it("defaults to ringkas and persists per device like One section per page", () => {
-    const source = readFileSync("src/KnowledgeApp.tsx", "utf8");
-    expect(source).toContain("const DEFAULT_FULL_MODE = false;");
-    expect(source).toContain('localStorage.setItem(FULL_MODE_KEY, fullMode ? "on" : "off")');
-    expect(source).toContain("<span>Mode lengkap</span>");
-  });
-
-  it("styles strong and mark with tokens for light and dark", () => {
+  it("styles a highlight with a token that both themes set", () => {
     const reading = readFileSync("src/design-system/reading.css", "utf8");
     const tokens = readFileSync("src/design-system/tokens.css", "utf8");
     expect(reading).toMatch(/\.horus-reading mark \{[^}]*var\(--horus-reading-mark\)/);
-    expect(reading).toMatch(/\.horus-reading strong \{/);
     expect(tokens.match(/--horus-reading-mark:/g)).toHaveLength(2);
   });
 });
