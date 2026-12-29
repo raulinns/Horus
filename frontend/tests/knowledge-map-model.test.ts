@@ -31,6 +31,24 @@ test("transitive reduction removes only implied edges", () => {
   expect(reduceEdges(edges)).toEqual([{ from: "a", to: "b" }, { from: "b", to: "c" }]);
 });
 
+/** Courses named by one letter, each with one topic per relation, so any course graph can be built. */
+function courseGraph(pairs: string[]): KnowledgeMapData {
+  const ids = [...new Set(pairs.join(""))].sort();
+  return {
+    domains: [{ id: "d", label: "Ranah" }],
+    courses: ids.map((id) => ({ id, label: id, semester: 0, domain: "d", topics: pairs.map((p) => ({ id: p, label: p, phase: null, phaseSource: "unknown", concepts: [{ id: "k", label: "K" }], notes: [] })) })),
+    relations: pairs.map((p) => ({ from: `${p[0]}/${p}.k`, to: `${p[1]}/${p}.k`, text: p })),
+  };
+}
+
+test("a cycle of three courses keeps the outside prerequisite and stays acyclic", () => {
+  const m = buildModel(courseGraph(["ab", "bc", "ca", "xa", "xb", "xc"]));
+  const drawn = reduceEdges(m.courseEdges).map((e) => e.from + e.to).sort();
+  expect(m.courseEdges.map((e) => e.from + e.to).sort()).toEqual(["ab", "bc", "xa", "xb", "xc"]);
+  expect(drawn).toEqual(["ab", "bc", "xa"]);
+  expect(m.courseEdgesAll).toHaveLength(6); // the detail panel still shows both directions
+});
+
 test("layered layout puts prerequisites above and keeps slots apart", () => {
   const boxes = ["a", "b", "c", "d"].map((id, order) => ({ id, width: 100, height: 40, labelHeight: 20, order }));
   const pos = layeredPositions(boxes, [{ from: "a", to: "c" }, { from: "b", to: "c" }, { from: "c", to: "d" }], "td");

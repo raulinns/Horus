@@ -22,9 +22,9 @@ export interface KmModel {
   inRel: Record<string, KmRelation[]>;
   outRel: Record<string, KmRelation[]>;
   topicEdges: KmEdge[];
-  /** Course edges drawn on the map: one direction per pair (see buildModel). */
+  /** Course edges drawn on the map, without the arrows that close a cycle (see buildModel). */
   courseEdges: KmEdge[];
-  /** Every course edge, including the second direction of two same-semester courses. */
+  /** Every course edge, including those that close a cycle. */
   courseEdgesAll: KmEdge[];
   rank: Record<string, number>;
 }
@@ -70,20 +70,20 @@ export function buildModel(data: KnowledgeMapData): KmModel {
   const order = Object.values(courses).sort((a, b) => (a.semester || 99) - (b.semester || 99) || a.id.localeCompare(b.id));
   const rank = Object.fromEntries(order.map((c, i) => [c.id, i]));
   const courseEdgesAll = aggregate(relations, courseOf);
-  // Two courses of one semester can depend on each other through different topics. The map draws only the
-  // direction that follows semester and course order, so the layered layout stays acyclic.
-  const pairs = new Set(courseEdgesAll.map((e) => `${e.from}\u0000${e.to}`));
-  const courseEdges = courseEdgesAll.filter((e) => !pairs.has(`${e.to}\u0000${e.from}`) || rank[e.from]! < rank[e.to]!);
+  // Courses can depend on each other through different topics, directly or through a longer cycle. The map drops
+  // the arrows of a cycle that go against semester and course order (the rule of build_map.py), so it stays acyclic.
+  const reaches = reachability(courseEdgesAll);
+  const courseEdges = courseEdgesAll.filter((e) => rank[e.from]! < rank[e.to]! || !reaches(e.to, e.from));
   const domains = Object.fromEntries(data.domains.map((d) => [d.id, d.label]));
   return { domains, courses, topics, concepts, relations, inRel, outRel, topicEdges: aggregate(relations, topicOf), courseEdges, courseEdgesAll, rank };
 }
 
-/** Transitive reduction: drop A → C when a path A → … → C exists among the given edges. */
-export function reduceEdges<T extends { from: string; to: string }>(edges: T[]): T[] {
+/** Test for a path from → … → to. With `indirect`, the edge from → to itself does not count. */
+function reachability(edges: { from: string; to: string }[]) {
   const adj = new Map<string, string[]>();
   for (const e of edges) (adj.get(e.from) ?? adj.set(e.from, []).get(e.from)!).push(e.to);
-  const reaches = (from: string, to: string) => {
-    const seen = new Set<string>(), stack = (adj.get(from) ?? []).filter((x) => x !== to);
+  return (from: string, to: string, indirect = false) => {
+    const seen = new Set<string>(), stack = (adj.get(from) ?? []).filter((x) => !indirect || x !== to);
     while (stack.length) {
       const k = stack.pop()!;
       if (k === to) return true;
@@ -92,7 +92,12 @@ export function reduceEdges<T extends { from: string; to: string }>(edges: T[]):
     }
     return false;
   };
-  return edges.filter((e) => !reaches(e.from, e.to));
+}
+
+/** Transitive reduction of acyclic edges: drop A → C when a path A → … → C exists among the given edges. */
+export function reduceEdges<T extends { from: string; to: string }>(edges: T[]): T[] {
+  const reaches = reachability(edges);
+  return edges.filter((e) => !reaches(e.from, e.to, true));
 }
 
 /** Concepts reachable through relations: "in" = every prerequisite, "out" = every dependent. */
