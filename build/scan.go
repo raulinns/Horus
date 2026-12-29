@@ -13,7 +13,6 @@ import (
 	"time"
 )
 
-var assessments = map[string]string{"uts": "UTS", "uas": "UAS", "praktikum": "Praktikum", "tugas-besar": "Tugas-Besar", "others": "Others"}
 var assessmentOrder = []string{"UTS", "UAS", "Praktikum", "Tugas-Besar", "Others"}
 var ignoredDirs = map[string]bool{"node_modules": true, "__pycache__": true, "target": true, "dist": true, "build": true, "Tubes": true, "Tugas-Kecil": true, "PR": true, "project": true, "work": true}
 var latexTemp = regexp.MustCompile(`(?i)\.(aux|log|out|toc|fls|fdb_latexmk|synctex\.gz|bbl|blg)$`)
@@ -129,7 +128,7 @@ func (s *scanner) scan() []*FolderNode {
 	for _, top := range tops {
 		var dir string
 		for _, e := range s.entries(s.root) {
-			if e.IsDir() && e.Type()&fs.ModeSymlink == 0 && pathSlug(e.Name()) == top.ID {
+			if e.IsDir() && pathSlug(e.Name()) == top.ID {
 				dir = filepath.Join(s.root, e.Name())
 			}
 		}
@@ -137,12 +136,12 @@ func (s *scanner) scan() []*FolderNode {
 			continue
 		}
 		if top.Kind == "extracurricular" {
-			s.topic(top, dir, top.ID, "")
+			s.topic(top, dir, "")
 			continue
 		}
 		for _, e := range s.entries(dir) {
 			abs := filepath.Join(dir, e.Name())
-			if !e.IsDir() || e.Type()&fs.ModeSymlink != 0 || skipDir(abs, e.Name()) {
+			if !e.IsDir() || skipDir(abs, e.Name()) {
 				continue
 			}
 			if course := s.course(top, abs, &shortcuts); course != nil {
@@ -199,7 +198,7 @@ func (s *scanner) course(semester *FolderNode, dir string, shortcuts *[]shortcut
 	for _, name := range assessmentOrder {
 		adir := ""
 		for _, e := range s.entries(dir) {
-			if e.IsDir() && e.Type()&fs.ModeSymlink == 0 && assessments[strings.ToLower(e.Name())] == name {
+			if e.IsDir() && strings.EqualFold(e.Name(), name) {
 				adir = filepath.Join(dir, e.Name())
 			}
 		}
@@ -236,18 +235,17 @@ func (s *scanner) assessment(course *FolderNode, f folderJSON, name, dir string)
 		}
 	}
 	node := &FolderNode{ID: course.ID + "/" + pathSlug(name), Name: name, Kind: "assessment", Children: []*FolderNode{}}
-	courseID := strings.TrimPrefix(course.ID, strings.SplitN(course.ID, "/", 2)[0]+"/")
 	order := s.order(notesDir, dir)
 	var found []*scanNote
 	s.walk(notesDir, func(abs string, e fs.DirEntry) {
 		lower := strings.ToLower(e.Name())
 		switch {
 		case strings.HasSuffix(lower, ".md"):
-			note := s.noteFile(abs, filepath.ToSlash(mustRel(notesDir, abs)), courseID+"/"+pathSlug(name), node.ID, courseID)
-			note.base, note.demoScope = notesDir, courseID
+			note := s.noteFile(abs, filepath.ToSlash(mustRel(notesDir, abs)), f.ID+"/"+pathSlug(name), node.ID, f.ID)
+			note.base, note.demoScope = notesDir, f.ID
 			found = append(found, note)
 		case strings.HasSuffix(lower, ".js") && strings.Contains(filepath.ToSlash(abs), "/demos/"):
-			s.demos = append(s.demos, demoFile{scope: courseID, stem: strings.TrimSuffix(e.Name(), filepath.Ext(e.Name())), path: abs})
+			s.demos = append(s.demos, demoFile{scope: f.ID, stem: strings.TrimSuffix(e.Name(), filepath.Ext(e.Name())), path: abs})
 		}
 	})
 	sortByOrder(found, order)
@@ -291,10 +289,10 @@ func sortByOrder(notes []*scanNote, rank map[string]int) {
 }
 
 // topic reads one Extracurricular folder. demoScope is the id of the nearest Topic above it, "" at the top.
-func (s *scanner) topic(node *FolderNode, dir, id, demoScope string) {
-	root := id == "extracurricular"
+func (s *scanner) topic(node *FolderNode, dir, demoScope string) {
+	root := node.ID == "extracurricular"
 	if _, ok := s.readFolderJSON(dir); ok || demoScope == "" {
-		demoScope = id
+		demoScope = node.ID
 	}
 	var found []*scanNote
 	// A materials folder belongs to the Topic above it: its notes name images relative to that Topic.
@@ -317,17 +315,17 @@ func (s *scanner) topic(node *FolderNode, dir, id, demoScope string) {
 			if hidden(f) {
 				continue
 			}
-			child := &FolderNode{ID: id + "/" + pathSlug(e.Name()), Name: strings.ReplaceAll(e.Name(), "-", " "), Kind: "topic", Children: []*FolderNode{}}
+			child := &FolderNode{ID: node.ID + "/" + pathSlug(e.Name()), Name: strings.ReplaceAll(e.Name(), "-", " "), Kind: "topic", Children: []*FolderNode{}}
 			if f.Name != "" {
 				child.Name = f.Name
 			}
-			s.topic(child, abs, child.ID, demoScope)
+			s.topic(child, abs, demoScope)
 			if child.NoteCount > 0 {
 				node.Children = append(node.Children, child)
 				node.NoteCount += child.NoteCount
 			}
 		} else if strings.HasSuffix(strings.ToLower(e.Name()), ".md") {
-			note := s.noteFile(abs, e.Name(), id, id, "")
+			note := s.noteFile(abs, e.Name(), node.ID, node.ID, "")
 			note.base, note.demoScope = base, demoScope
 			found = append(found, note)
 		} else if strings.HasSuffix(strings.ToLower(e.Name()), ".js") && strings.Contains(filepath.ToSlash(abs), "/demos/") {

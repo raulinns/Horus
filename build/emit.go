@@ -15,6 +15,8 @@ import (
 	"strings"
 )
 
+const maxAsset = 512 * 1024 // largest image that is copied into the output, in bytes
+
 var outputDirs = []string{"notes", "demos", "assets"}
 
 var demoTitleRe = regexp.MustCompile("title\\s*:\\s*(?:\"([^\"]+)\"|'([^']+)'|`([^`]+)`)")
@@ -128,7 +130,10 @@ func prune(o options) error {
 	return nil
 }
 
-type builtDemo struct{ id, title, url, path string }
+type builtDemo struct {
+	NoteDemo
+	path string
+}
 
 func copyDemos(s *scanner, o options) (map[string]builtDemo, error) {
 	built := map[string]builtDemo{}
@@ -151,7 +156,7 @@ func copyDemos(s *scanner, o options) (map[string]builtDemo, error) {
 		if m := demoTitleRe.FindSubmatch(raw); m != nil {
 			title = string(m[1]) + string(m[2]) + string(m[3])
 		}
-		built[key] = builtDemo{id: "demo-" + pathSlug(d.stem), title: title, url: o.base + "/" + file, path: d.path}
+		built[key] = builtDemo{NoteDemo{ID: "demo-" + pathSlug(d.stem), Title: title, URL: o.base + "/" + file}, d.path}
 	}
 	return built, nil
 }
@@ -186,13 +191,12 @@ func resolve(s *scanner, o options, demos map[string]builtDemo) error {
 					s.warn("%s: broken demo link %q", s.rel(n.abs), ref.Target)
 					continue
 				}
-				n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, Demo: d.id})
-				if demo := (NoteDemo{ID: d.id, Title: d.title, URL: d.url}); !slices.Contains(n.data.Demos, demo) {
-					n.data.Demos = append(n.data.Demos, demo)
+				n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, Demo: d.ID})
+				if !slices.Contains(n.data.Demos, d.NoteDemo) {
+					n.data.Demos = append(n.data.Demos, d.NoteDemo)
 				}
 				continue
 			}
-			link := NoteLink{Target: ref.Target, Missing: true}
 			var same, other []candidate
 			seenID := map[string]bool{}
 			matches := byKey[strings.ToLower(decode(ref.Target))] // a title may hold a slash
@@ -210,20 +214,19 @@ func resolve(s *scanner, o options, demos map[string]builtDemo) error {
 					other = append(other, c)
 				}
 			}
-			pick := append(same, other...)
-			if len(same) > 0 {
-				pick = same
+			pick := same
+			if len(pick) == 0 {
+				pick = other
 			}
-			if len(pick) > 0 {
-				link = NoteLink{Target: ref.Target, ID: pick[0].id}
-				if len(pick) > 1 {
-					s.warn("%s: link %q matches %d notes; using %s", s.rel(n.abs), ref.Target, len(pick), pick[0].id)
-				}
-			}
-			if link.Missing {
+			if len(pick) == 0 {
 				s.warn("%s: broken link %q", s.rel(n.abs), ref.Target)
+				n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, Missing: true})
+				continue
 			}
-			n.data.Links = append(n.data.Links, link)
+			if len(pick) > 1 {
+				s.warn("%s: link %q matches %d notes; using %s", s.rel(n.abs), ref.Target, len(pick), pick[0].id)
+			}
+			n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, ID: pick[0].id})
 		}
 	}
 	return nil
@@ -254,8 +257,8 @@ func assetFor(s *scanner, o options, n *scanNote, target string) error {
 		s.warn("%s: image %q not found", s.rel(n.abs), target)
 		return nil
 	}
-	if info.Size() > o.maxAsset {
-		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q is larger than %d kB and was not published.", target, o.maxAsset/1024))
+	if info.Size() > maxAsset {
+		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q is larger than %d kB and was not published.", target, maxAsset/1024))
 		s.warn("%s: image %q is %d bytes; not copied", s.rel(n.abs), target, info.Size())
 		return nil
 	}

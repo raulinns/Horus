@@ -124,11 +124,7 @@ func writeKnowledgeMap(s *scanner, o options) error {
 	}
 	byPath := map[string]*scanNote{}
 	for _, n := range s.notes {
-		rel, err := filepath.Rel(s.root, n.abs)
-		if err != nil {
-			continue
-		}
-		byPath[strings.TrimSuffix(filepath.ToSlash(rel), filepath.Ext(rel))] = n
+		byPath[strings.TrimSuffix(n.entry.Path, filepath.Ext(n.entry.Path))] = n
 	}
 	out := KnowledgeMap{Domains: src.Domains, Relations: src.Relations, Roles: src.Roles, Courses: []KnowledgeMapCourse{}}
 	if out.Domains == nil {
