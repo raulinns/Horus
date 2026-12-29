@@ -5,7 +5,9 @@ const base = (import.meta.env.VITE_CONTENT_BASE as string | undefined) ?? "/cont
 export const LARGE_SOURCE_BYTES = 10 * 1024 * 1024;
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${base}/${path}`);
+  let response = await fetch(`${base}/${path}`);
+  // Vercel sends the one-year cache header of hashed files with a 404 too, so the browser may repeat an old 404.
+  if (response.status === 404) response = await fetch(`${base}/${path}`, { cache: "reload" });
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response.json() as Promise<T>;
 }
