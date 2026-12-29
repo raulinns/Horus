@@ -1,5 +1,6 @@
 # Architecture (prototype history)
 
+This document records the first prototype. The package format v1, its importer, its fixtures, and the authoring contracts, templates and checkers that it names are deleted from Horus and from the learning-workflow skill; only their Git history remains. The current design is in `docs/go-build.md`, `docs/content-format.md` and `docs/design-system.md`.
 
 ---
 
@@ -22,7 +23,7 @@ Demos require **Jalankan demo**. Leaving their Header page (or Materi/Sumber vie
 
 Only the exact pinned template demo is allowed to execute. The iframe sandbox and CSP are not a general network isolation boundary: iframe self-navigation has been independently reproduced. Other demo bytes are withheld. SVGs are restricted and displayed in image context; inherited SVG theme tokens are not yet supported.
 
-Read `PROJECT_LOG.md` and `PROJECT_STATE.json` for the recorded review findings, failures, evidence, and outstanding limitations. Do not use the prototype for arbitrary untrusted content or interpret it as a production security or learning-effectiveness claim.
+Read `PROJECT_LOG.md` for the recorded review findings, failures, evidence, and outstanding limitations. Do not use the prototype for arbitrary untrusted content or interpret it as a production security or learning-effectiveness claim.
 
 
 ---
