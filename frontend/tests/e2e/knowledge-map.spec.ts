@@ -1,6 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const topic = (id: string, label: string) => ({ id, label, phase: null, phaseSource: "unknown", concepts: [{ id: "a", label: `${label} satu` }, { id: "b", label: `${label} dua` }], notes: [] });
+const topic = (id: string, label: string) => ({ id, label, phase: null, phaseSource: "unknown", concepts: [{ id: "a", label: `${label} satu` }, { id: "b", label: `${label} dua` }], notes: id === "proses" ? [{ id: "n/proses", title: "Proses" }] : id === "respons" ? [{ id: "n/respons", title: "Respons", outline: true }] : [] });
 const map = {
   domains: [{ id: "sistem", label: "Sistem" }],
   courses: [
@@ -13,6 +14,7 @@ const map = {
     { from: "jaringan/lapisan.a", to: "keamanan/siem.a", text: "log berasal dari protokol" },
     { from: "keamanan/siem.a", to: "keamanan/respons.a", text: "peringatan memulai respons" },
   ],
+  roles: [{ id: "soc", label: "SOC Analyst", topics: ["keamanan/respons"] }],
 };
 async function openMap(page: Page, data: object = map) {
   await page.route("**/content/knowledge-map.json", (route) => route.fulfill({ json: data }));
@@ -69,4 +71,39 @@ test("the map does not undo a zoom that the user makes while the layout settles"
   const mine = (await zoomOf(page)).k;
   await page.waitForTimeout(9000);
   expect((await zoomOf(page)).k).toBeCloseTo(mine, 3);
+});
+
+test("a role shows its targets and prerequisites in learning order", async ({ page }) => {
+  await openMap(page);
+  await page.getByLabel("Role").selectOption("SOC Analyst");
+  const panel = page.getByRole("complementary", { name: "Learning path: SOC Analyst" });
+  await expect(panel.locator("li > button")).toHaveText(["Proses", "Lapisan Protokol", "SIEM", "Respons Insiden"]);
+  await expect(panel).toContainText("4 topics in learning order. 1 has finished notes.");
+  await expect(panel.locator("li").first().getByRole("link", { name: "Read note: Proses" })).toHaveAttribute("href", /id=n%2Fproses/);
+  await expect(panel.locator("li").nth(1)).toContainText("No notes yet");
+  await expect(panel.locator("li").last()).toContainText("Target");
+  await expect(panel.locator("li").last()).toContainText("Outline only");
+  await panel.getByRole("button", { name: "SIEM" }).click();
+  await expect(page.getByRole("complementary", { name: "SIEM" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to SOC Analyst" }).click();
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Close learning path" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByLabel("Role")).toHaveValue("");
+  await expect(page.locator(".km-course")).toHaveCount(2); // the course filter is back
+});
+
+test("a map without roles has no role selector", async ({ page }) => {
+  await openMap(page, { ...map, roles: undefined });
+  await expect(page.getByLabel("Role")).toHaveCount(0);
+});
+
+test("the learning path has no accessibility violations in both themes", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.addInitScript((value) => localStorage.setItem("horus-theme", value), theme);
+    await openMap(page);
+    await page.getByLabel("Role").selectOption("SOC Analyst");
+    await expect(page.locator(".km-path")).toBeVisible();
+    expect((await new AxeBuilder({ page }).include(".km-card").analyze()).violations.map(({ id, nodes }) => [id, nodes[0]!.html])).toEqual([]);
+  }
 });

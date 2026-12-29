@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import ForceGraph from "force-graph";
 import { ArrowsIn, ArrowsOut, GearSix, X } from "@phosphor-icons/react";
 import { Button, Disclosure, Switch, TextInput } from "./design-system";
-import { buildModel, closure, courseOf, DOMAIN_COLORS, layeredPositions, reduceEdges, topicOf, wrapLabel, type KmCourse, type KmEdge, type KmLevel, type KmModel, type KmTopic, type KnowledgeMapData } from "./knowledge-map-model";
+import { buildModel, closure, courseOf, DOMAIN_COLORS, layeredPositions, learningPath, reduceEdges, topicOf, wrapLabel, type KmCourse, type KmEdge, type KmLevel, type KmModel, type KmTopic, type KnowledgeMapData } from "./knowledge-map-model";
 import "./knowledge-map.css";
 
 type Ref = KmCourse | KmTopic;
@@ -57,6 +57,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
   const setSettings = (patch: Partial<Settings>) => setSettingsState((current) => { const next = { ...current, ...patch }; try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ } return next; });
   const [level, setLevel] = useState<KmLevel>("course");
   const [course, setCourse] = useState("");
+  const [roleId, setRoleId] = useState("");
   const [query, setQuery] = useState("");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
@@ -65,20 +66,22 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
   const [full, setFull] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null), canvasRef = useRef<HTMLDivElement>(null);
   const graph = useRef<ForceGraph<GNode, GLink> | null>(null);
-  const live = useRef({ hover: null as string | null, selected: null as string | null, marked: null as Set<string> | null, level, settings, dark: false, colors: {} as Record<string, string>, nodes: [] as GNode[], neighbors: new Map<string, Set<string>>(), anchors: new Map<string, [number, number]>() });
-  const layout = settings.layout[level];
-  live.current.settings = settings;
+  const role = data.roles?.find((item) => item.id === roleId);
+  const path = useMemo(() => role && learningPath(model, role.topics), [model, role]);
+  const live = useRef({ hover: null as string | null, selected: null as string | null, marked: null as Set<string> | null, level, layout: "layered" as Layout, settings, dark: false, colors: {} as Record<string, string>, nodes: [] as GNode[], neighbors: new Map<string, Set<string>>(), anchors: new Map<string, [number, number]>() });
+  const layout = path ? "layered" : settings.layout[level]; // a learning path reads from top to bottom
+  live.current.settings = settings; live.current.layout = layout;
   const needFit = useRef(false), fitRef = useRef<(ms?: number) => void>(() => {});
 
-  const graphData = useMemo(() => buildGraph(model, { level, course, query, hidden, settings }), [model, level, course, query, hidden, settings.direct, settings.orphans, settings.external, settings.withNotes, settings.colorBy]);
+  const graphData = useMemo(() => buildGraph(model, { level, course, path, query, hidden, settings }), [model, level, course, path, query, hidden, settings.direct, settings.orphans, settings.external, settings.withNotes, settings.colorBy]);
   const groups = useMemo(() => {
     const seen = new Map<string, { key: string; label: string; count: number }>();
-    for (const n of buildGraph(model, { level, course, query: "", hidden: new Set(), settings }).nodes) {
+    for (const n of buildGraph(model, { level, course, path, query: "", hidden: new Set(), settings }).nodes) {
       const g = groupOf(n.ref, settings.colorBy, model);
       seen.set(g.key, { ...g, count: (seen.get(g.key)?.count ?? 0) + 1 });
     }
     return [...seen.values()];
-  }, [model, level, course, settings.colorBy, settings.external, settings.withNotes, settings.direct, settings.orphans]);
+  }, [model, level, course, path, settings.colorBy, settings.external, settings.withNotes, settings.direct, settings.orphans]);
 
   // Create the canvas once; the accessors read the latest state through `live`.
   useEffect(() => {
@@ -113,7 +116,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
         // Group backgrounds: a soft radial wash behind each colour group, like the reference graph view.
         const s = live.current;
         // In the layered layout a group spreads over many layers, so its wash would only blur the map.
-        if (!s.settings.backgrounds || s.settings.layout[s.level] !== "free") return;
+        if (!s.settings.backgrounds || s.layout !== "free") return;
         const byGroup = new Map<string, GNode[]>();
         for (const n of s.nodes) if (n.x !== undefined && !n.ghost) (byGroup.get(n.group) ?? byGroup.set(n.group, []).get(n.group)!).push(n);
         for (const [key, ns] of byGroup) {
@@ -237,7 +240,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
         const labelHeight = n.lines.length * size * 1.2;
         return { id: n.id, width: Math.max(...n.lines.map((l) => l.length)) * size * 0.56, height: 8 + labelHeight, labelHeight, order };
       });
-      const pos = layeredPositions(boxes, graphData.links.map((l) => ({ from: endId(l.source), to: endId(l.target) })), level === "course" ? "td" : "lr", { x: 14, y: 30 });
+      const pos = layeredPositions(boxes, graphData.links.map((l) => ({ from: endId(l.source), to: endId(l.target) })), level === "course" || path ? "td" : "lr", { x: 14, y: 30 });
       for (const n of graphData.nodes) { const p = pos.get(n.id)!; n.fx = n.x = p.x; n.fy = n.y = p.y; }
     } else for (const n of graphData.nodes) { delete n.fx; delete n.fy; }
     g.graphData(graphData);
@@ -248,7 +251,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
     return () => window.clearTimeout(early);
   }, [graphData, layout]);
 
-  useEffect(() => { const t = window.setTimeout(() => fit(300), 60); return () => window.clearTimeout(t); }, [full, !!selected]);
+  useEffect(() => { const t = window.setTimeout(() => fit(300), 60); return () => window.clearTimeout(t); }, [full, !!selected || !!path && !panel]);
   useEffect(() => { if (!full) return; const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, [full]);
 
   function fit(ms = 600) {
@@ -271,6 +274,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
   fitRef.current = fit;
   function open(id: string) {
     if (model.concepts[id]) id = topicOf(id);
+    if (path && !path.includes(id)) setRoleId(""); // the map of the role does not hold this topic
     if (model.topics[id]) {
       if (level !== "topic") setLevel("topic");
       if (course && model.topics[id]!.course !== course && !graphData.nodes.some((n) => n.id === id)) setCourse(model.topics[id]!.course);
@@ -284,7 +288,8 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
     const ids = new Set([...own, ...reach].map(node));
     setMarked({ ids, label: dir === "in" ? `Prerequisites of ${target.label}` : `Built on ${target.label}` });
   }
-  function switchLevel(next: KmLevel) { setLevel(next); setSelected(null); setMarked(null); setHidden(new Set()); }
+  function chooseRole(id: string) { setRoleId(id); setSelected(null); setMarked(null); setQuery(""); setHidden(new Set()); setCourse(""); setPanel(null); if (id) setLevel("topic"); }
+  function switchLevel(next: KmLevel) { setRoleId(""); setLevel(next); setSelected(null); setMarked(null); setHidden(new Set()); }
 
   const sel: Ref | undefined = selected ? ((model.topics[selected] as KmTopic | undefined) ?? model.courses[selected]) : undefined;
   const courseList = Object.values(model.courses).sort((a, b) => model.rank[a.id]! - model.rank[b.id]!);
@@ -295,7 +300,8 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
         <button type="button" aria-pressed={level === "course"} onClick={() => switchLevel("course")}>Courses</button>
         <button type="button" aria-pressed={level === "topic"} onClick={() => switchLevel("topic")}>Topics</button>
       </div>
-      {level === "topic" && <label className="km-course"><span className="km-sr">Course</span><select value={course} onChange={(e) => { setCourse(e.target.value); setSelected(null); setMarked(null); }}><option value="">All courses</option>{courseList.map((c) => <option key={c.id} value={c.id}>{courseName(c)}</option>)}</select></label>}
+      {!!data.roles?.length && <label className="km-course"><span className="km-sr">Role</span><select value={roleId} onChange={(e) => chooseRole(e.target.value)}><option value="">Role: any</option>{data.roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}
+      {level === "topic" && !path && <label className="km-course"><span className="km-sr">Course</span><select value={course} onChange={(e) => { setCourse(e.target.value); setSelected(null); setMarked(null); }}><option value="">All courses</option>{courseList.map((c) => <option key={c.id} value={c.id}>{courseName(c)}</option>)}</select></label>}
       {marked && <span className="km-marked" role="status">{marked.label}<button type="button" onClick={() => setMarked(null)} aria-label="Clear highlight"><X aria-hidden /></button></span>}
       <span className="km-spacer" />
       <Button className="km-icon" aria-pressed={panel === "settings"} aria-label="Graph settings" onClick={() => { setPanel(panel === "settings" ? null : "settings"); setSelected(null); }}><GearSix aria-hidden /></Button>
@@ -318,7 +324,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
         <Toggle label="Group backgrounds" checked={settings.backgrounds && layout === "free"} disabled={layout !== "free"} onChange={(v) => setSettings({ backgrounds: v })} />
       </Disclosure>
       <Disclosure summary="Display">
-        <label className="km-row"><span>Layout</span><select value={layout} onChange={(e) => setSettings({ layout: { ...settings.layout, [level]: e.target.value as Layout } })}><option value="layered">Layered</option><option value="free">Free</option></select></label>
+        <label className="km-row"><span>Layout</span><select value={layout} disabled={!!path} onChange={(e) => setSettings({ layout: { ...settings.layout, [level]: e.target.value as Layout } })}><option value="layered">Layered</option><option value="free">Free</option></select></label>
         <Toggle label="Direct links only" checked={settings.direct} onChange={(v) => setSettings({ direct: v })} />
         <Toggle label="Arrows" checked={settings.arrows} onChange={(v) => setSettings({ arrows: v })} />
         <Slider label="Text fade threshold" min={0} max={12} step={0.5} value={settings.textFade} onChange={(v) => setSettings({ textFade: v })} />
@@ -336,11 +342,16 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       </Disclosure>
       <Button variant="page" onClick={() => { setSettingsState(DEFAULTS); try { localStorage.removeItem(SETTINGS_KEY); } catch { /* storage unavailable */ } setHidden(new Set()); setQuery(""); }}>Restore defaults</Button>
     </aside>}
+    {role && path && !sel && !panel && <aside className="km-detail" aria-label={`Learning path: ${role.label}`}>
+      <Button className="km-icon km-close" onClick={() => chooseRole("")} aria-label="Close learning path"><X aria-hidden /></Button>
+      <RolePath label={role.label} targets={role.topics} path={path} model={model} open={open} noteHref={noteHref} />
+    </aside>}
     {sel && <aside className="km-detail" aria-label={sel.label}>
       <Button className="km-icon km-close" onClick={() => setSelected(null)} aria-label="Close details"><X aria-hidden /></Button>
+      {role && <button type="button" className="km-crumb km-link" onClick={() => setSelected(null)}>Back to {role.label}</button>}
       {sel.kind === "topic"
         ? <TopicDetail topic={sel} model={model} noteHref={noteHref} open={open} mark={mark} />
-        : <CourseDetail course={sel} model={model} open={open} mark={mark} openTopics={() => { setLevel("topic"); setCourse(sel.id); setSettings({ layout: { ...settings.layout, topic: "layered" } }); setSelected(null); setMarked(null); setQuery(""); setHidden(new Set()); }} />}
+        : <CourseDetail course={sel} model={model} open={open} mark={mark} openTopics={() => { setRoleId(""); setLevel("topic"); setCourse(sel.id); setSettings({ layout: { ...settings.layout, topic: "layered" } }); setSelected(null); setMarked(null); setQuery(""); setHidden(new Set()); }} />}
     </aside>}
   </div>;
 }
@@ -357,14 +368,15 @@ function Slider({ label, value, min, max, step, onChange }: { label: string; val
   return <label className="km-row km-stack"><span>{label}</span><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} /></label>;
 }
 
-function buildGraph(model: KmModel, o: { level: KmLevel; course: string; query: string; hidden: Set<string>; settings: Settings }): { nodes: GNode[]; links: GLink[] } {
+function buildGraph(model: KmModel, o: { level: KmLevel; course: string; path?: string[]; query: string; hidden: Set<string>; settings: Settings }): { nodes: GNode[]; links: GLink[] } {
   const { level, course, settings } = o;
   const pick: Record<string, Ref> = level === "topic" ? model.topics : model.courses;
   const edges: KmEdge[] = level === "topic" ? model.topicEdges : model.courseEdges;
   let visible = new Set(Object.values(pick).filter((n) => level === "course" || !course || (n.kind === "topic" && n.course === course)).map((n) => n.id));
-  if (level === "topic" && settings.withNotes) visible = new Set([...visible].filter((id) => model.topics[id]!.notes.length));
+  if (level === "topic" && o.path) visible = new Set(o.path);
+  else if (level === "topic" && settings.withNotes) visible = new Set([...visible].filter((id) => model.topics[id]!.notes.length));
   const external = new Set<string>();
-  if (course && level === "topic" && settings.external) {
+  if (course && !o.path && level === "topic" && settings.external) {
     // Only the direct outside prerequisites, so the course stays the subject of the map.
     for (const e of edges) if (visible.has(e.to) && !visible.has(e.from) && model.topics[e.from]!.course !== course) external.add(e.from);
   }
@@ -405,7 +417,7 @@ function TopicDetail({ topic, model, noteHref, open, mark }: { topic: KmTopic; m
     <button type="button" className="km-crumb km-link" onClick={() => open(course.id)}>{courseName(course)}</button>
     <h3>{topic.label}</h3>
     <p className="km-sub">{EXAM_LABEL[String(topic.phase)]}{topic.phaseSource === "inferred" ? ", inferred from slide order" : ""}</p>
-    <Block title="Notes" count={topic.notes.length}>{topic.notes.length ? <ul className="km-notes">{topic.notes.map((n) => <li key={n.id}><a href={noteHref(n.id)}>{n.title}</a></li>)}</ul> : <p className="km-note">No notes for this topic yet.</p>}</Block>
+    <Block title="Notes" count={topic.notes.length}>{topic.notes.length ? <ul className="km-notes">{topic.notes.map((n) => <li key={n.id}><a href={noteHref(n.id)}>{n.title}{n.outline && <span className="km-meta">Outline only</span>}</a></li>)}</ul> : <p className="km-note">No notes for this topic yet.</p>}</Block>
     <Block title="Concepts" count={topic.concepts.length}>{topic.concepts.map((k) => {
       const needs = model.inRel[k] ?? [], usedFor = model.outRel[k] ?? [];
       const item = (id: string, text: string) => <li key={id}><button type="button" className="km-link" onClick={() => open(id)}>{model.concepts[id]!.label}</button>{topicOf(id) !== topic.id && <span className="km-meta">{model.topics[topicOf(id)]!.label}</span>}<p>{text}</p></li>;
@@ -417,6 +429,22 @@ function TopicDetail({ topic, model, noteHref, open, mark }: { topic: KmTopic; m
     })}</Block>
     <Block title="Prerequisites" count={ins.length} action={ins.length ? <Button onClick={() => mark(topic, "in")}>Show on map</Button> : undefined}>{ins.length ? <Links edges={ins} dir="in" model={model} open={open} /> : <p className="km-note">None. This topic is a starting point.</p>}</Block>
     <Block title="Used by" count={outs.length} action={outs.length ? <Button onClick={() => mark(topic, "out")}>Show on map</Button> : undefined}>{outs.length ? <Links edges={outs} dir="out" model={model} open={open} /> : <p className="km-note">No later topic builds on this one yet.</p>}</Block>
+  </>;
+}
+
+function RolePath({ label, targets, path, model, open, noteHref }: { label: string; targets: string[]; path: string[]; model: KmModel; open: (id: string) => void; noteHref: (id: string) => string }) {
+  const written = path.filter((id) => model.topics[id]!.notes.some((n) => !n.outline)).length;
+  return <>
+    <p className="km-crumb">Learning path</p>
+    <h3>{label}</h3>
+    <p className="km-sub">{path.length} topics in learning order. {written} {written === 1 ? "has" : "have"} finished notes.</p>
+    <ol className="km-path">{path.map((id) => {
+      const topic = model.topics[id]!, course = model.courses[topic.course]!, note = topic.notes.find((n) => !n.outline) ?? topic.notes[0];
+      return <li key={id} data-target={targets.includes(id) || undefined}>
+        <button type="button" className="km-link" onClick={() => open(id)}>{topic.label}</button>
+        <span className="km-path-meta">{targets.includes(id) && <strong>Target</strong>}<span>{course.code || course.name}</span>{!note ? <span>No notes yet</span> : note.outline ? <span>Outline only</span> : <a href={noteHref(note.id)} aria-label={`Read note: ${note.title}`}>Read note</a>}</span>
+      </li>;
+    })}</ol>
   </>;
 }
 

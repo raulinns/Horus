@@ -2,11 +2,14 @@
 // Horus-Content/_knowledge-map/graph.json (learning-workflow skill). A relation joins two concepts; topic and
 // course edges are derived from the relations, so every arrow carries the concept reasons behind it.
 
-export interface KmNoteRef { id: string; title: string }
+/** `outline`: the note has headings but no content yet. */
+export interface KmNoteRef { id: string; title: string; outline?: boolean }
+/** A job role and its target topics (`course/topic`); the prerequisites follow from the relations. */
+export interface KmRole { id: string; label: string; topics: string[] }
 export interface KmTopicData { id: string; label: string; phase: string | null; phaseSource: string; concepts: { id: string; label: string }[]; notes: KmNoteRef[] }
 export interface KmCourseData { id: string; label: string; semester: number; domain: string; topics: KmTopicData[] }
 export interface KmRelation { from: string; to: string; text: string }
-export interface KnowledgeMapData { domains: { id: string; label: string }[]; courses: KmCourseData[]; relations: KmRelation[] }
+export interface KnowledgeMapData { domains: { id: string; label: string }[]; courses: KmCourseData[]; relations: KmRelation[]; roles?: KmRole[] }
 
 export type KmLevel = "course" | "topic";
 export interface KmCourse { kind: "course"; id: string; label: string; code: string; name: string; semester: number; domain: string; topics: string[] }
@@ -111,6 +114,26 @@ export function closure(model: KmModel, start: Iterable<string>, dir: "in" | "ou
     }
   }
   return seen;
+}
+
+/** Topics to learn for a role: its targets and every prerequisite, each after the topics it needs. */
+export function learningPath(model: KmModel, targets: string[]): string[] {
+  const known = targets.filter((id) => model.topics[id]);
+  const needed = new Set([...known, ...[...closure(model, known.flatMap((id) => model.topics[id]!.concepts), "in")].map(topicOf)]);
+  // A map file from another build could hold a cycle; `seen` keeps the walk finite then.
+  const order: string[] = [], seen = new Set<string>();
+  const place = new Map(Object.keys(model.topics).map((id, i) => [id, model.rank[courseOf(id)]! * 10_000 + i]));
+  const byPlace = (a: string, b: string) => place.get(a)! - place.get(b)!;
+  const before = new Map<string, string[]>();
+  for (const e of model.topicEdges) if (needed.has(e.from) && needed.has(e.to)) (before.get(e.to) ?? before.set(e.to, []).get(e.to)!).push(e.from);
+  const visit = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    (before.get(id) ?? []).sort(byPlace).forEach(visit);
+    order.push(id);
+  };
+  [...needed].sort(byPlace).forEach(visit);
+  return order;
 }
 
 export function wrapLabel(text: string, max: number): string[] {

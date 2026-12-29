@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildModel, closure, layeredPositions, reduceEdges, wrapLabel, type KnowledgeMapData } from "../src/knowledge-map-model";
+import { buildModel, closure, layeredPositions, learningPath, reduceEdges, wrapLabel, type KnowledgeMapData } from "../src/knowledge-map-model";
 
 const data: KnowledgeMapData = {
   domains: [{ id: "d", label: "Ranah" }],
@@ -24,6 +24,18 @@ test("closure follows prerequisites and dependents", () => {
   const m = buildModel(data);
   expect([...closure(m, ["b/t2.z"], "in")].sort()).toEqual(["a/t1.x", "a/t1.y"]);
   expect([...closure(m, ["a/t1.x"], "out")].sort()).toEqual(["a/t1.y", "b/t2.z"]);
+});
+
+test("a learning path holds every prerequisite of the targets, each after what it needs", () => {
+  const m = buildModel({ ...courseGraph(["ab", "bc", "xc", "cd", "yz"]), roles: [] });
+  // Link the topics of each course, so that a → b → c → d is one chain of concepts.
+  const chain = { ...courseGraph(["ab", "bc", "xc", "cd", "yz"]) };
+  chain.relations.push({ from: "b/ab.k", to: "b/bc.k", text: "" }, { from: "c/bc.k", to: "c/cd.k", text: "" }, { from: "c/xc.k", to: "c/cd.k", text: "" });
+  const linked = buildModel(chain), path = learningPath(linked, ["d/cd", "unknown/topic"]);
+  expect([...path].sort()).toEqual(["a/ab", "b/ab", "b/bc", "c/bc", "c/cd", "c/xc", "d/cd", "x/xc"]);
+  for (const e of linked.topicEdges) if (path.includes(e.to)) expect(path.indexOf(e.from)).toBeLessThan(path.indexOf(e.to));
+  expect(path.at(-1)).toBe("d/cd");
+  expect(learningPath(m, [])).toEqual([]);
 });
 
 test("transitive reduction removes only implied edges", () => {

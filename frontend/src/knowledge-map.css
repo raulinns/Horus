@@ -56,10 +56,17 @@
 .km-concept { margin: 0; padding: var(--horus-space-2) 0; }
 .km-concept > summary { font-weight: 500; }
 .km-concept h5 { margin: var(--horus-space-3) 0 var(--horus-space-1); font-size: var(--horus-text-xs); font-weight: 600; color: var(--horus-text-secondary); }
+.km-path { margin: var(--horus-space-4) 0 0; padding-left: 28px; display: grid; gap: var(--horus-space-3); }
+.km-path li::marker { color: var(--horus-text-tertiary); font-variant-numeric: tabular-nums; }
+.km-path li[data-target] > .km-link { font-weight: 600; }
+.km-path-meta { display: flex; flex-wrap: wrap; gap: 0 var(--horus-space-3); color: var(--horus-text-tertiary); font-size: var(--horus-text-xs); }
+.km-path-meta strong { color: var(--horus-text); font-weight: 600; }
+.km-path-meta a { color: var(--horus-action-text); }
 .km-note { margin: 0; color: var(--horus-text-tertiary); }
 @media (max-width: 760px) {
   .km-card { height: 540px; }
   .km-detail, .km-settings { left: var(--horus-space-3); right: var(--horus-space-3); width: auto; top: auto; bottom: var(--horus-space-3); max-height: 60%; }
+  .km-bar { flex-wrap: wrap; }
   .km-course select { max-width: 150px; }
 }
 .km-off { opacity: .5; }
