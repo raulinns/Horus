@@ -83,6 +83,29 @@ test("a fragment opens its question and releases a filter that hides it", async 
   await expect(title(page)).toHaveText("Jarak Euclidean dan 1-NN");
 });
 
+test("Back to the URL without a fragment returns to the first question", async ({ page }) => {
+  await serve(page);
+  await page.goto(url);
+  await expect(title(page)).toContainText("Biaya jalur");
+  await page.keyboard.press("ArrowRight");
+  await expect(title(page)).toHaveText("Heuristik yang admissible");
+  await page.goBack();
+  await expect(title(page)).toContainText("Biaya jalur");
+});
+
+test("Mode lengkap opens the folds again after an empty filter", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("horus-full-mode", "on"));
+  await serve(page);
+  await page.goto(`${url}#user-content-jarak-euclidean-dan-1-nn`);
+  await expect(stage(page).locator("details[open]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("combobox", { name: "Tahun" }).selectOption("2021/2022");
+  await page.getByRole("dialog").getByRole("button", { name: /^Kuis/ }).click();
+  await expect(stage(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Hapus filter" }).click();
+  await expect(stage(page).locator("details[open]")).toHaveCount(1);
+});
+
 test("the same fragment reveals a question that an empty filter hides", async ({ page }) => {
   await serve(page);
   await page.goto(`${url}#user-content-pengaruh-nilai-k`);

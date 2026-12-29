@@ -136,7 +136,7 @@ test("reload restores recent notes and position; IndexedDB holds no library", as
   await expect(page.locator("#library-recent")).toContainText("Alpha note");
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await expect(page.getByRole("heading", { name: "Second chapter" })).toBeVisible();
-  expect(page.url()).toContain("#user-content-second-chapter");
+  await expect(page).toHaveURL(/#user-content-second-chapter$/); // the position is restored after an asynchronous read
   expect(await deviceStores(page)).toEqual({ "horus-device": ["positions", "recent", "uploads"] });
 });
 

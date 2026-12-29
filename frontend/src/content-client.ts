@@ -31,8 +31,14 @@ export const loadNote = (entry: NoteEntry) => once(notes, entry.id, () => getJso
 const indexes = new Map<string, Promise<SearchEntry[]>>();
 export const loadSearchIndex = () => once(indexes, "s", () => getJson<SearchEntry[]>("search-index.json"));
 const maps = new Map<string, Promise<KnowledgeMapData | null>>();
-/** The knowledge map is optional: a content tree without _knowledge-map/graph.json has none (null). */
-export const loadKnowledgeMap = () => once(maps, "k", () => getJson<KnowledgeMapData>("knowledge-map.json").then((map) => Array.isArray(map?.courses) ? map : null, () => null));
+/** The knowledge map is optional: a content tree without _knowledge-map/graph.json has none (null). Other failures reject. */
+export const loadKnowledgeMap = () => once(maps, "k", async () => {
+  const response = await fetch(`${base}/knowledge-map.json`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`knowledge-map.json: HTTP ${response.status}`);
+  const map = await response.json().catch(() => null) as KnowledgeMapData | null; // a server may answer with its index page
+  return Array.isArray(map?.courses) ? map : null;
+});
 
 export function findFolder(folders: FolderNode[], id: string, trail: FolderNode[] = []): FolderNode[] | undefined {
   for (const folder of folders) {

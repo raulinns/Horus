@@ -5,9 +5,10 @@ import { Button, Switch, TabLink, TextInput } from "./design-system";
 import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadKnowledgeMap, loadManifest, loadNote } from "./content-client";
 import type { KnowledgeMapData } from "./knowledge-map-model";
 import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry } from "./content-types";
-import { addRecent, getLocalNote, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
+import { addRecent, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
 import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-document";
 import type { DemoModule } from "./demo-kit";
+import { decodeFragment, revealTarget } from "./navigation";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
 import { useNoteSearch } from "./NoteSearch";
@@ -34,7 +35,6 @@ const noteHref = (id: string, from?: string) => href({ view: "note", id, ...(fro
 const folderHref = (id: string) => href({ view: "folder", id });
 const plainClick = (event: MouseEvent) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
 function navigate(url: string, replace = false) { history[replace ? "replaceState" : "pushState"](null, "", url); window.dispatchEvent(new PopStateEvent("popstate")); }
-const decodeFragment = (value: string) => { try { return decodeURIComponent(value); } catch { return value; } };
 const contentsStorageKey = "horus-contents-open";
 const isNarrowScreen = () => window.matchMedia("(max-width: 1100px)").matches;
 const headingFragment = (heading: string) => heading.startsWith("user-content-") ? heading : `user-content-${headingSlug(heading)}`;
@@ -56,6 +56,9 @@ function FolderCard({ folder, folders }: { folder: FolderNode; folders: FolderNo
   const target = folder.shortcutOf ? findFolder(folders, folder.shortcutOf)?.at(-1) : undefined;
   const count = target?.noteCount ?? folder.noteCount;
   return <LibraryCard href={folderHref(folder.shortcutOf ?? folder.id)} metadata={folder.shortcutOf ? "Shortcut" : "Folder"} title={folder.name} icon={<FolderSimple size={64} weight="light" aria-hidden />} footer={`${count} ${count === 1 ? "note" : "notes"}`} />;
+}
+function TagCard({ tag, count }: { tag: string; count: number }) {
+  return <LibraryCard href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${count} ${count === 1 ? "note" : "notes"}`} />;
 }
 function ViewToggle({ view, onChange }: { view: "cards" | "list"; onChange: (view: "cards" | "list") => void }) {
   return <div className="library-view-toggle" role="group" aria-label="Collection view"><Button aria-pressed={view === "cards"} onClick={() => onChange("cards")}>Cards</Button><Button aria-pressed={view === "list"} onClick={() => onChange("list")}>List</Button></div>;
@@ -151,7 +154,7 @@ export function KnowledgeApp() {
   const [contentsOpen, setContentsOpen] = useState(() => { try { return !isNarrowScreen() && sessionStorage.getItem(contentsStorageKey) === "1"; } catch { return false; } });
   const [dockOpen, setDockOpen] = useState(() => { try { return localStorage.getItem(`${dockStorageKey}-open`) === "1"; } catch { return false; } });
   const [dockWidth, setDockWidthState] = useState(() => { try { return clampDock(Number(localStorage.getItem(`${dockStorageKey}-width`)) || 420); } catch { return 420; } });
-  const [dockDemos, setDockDemos] = useState<NoteDemo[]>([]);
+  const [labDemos, setLabDemos] = useState<NoteDemo[]>([]);
   const [dockDemoId, setDockDemoId] = useState("");
   const openDemo = (demoId: string) => { setDockDemoId(demoId); setDockOpen(true); };
   const setDockWidth = (width: number) => { setDockWidthState(width); try { localStorage.setItem(`${dockStorageKey}-width`, String(width)); } catch { /* storage unavailable */ } };
@@ -174,7 +177,7 @@ export function KnowledgeApp() {
   }, [attempt]);
   useEffect(() => { void getRecent().then(setRecentIds).catch(() => {}); void listLocalNotes().then(setLocalNotes).catch(() => {}); }, []);
   // The knowledge map belongs to the library home: other views never request it.
-  useEffect(() => { if (view === "home" && !knowledgeMap) void loadKnowledgeMap().then(setKnowledgeMap); }, [view]);
+  useEffect(() => { if (view === "home" && !knowledgeMap) void loadKnowledgeMap().then(setKnowledgeMap).catch(() => { /* asked again on the next visit to the home page */ }); }, [view]);
   useEffect(() => {
     const pop = () => { setCurrent(route()); setSearch(""); setSearchOpen(false); setError(""); };
     const shortcut = (event: KeyboardEvent) => {
@@ -198,18 +201,15 @@ export function KnowledgeApp() {
   const entry = view === "note" ? library?.notes.find((note) => note.id === id) : undefined;
   const localNote = view === "local" ? localNotes.find((note) => note.id === id) : undefined;
   useEffect(() => {
-    if (view !== "local" || localNote || !id) return;
-    void getLocalNote(id).then((note) => { if (note) setLocalNotes((notes) => [note, ...notes]); }).catch(() => {});
-  }, [view, id]);
-  useEffect(() => {
     if (!entry) return;
     let live = true;
     setNoteState({ id: entry.id, state: { status: "loading" } });
     loadNote(entry).then((value) => { if (live) setNoteState({ id: entry.id, state: { status: "ready", value } }); }).catch(() => { if (live) setNoteState({ id: entry.id, state: { status: "error", message: "This note could not be loaded." } }); });
     return () => { live = false; };
   }, [entry?.id, attempt]);
-  const activeNote: NoteData | undefined = view === "local" && localNote ? { id: localNote.id, title: localNote.title, frontmatter: {}, body: localNote.body, links: [], assets: {}, demos: [], warnings: [] }
-    : noteState?.id === entry?.id && noteState?.state.status === "ready" ? noteState.state.value : undefined;
+  // The same object on every render, so a local note is parsed once.
+  const localData = useMemo<NoteData | undefined>(() => localNote && { id: localNote.id, title: localNote.title, frontmatter: {}, body: localNote.body, links: [], assets: {}, demos: [], warnings: [] }, [localNote]);
+  const activeNote = localData ? localData : noteState?.id === entry?.id && noteState?.state.status === "ready" ? noteState.state.value : undefined;
   const documentModel = useMemo(() => activeNote ? buildReaderDocument(renderShowcase(activeNote.body, { resolveLink: (target) => resolveNoteLink(activeNote, from, target), resolveImage: (target) => activeNote.assets[target], english: true, trustDiagrams: view === "note" }), { english: true }) : undefined, [activeNote, from, view]);
   const fragment = decodeFragment(current.split("#")[1] ?? "");
   // A URL that names a demo of the note opens that demo in the panel.
@@ -222,14 +222,15 @@ export function KnowledgeApp() {
     void addRecent(entry.id).then(setRecentIds).catch(() => {});
     if (!location.hash) void getPosition(entry.id).then((saved) => { if (saved && !location.hash) navigate(`${location.pathname}${location.search}#${saved}`, true); }).catch(() => {});
   }, [entry?.id, !!activeNote]);
-  useEffect(() => { if (entry && activeNote && fragment) void setPosition(entry.id, fragment).catch(() => {}); }, [entry?.id, fragment, !!activeNote]);
-  useEffect(() => { if (view !== "note" && view !== "local") document.title = `${view === "home" ? "Your library" : view === "guide" ? "Petunjuk membaca" : "Library"} · Horus`; if (view === "local" && localNote) document.title = `${localNote.title} · Horus`; }, [view, localNote]);
+  // Only a place in the note is a position: the skip link and a demo name are not.
+  useEffect(() => { if (entry && (documentModel?.targets.has(fragment) || documentModel?.targets.has(`user-content-${fragment}`))) void setPosition(entry.id, fragment).catch(() => {}); }, [entry?.id, fragment, documentModel]);
+  useEffect(() => { if (view !== "note" && view !== "local") document.title = `${view === "home" ? "Your library" : view === "guide" ? "Petunjuk membaca" : "Library"} · Horus`; else if (view === "local" && localNote) document.title = `${localNote.title} · Horus`; else if (library && !entry) document.title = "Page not found · Horus"; }, [view, localNote, library, entry]);
   useEffect(() => { setFocus(false); if (isNarrowScreen()) setContentsOpen(false); }, [view, id]);
   useEffect(() => { if (!isNarrowScreen()) try { sessionStorage.setItem(contentsStorageKey, contentsOpen ? "1" : "0"); } catch { /* storage unavailable: state stays in memory */ } }, [contentsOpen]);
   useLayoutEffect(() => {
     if (view === "note" || view === "local" || !fragment) return;
     const target = document.getElementById(fragment);
-    if (target) { target.scrollIntoView({ block: "start", behavior: "instant" }); target.tabIndex = -1; target.focus({ preventScroll: true }); }
+    if (target) revealTarget(target);
   }, [view, fragment, !!library]);
 
   const placeOf = (noteId: string) => { const folderId = library?.notes.find((note) => note.id === noteId)?.folderId; return (library && folderId && findFolder(library.folders, folderId) || []).slice(1).map((folder) => folder.name).join(" / "); };
@@ -241,14 +242,15 @@ export function KnowledgeApp() {
   const collectionNotes = view === "recent" ? recent : view === "tag" ? library?.notes.filter((note) => note.tags.includes(id)) ?? [] : library?.notes ?? [];
   const back = from && /^\?(view=folder|view=tag|view=all|view=recent)(?:&|$)/.test(from) ? `${knowledgePath}${from}` : knowledgePath;
   const siblings = entry && library ? library.notes.filter((note) => note.folderId === entry.folderId) : [];
-  // Demos of the folder come from its Laboratory page, so they stay reachable from every page.
+  // Demos of the folder come from its Laboratory page, so they stay reachable from every page. A note can add its own.
   const labEntry = siblings.find((note) => note.id.endsWith("/laboratory"));
   useEffect(() => {
-    if (!labEntry || !dockOpen) { if (!labEntry) setDockDemos((prev) => prev.length ? [] : prev); return; }
+    if (!labEntry || !dockOpen) { if (!labEntry) setLabDemos((prev) => prev.length ? [] : prev); return; }
     let live = true;
-    loadNote(labEntry).then((lab) => { if (live) setDockDemos((prev) => prev.length === lab.demos.length && prev.every((d, i) => d.id === lab.demos[i]!.id) ? prev : lab.demos); }).catch(() => { if (live) setDockDemos([]); });
+    loadNote(labEntry).then((lab) => { if (live) setLabDemos((prev) => prev.length === lab.demos.length && prev.every((d, i) => d.id === lab.demos[i]!.id) ? prev : lab.demos); }).catch(() => { if (live) setLabDemos([]); });
     return () => { live = false; };
   }, [labEntry?.id, dockOpen]);
+  const dockDemos = [...labDemos, ...(activeNote?.demos ?? []).filter((demo) => !labDemos.some((item) => item.id === demo.id))];
   const dockVisible = dockOpen && !!documentModel && dockDemos.length > 0;
   useEffect(() => { try { localStorage.setItem(`${dockStorageKey}-open`, dockOpen ? "1" : "0"); } catch { /* storage unavailable */ } }, [dockOpen]);
   const contextTitle = view === "note" || view === "local" ? activeNote?.title ?? "Library" : view === "folder" ? trail?.at(-1)?.name ?? "Folder" : view === "tag" ? `#${id}` : ({ home: "Library", all: "All notes", recent: "Recently opened", tags: "Tags", guide: "Petunjuk membaca" }[view] ?? "Library");
@@ -263,6 +265,7 @@ export function KnowledgeApp() {
     const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
     if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
     const url = new URL(anchor.href);
+    if (anchor.matches(".skip-link")) { event.preventDefault(); mainRef.current?.focus(); return; } // not a place in the note
     if (url.origin === location.origin && url.pathname === knowledgePath) { event.preventDefault(); navigate(`${url.pathname}${url.search}${url.hash}`); }
   }
   async function uploadLocal(file: File | undefined) {
@@ -287,7 +290,7 @@ export function KnowledgeApp() {
       actions={<ViewerActions theme={theme} themeInDisplay showPrint={!!documentModel} onThemeToggle={() => setTheme(theme === "light" ? "dark" : "light")} settings={<><label className="reading-width"><span>Reading width <small id="reading-width-help">480–1300 px</small></span><TextInput type="number" min={480} max={1300} step={1} inputMode="numeric" value={widthInput} aria-describedby="reading-width-help" onChange={(event) => { const value = event.target.value; setWidthInput(value); if (value && Number.isFinite(Number(value))) setReadingWidth(Math.max(480, Math.min(1300, Math.round(Number(value))))); }} onBlur={() => setWidthInput(String(readingWidth))} /></label>{activeNote ? <><label className="page-mode"><span>One section per page</span><Switch checked={paged} onChange={(event) => setPaged(event.target.checked)} /></label><label className="page-mode"><span>Mode lengkap</span><Switch checked={fullMode} onChange={(event) => setFullMode(event.target.checked)} /></label></> : <p>Reading preferences apply when you open a note.</p>}{view !== "guide" && <a className="reading-guide-link" href={href({ view: "guide", from: location.search })} onClick={(event) => { event.currentTarget.closest("details")!.open = false; }}>Petunjuk membaca</a>}{documentModel && <Button onClick={() => { setContentsOpen(false); setFocus(true); }}>Focus mode</Button>}</>} />}>
       {documentModel && activeNote ? <ViewerNavigation label="Material navigation"
         leading={<Button className="toc-toggle" onClick={() => setContentsOpen(!contentsOpen)} aria-label={contentsOpen ? "Hide contents" : "Show contents"} aria-controls="note-contents" aria-expanded={contentsOpen}><List aria-hidden /><span>Contents</span></Button>}
-        trailing={labEntry ? <Button className="dock-toggle" onClick={() => setDockOpen(!dockOpen)} aria-label={dockOpen ? "Hide demonstrations" : "Show demonstrations"} aria-controls="demo-dock" aria-expanded={dockVisible}><Flask aria-hidden /><span>Demo</span></Button> : <span />}>
+        trailing={labEntry || activeNote.demos.length ? <Button className="dock-toggle" onClick={() => setDockOpen(!dockOpen)} aria-label={dockOpen ? "Hide demonstrations" : "Show demonstrations"} aria-controls="demo-dock" aria-expanded={dockVisible}><Flask aria-hidden /><span>Demo</span></Button> : <span />}>
         {(siblings.length > 1 ? siblings : []).map((note) => <TabLink className="route-tab" key={note.id} tone="blue" href={note.id === id ? `${readerBase}${fragment ? `#${fragment}` : ""}` : noteHref(note.id, from)} aria-current={note.id === id ? "page" : undefined}>{note.title}</TabLink>)}
       </ViewerNavigation> : view !== "home" && view !== "folder" && <ViewerNavigation label="Library navigation"
         leading={<TabLink className="toc-toggle" href={knowledgePath} aria-label="Return to library"><List aria-hidden /><span>Library</span></TabLink>}
@@ -309,7 +312,7 @@ export function KnowledgeApp() {
         </Section>}
         <Section title="Recent" count={recent.length} more={recent.length > 3 ? href({ view: "recent" }) : undefined}>{recent.length ? <div className="library-grid">{recent.slice(0, 3).map((note) => <NoteCard key={note.id} entry={note} from="" />)}</div> : <div className="library-empty"><p>No reading history yet. Open a note to find it here next time.</p></div>}</Section>
         <Section title="Folders" count={manifest.value.folders.length}><div className="library-grid">{manifest.value.folders.map((folder) => <FolderCard key={folder.id} folder={folder} folders={manifest.value.folders} />)}</div></Section>
-        <Section title="Tags" count={tags.length} more={tags.length > 6 ? href({ view: "tags" }) : undefined}>{tags.length ? <div className="library-grid">{tags.slice(0, 6).map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div> : <p className="library-empty">Tags from your notes appear here.</p>}</Section>
+        <Section title="Tags" count={tags.length} more={tags.length > 6 ? href({ view: "tags" }) : undefined}>{tags.length ? <div className="library-grid">{tags.slice(0, 6).map((tag) => <TagCard key={tag} tag={tag} count={tagCount(tag)} />)}</div> : <p className="library-empty">Tags from your notes appear here.</p>}</Section>
         <Section title="On this device" subtitle="Private drafts stay in this browser. They are never published or searched."><div className="library-actions"><input ref={fileRef} type="file" accept=".md,text/markdown" hidden aria-label="Choose a Markdown file" onChange={(event) => void uploadLocal(event.target.files?.[0])} /><Button onClick={() => fileRef.current?.click()}><UploadSimple aria-hidden /> Open a Markdown file</Button></div>{!!localNotes.length && <div className="library-grid">{localNotes.map((note) => <LibraryCard key={note.id} href={href({ view: "local", id: note.id })} metadata="On this device" title={note.title} icon={<FileText size={56} weight="light" aria-hidden />} footer={note.filename} />)}</div>}</Section>
       </> : view === "folder" ? trail ? <FolderPage trail={trail} manifest={manifest.value} collectionView={collectionView} setCollectionView={setCollectionView} /> : <Missing /> : view === "note" ? !entry ? <Missing /> : noteLoading ? <p role="status">Opening note…</p> : noteFailed ? <div className="library-notice" role="alert"><p>This note could not be loaded.</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Back to {back === knowledgePath ? "library" : "collection"}</a></div>
@@ -318,7 +321,7 @@ export function KnowledgeApp() {
         <div className="library-reader-context"><a href={knowledgePath}><ArrowLeft aria-hidden /> Back to library</a><p>This note is on this device only.</p></div>
         <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
       </> : <Missing /> : view === "guide" ? <ReadingGuide back={`${knowledgePath}${from.startsWith("?") ? from : ""}`} /> : view === "tags" ? <>
-        <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <LibraryCard key={tag} href={href({ view: "tag", id: tag })} metadata="Tag" title={`#${tag}`} icon={<Tag size={52} weight="light" aria-hidden />} footer={`${tagCount(tag)} notes`} />)}</div>{!tags.length && <p>No tags yet.</p>}
+        <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <TagCard key={tag} tag={tag} count={tagCount(tag)} />)}</div>{!tags.length && <p>No tags yet.</p>}
       </> : ["all", "recent", "tag"].includes(view) ? <>
         <a href={knowledgePath}>← Library</a><h1>{view === "all" ? "All notes" : view === "recent" ? "Recently opened" : `#${id}`}</h1><p className="library-description">{collectionNotes.length} {collectionNotes.length === 1 ? "note" : "notes"}{view === "recent" ? " · Most recently opened first" : ""}</p>
         <ViewToggle view={collectionView} onChange={setCollectionView} /><div className={`library-grid${collectionView === "list" ? " library-list" : ""}`}>{collectionNotes.map((note) => <NoteCard key={note.id} entry={note} from={location.search} />)}</div>{!collectionNotes.length && <p className="library-empty">{view === "recent" ? "Open a note to start your reading history." : view === "tag" ? "No notes use this tag." : "No notes here yet."}</p>}
@@ -331,7 +334,7 @@ export function KnowledgeApp() {
 function Missing() { return <><h1>We couldn’t find that page</h1><p>The note or folder may not be published.</p><a href={knowledgePath}>Return to your library</a></>; }
 
 function ReadingGuide({ back }: { back: string }) {
-  return <><div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Kembali</a></div><SideNoteArticle className="reference-viewer horus-reading" lang="id">{renderShowcase(readingGuide)}</SideNoteArticle></>;
+  return <><div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Kembali</a></div><div className="library-print-content"><SideNoteArticle className="reference-viewer horus-reading" lang="id">{renderShowcase(readingGuide)}</SideNoteArticle></div></>;
 }
 
 function NoteReader({ note, current, base, paged, fullMode, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; fullMode: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
@@ -352,11 +355,7 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
   useLayoutEffect(() => {
     if (!fragment || questionMap) return; // a question map moves to its own fragments
     const target = document.getElementById(fragment);
-    if (target) {
-      let parent: HTMLElement | null = target;
-      while (parent) { if (parent instanceof HTMLDetailsElement) parent.open = true; parent = parent.parentElement; }
-      target.scrollIntoView({ block: "start", behavior: "instant" }); target.tabIndex = -1; target.focus({ preventScroll: true });
-    }
+    if (target) revealTarget(target);
   }, [fragment, paged]);
   function handleContentLink(event: MouseEvent<HTMLDivElement>) {
     if (!plainClick(event)) return;
@@ -364,7 +363,7 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
     const link = anchor?.getAttribute("href") ?? "";
     if (!link.startsWith("#")) return;
     event.preventDefault(); event.stopPropagation();
-    if (link.startsWith("#missing-note-")) { setMissing(decodeFragment(link.slice(14))); return; }
+    if (link.startsWith("#missing-note-")) { setMissing(`${decodeFragment(link.slice(14))}. Check the link, or publish the target note.`); return; }
     const raw = decodeFragment(link.slice(1));
     const target = !documentModel.targets.has(raw) && documentModel.targets.has(`user-content-${raw}`) ? `user-content-${raw}` : raw;
     // A demo link opens the panel and leaves the reader on the current page.
@@ -373,7 +372,7 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
     setMissing(""); navigate(`${base}${target === raw ? link : `#${target}`}`);
   }
   return <div className="library-print-content">
-    {missing && <div className="library-notice" role="alert">{missing}. Check the link, or publish the target note.<Button onClick={() => setMissing("")}>Dismiss</Button></div>}
+    {missing && <div className="library-notice" role="alert">{missing}<Button onClick={() => setMissing("")}>Dismiss</Button></div>}
     {note.warnings.length > 0 && <div className="library-notice" role="status">{note.warnings.join(" ")}</div>}
     {questionMap && <QuestionMap title={note.title} documentModel={documentModel} fragment={fragment} base={base} fullMode={fullMode} onOpen={(target, replace) => navigate(`${base}#${target}`, replace)} onContentClick={handleContentLink} />}
     {(!questionMap || printing) && <SideNoteArticle className="reference-viewer horus-reading" onClick={handleContentLink}>

@@ -31,5 +31,4 @@ export async function addRecent(id: string) {
 export const getPosition = (id: string) => run<string | undefined>("positions", "readonly", (s) => s.get(id));
 export const setPosition = (id: string, fragment: string) => run("positions", "readwrite", (s) => s.put(fragment, id));
 export const listLocalNotes = async () => (await run<LocalNote[]>("uploads", "readonly", (s) => s.getAll())).sort((a, b) => b.addedAt - a.addedAt);
-export const getLocalNote = (id: string) => run<LocalNote | undefined>("uploads", "readonly", (s) => s.get(id));
 export const putLocalNote = (note: LocalNote) => run("uploads", "readwrite", (s) => s.put(note, note.id));

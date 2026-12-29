@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 import { X } from "@phosphor-icons/react";
 import { Button } from "./design-system";
+import { decodeFragment, revealTarget } from "./navigation";
 import { ViewerPager } from "./ViewerChrome";
 import { setLayerFolds, type ReaderDocument } from "./reader-document";
 import { buildQuestionMap, EMPTY_FILTER, examOf, filterOptions, groupQuestions, matches, orderQuestions, UNKNOWN_EXAM, type Filter, type Question, type QuestionMapModel, type Section } from "./question-map-model";
@@ -59,10 +60,12 @@ export function QuestionMap({ title, documentModel, fragment, base, fullMode, on
   const order = orderQuestions(map, filter);
   const groups = groupQuestions(map, filter);
   const filtered = isFiltered(filter);
-  // A fragment that is not part of the note, such as the skip link, keeps the current question.
+  const empty = filtered && !order.length; // the question is then not on the page
+  // A fragment that is not part of the note, such as the skip link, keeps the current question. Without a fragment the map
+  // starts at its first question.
   const target = map.targets.get(fragment);
   const [lastTarget, setLastTarget] = useState(target);
-  if (target && target !== lastTarget) { setLastTarget(target); setListOpen(false); }
+  if (target !== lastTarget && (target || !fragment)) { setLastTarget(target); setListOpen(false); }
   const activeId = target ?? lastTarget ?? order[0]?.id ?? map.sections[0]?.id;
   const question = map.questions.find((item) => item.id === activeId);
   const active: Question | Section | undefined = question ?? map.sections.find((item) => item.id === activeId);
@@ -84,9 +87,7 @@ export function QuestionMap({ title, documentModel, fragment, base, fullMode, on
   // A link or a search result may name a question that the filter hides: the filter gives way.
   useEffect(() => {
     const reveal = () => {
-      const raw = location.hash.slice(1);
-      let name = raw;
-      try { name = decodeURIComponent(raw); } catch { /* malformed escape: use the raw text */ }
+      const name = decodeFragment(location.hash.slice(1));
       const id = map.targets.get(name) ?? map.targets.get(`user-content-${name}`);
       if (id) setFilter((current) => isVisible(map, id, current) ? current : EMPTY_FILTER);
     };
@@ -99,7 +100,7 @@ export function QuestionMap({ title, documentModel, fragment, base, fullMode, on
     const stage = stageRef.current;
     if (stage && (fullMode || layersOpened.current)) setLayerFolds(stage, fullMode);
     layersOpened.current = fullMode;
-  }, [activeId, fullMode]);
+  }, [activeId, fullMode, empty]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -107,10 +108,7 @@ export function QuestionMap({ title, documentModel, fragment, base, fullMode, on
     if (!target || !stage || !heading) return;
     const named = document.getElementById(fragment);
     if (named && named !== heading && stage.contains(named)) {
-      for (let parent: HTMLElement | null = named; parent && parent !== stage; parent = parent.parentElement) if (parent instanceof HTMLDetailsElement) parent.open = true;
-      named.tabIndex = -1;
-      named.scrollIntoView({ block: "start", behavior: "instant" });
-      named.focus({ preventScroll: true });
+      revealTarget(named);
       return;
     }
     const visibleFrom = parseFloat(getComputedStyle(stage).scrollMarginTop) || 0;
@@ -169,7 +167,7 @@ export function QuestionMap({ title, documentModel, fragment, base, fullMode, on
         <Button aria-haspopup="dialog" onClick={() => summaryRef.current!.showModal()}>Ringkasan</Button>
       </div>
     </header>
-    {filtered && !order.length ? <p className="question-empty">Tidak ada soal yang cocok dengan filter ini.</p> : <div className="question-split">
+    {empty ? <p className="question-empty">Tidak ada soal yang cocok dengan filter ini.</p> : <div className="question-split">
       <details className="question-list" open={wide || listOpen} onToggle={(event) => { if (!wide) setListOpen(event.currentTarget.open); }}>
         <summary>Daftar soal ({order.length})</summary>
         <nav ref={listRef} aria-label="Daftar soal">
