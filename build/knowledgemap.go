@@ -84,16 +84,17 @@ type KnowledgeMap struct {
 func writeKnowledgeMap(s *scanner, o options) error {
 	target := filepath.Join(o.out, "knowledge-map.json")
 	raw, err := os.ReadFile(filepath.Join(o.content, "_knowledge-map", "graph.json"))
+	var src kmSource
+	if err == nil {
+		if err = json.Unmarshal(raw, &src); err != nil {
+			s.warn("_knowledge-map/graph.json: %v", err)
+		}
+	}
 	if err != nil {
-		// No map in this content tree: remove an old copy so the dashboard does not show stale data.
+		// No usable map in this content tree: remove an old copy so the dashboard does not show stale data.
 		if rmErr := os.Remove(target); rmErr != nil && !os.IsNotExist(rmErr) {
 			return rmErr
 		}
-		return nil
-	}
-	var src kmSource
-	if err := json.Unmarshal(raw, &src); err != nil {
-		s.warn("_knowledge-map/graph.json: %v", err)
 		return nil
 	}
 	byPath := map[string]*scanNote{}
@@ -105,6 +106,9 @@ func writeKnowledgeMap(s *scanner, o options) error {
 		byPath[strings.TrimSuffix(filepath.ToSlash(rel), filepath.Ext(rel))] = n
 	}
 	out := KnowledgeMap{Domains: src.Domains, Relations: src.Relations, Courses: []KnowledgeMapCourse{}}
+	if out.Domains == nil {
+		out.Domains = []kmDomain{}
+	}
 	if out.Relations == nil {
 		out.Relations = []kmRelation{}
 	}
