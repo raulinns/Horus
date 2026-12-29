@@ -1,4 +1,4 @@
-// Plugin contract for interactive demos (content/knowledge/<folder>/demos/NN-name.js).
+// Plugin contract for interactive demos (content/knowledge/<folder>/demos/<slug>.js).
 // A demo is an ES module: `export const meta = { title }` and `export function mount(root, ctx)`.
 // mount may return a cleanup function. Demos are trusted application content and run in the
 // application's origin; they must build DOM through ctx (no innerHTML with input, no network).

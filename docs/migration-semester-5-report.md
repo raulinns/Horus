@@ -1,6 +1,6 @@
 # Final report: Semester 5 vault migration (issue #34)
 
-Date: 2026-12-01. Supersedes the dry-run report (`migration-semester-5-dry-run.md`).
+Date: 2026-12-01. Supersedes the dry-run report, which is deleted and stays in the Git history.
 
 ## Result
 

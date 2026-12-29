@@ -23,9 +23,9 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Buka `http://127.0.0.1:5173/knowledge`. Tidak memerlukan Go, backend, konfigurasi vault,
-atau `.env.local`; aplikasi tidak memindai atau mengubah sumber eksternal.
-Konfigurasi lokal yang sudah ada tidak dihapus.
+Buka `http://127.0.0.1:5173/knowledge`. Library membutuhkan konten hasil build Go: jalankan
+`scripts/clone-content.sh` bila `content/knowledge` belum ada, lalu
+`npm run build:content --workspace=@horus/frontend` (Go 1.23 atau lebih baru). Tidak ada backend saat aplikasi berjalan.
 
 ## Library dan viewer
 
@@ -40,7 +40,6 @@ Konfigurasi lokal yang sudah ada tidak dihapus.
 - Contoh asli `frontend/src/showcase.md` tetap tersedia; fixture regresi terisolasi di `/?syntax-test`.
 - Konten berada di `content/knowledge/` (symlink ke repositori Horus-Content, hanya dibaca; folder publikasi secara bawaan, `"publish": false` di `folder.json` menyembunyikan); format dan aturan ada di `docs/content-format.md`. Impor pengguna tetap hanya di browser.
 - Deployment SPA perlu fallback `/knowledge` ke `index.html`; lihat `docs/knowledge-current-architecture.md`.
-- Importer dan paket template/kNN dipertahankan untuk audit kontrak saja, tidak dibundel ke viewer.
 
 ## Design system
 
@@ -54,7 +53,7 @@ referensi tampilannya, tanpa mengubah desain Figma.
 ## Verifikasi
 
 ```sh
-npm test             # kontrak importer, renderer, design system dan library
+npm test             # renderer, design system dan library
 npm run build        # TypeScript + produksi Vite
 npm run test:e2e     # library, reader dan regresi design system desktop/mobile di :4173
 ```
@@ -81,34 +80,3 @@ Kontrak, PRD, authoring skill, Figma, dan sumber vault tidak diubah.
 
 - [Quatro: Knowledge Management System — PRD](https://docs.google.com/document/d/1VfSgp_yPn3dtzL5Jkswjk1pqTU-w52u3yQ957UtHtD0/edit?tab=t.lk9365gnacmv)
 - Dokumen berstatus draft; gunakan dokumen sumber untuk persyaratan dan keputusan terkini.
-
-### ERD logical awal
-
-ERD logical yang diberikan pemilik proyek menjadi masukan desain, bukan skema fisik yang sudah dikunci. Capture dan Resource dimodelkan sebagai satu aggregate `LibraryItem`; external event terpisah dari Task dan Calendar Projection.
-
-- Project mengelompokkan Task; Task dapat memiliki parent dan aturan perulangan.
-- Calendar Account memiliki External Event, Calendar Projection, dan sync cursor. Projection menghubungkan Task dengan kalender target.
-- Meeting dapat dikaitkan dengan Project dan Task, memiliki revisi catatan, serta menghasilkan Action Item yang dapat dikonversi menjadi Task.
-- Knowledge Source mengindeks Knowledge Note. Library Item mempertahankan Source Reference; Attachment dapat ditautkan ke Task, Meeting, Knowledge Note, atau Library Item.
-- AI Processing Job menargetkan satu revisi meeting note, knowledge note, atau library item dan menghasilkan AI Processing Result. Integration Operation menggunakan Outbox Message untuk dispatch.
-
-#### Invarian yang diusulkan
-
-1. Hanya satu Project aktif boleh memiliki `is_general = true`; setiap Task wajib memiliki Project.
-2. Subtask harus memiliki Project yang sama dengan parent dan hierarkinya tidak boleh membentuk cycle.
-3. Waktu akhir harus setelah waktu mulai pada jadwal Task, Meeting, dan External Event.
-4. Satu occurrence Task hanya boleh memiliki satu Calendar Projection aktif per kalender target.
-5. External Event read-only terhadap domain PKMS; cancellation hanya mengubah status event lokal.
-6. Satu Action Item dikonversi menjadi paling banyak satu Task; penerimaan hasil AI tidak memperbarui atau menghapus raw Meeting Note revision.
-7. Library Item berpindah dari `INBOX` ke `CLASSIFIED` tanpa disalin menjadi row Resource baru dan mempertahankan setidaknya satu Source Reference.
-8. Tepat satu target FK terisi pada setiap AttachmentLink dan AIProcessingJob.
-9. Hasil AI tidak boleh mengubah data domain sebelum schema validation dan review pengguna berhasil.
-10. Kombinasi scope integrasi dan `idempotency_key` unik; mutable aggregate menggunakan `version` untuk mencegah silent overwrite.
-
-#### Lifecycle awal
-
-- Library Item: `INBOX` → `CLASSIFIED` → `ARCHIVED`, dengan sumber tetap dipertahankan.
-- AI Processing Job: `PENDING` → `RUNNING` → `VALIDATING` → `AWAITING_REVIEW` → `ACCEPTED`, dengan kemungkinan gagal, retry, ditolak, atau dibatalkan.
-- Calendar Projection: `PENDING` → `SYNCING` → `SYNCED`, dengan kemungkinan gagal, retry, konflik, atau dibatalkan.
-
-Daftar enum, index, delete policy, PostgreSQL constraint, pemisahan `jsonb`, dan rincian diagram lengkap masih perlu diputuskan; ringkasan ini tidak menggantikan diagram logical asli dari pemilik proyek.

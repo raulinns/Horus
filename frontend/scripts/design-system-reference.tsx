@@ -41,7 +41,7 @@ function ThemeReference({ mode }: { mode: "light" | "dark" }) {
 
 const markup = renderToStaticMarkup(<>
   <h1>Horus · design system hasil ekstraksi</h1>
-  <p>Snapshot 5 November 2026. Nilai diambil dari viewer yang berjalan, bukan rancangan ulang Figma. Kontrol di bawah adalah contoh dokumentasi; tidak menyimpan data.</p>
+  <p>Nilai dibaca dari tokens.css setiap kali halaman ini dibangun. Kontrol di bawah adalah contoh dokumentasi; tidak menyimpan data.</p>
   <div className="mode-grid"><ThemeReference mode="light" /><ThemeReference mode="dark" /></div>
   <section className="horus-theme mode-panel" data-theme="light" id="reading">
     <h2>Pola bacaan</h2>
