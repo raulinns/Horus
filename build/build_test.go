@@ -171,13 +171,6 @@ func TestLinksAssetsDemos(t *testing.T) {
 	if _, ok := note.Assets["diagrams/none.png"]; ok {
 		t.Error("missing image must not get a URL")
 	}
-	heads := []string{}
-	for _, h := range note.Outline {
-		heads = append(heads, fmt.Sprintf("%d:%s", h.Level, h.Slug))
-	}
-	if strings.Join(heads, ",") != "2:first-chapter,2:second-chapter,3:detail" {
-		t.Errorf("outline = %v", heads) // the heading inside the fence is not a heading
-	}
 	if strings.Contains(string(mustRead(t, filepath.Join(out, file))), "<p>") {
 		t.Error("note JSON must not hold HTML")
 	}

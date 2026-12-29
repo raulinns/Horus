@@ -34,11 +34,11 @@ type demoFile struct {
 
 // scanNote is a Markdown file found in the tree, before links are resolved.
 type scanNote struct {
-	id, folderID, course, rel, abs, base string
-	demoScope                            string
-	data                                 NoteData
-	entry                                NoteEntry
-	masked                               string
+	id, course, rel, abs, base string
+	demoScope                  string
+	data                       NoteData
+	entry                      NoteEntry
+	masked                     string
 }
 
 type scanner struct {
@@ -365,7 +365,7 @@ func (s *scanner) sources(dir string) []SourceEntry {
 
 func (s *scanner) noteFile(abs, rel, idPrefix, folderID, course string) *scanNote {
 	raw, err := os.ReadFile(abs)
-	n := &scanNote{folderID: folderID, course: course, rel: rel, abs: abs}
+	n := &scanNote{course: course, rel: rel, abs: abs}
 	if err != nil {
 		s.warn("%s: cannot read note: %v", s.rel(abs), err)
 	}
@@ -373,7 +373,7 @@ func (s *scanner) noteFile(abs, rel, idPrefix, folderID, course string) *scanNot
 	n.id = idPrefix + "/" + slug
 	parsed := splitFrontmatter(string(raw))
 	n.masked = maskCode(parsed.Body)
-	n.data = NoteData{ID: n.id, Frontmatter: parsed.Frontmatter, Body: parsed.Body, Outline: outline(n.masked), Links: []NoteLink{}, Assets: map[string]string{}, Demos: []NoteDemo{}, Warnings: []string{}}
+	n.data = NoteData{ID: n.id, Frontmatter: parsed.Frontmatter, Body: parsed.Body, Links: []NoteLink{}, Assets: map[string]string{}, Demos: []NoteDemo{}, Warnings: []string{}}
 	if parsed.Warning != "" {
 		n.data.Warnings = append(n.data.Warnings, parsed.Warning)
 		s.warn("%s: %s", s.rel(abs), parsed.Warning)
@@ -387,13 +387,10 @@ func (s *scanner) noteFile(abs, rel, idPrefix, folderID, course string) *scanNot
 	}
 	n.data.Title = title
 	typ := "material"
-	for _, key := range []string{"type", "folder_section"} {
-		if v, ok := parsed.Frontmatter[key].(string); ok && v != "" {
-			typ = v
-			break
-		}
+	if v, ok := parsed.Frontmatter["type"].(string); ok && v != "" {
+		typ = v
 	}
-	n.entry = NoteEntry{ID: n.id, FolderID: folderID, Path: s.rel(abs), Title: title, Tags: tags(parsed.Frontmatter["tags"]), Type: typ, Updated: scalarText(parsed.Frontmatter["updated"])}
+	n.entry = NoteEntry{ID: n.id, FolderID: folderID, Path: s.rel(abs), Title: title, Tags: tags(parsed.Frontmatter["tags"]), Type: typ}
 	return n
 }
 

@@ -3,7 +3,7 @@ import { CaretDown, List, X } from "@phosphor-icons/react";
 import { parse as parseYaml } from "yaml";
 import showcase from "./showcase.md?raw";
 import { renderShowcase } from "./showcase-renderer";
-import { buildReaderDocument, ReaderPage, readerHeadingIds } from "./reader-document";
+import { buildReaderDocument, ReaderPage } from "./reader-document";
 import { decodeFragment, revealTarget } from "./navigation";
 import { Button, Disclosure, Switch, TabLink } from "./design-system";
 import { ViewerActions, ViewerChrome, ViewerHeadingNavigation, ViewerNavigation, ViewerPager, ViewerSearch } from "./ViewerChrome";
@@ -141,8 +141,8 @@ export function App() {
     </ViewerChrome>
     <aside id="package-navigation" className={`package-rail ${navOpen ? "open" : ""}`} aria-label="Daftar Konten" inert={isNarrow && !navOpen ? true : undefined}>
       <div className="rail-heading"><h2>Daftar Isi</h2><button onClick={() => { if (isNarrow) setNavOpen(false); else setDesktopNavOpen(false); }} aria-label="Tutup panel Daftar Konten"><X aria-hidden /></button></div>
-      <nav className="rail-outline" aria-label="Daftar Isi">{railSections.length ? railSections.map((section) => <a key={section.id} className={section.level === 3 ? "rail-subheading" : undefined} aria-current={section.id === (view === "materi" ? currentHeading : activeSection) ? "location" : undefined} href={`#${section.id}`}>{section.title}</a>) : <p className="rail-empty">Belum ada header.</p>}</nav>
-      <h2 className="fixture-heading">Daftar Materi</h2><nav className="rail-outline material-list" aria-label="Daftar Materi">{materials.map((material) => <a key={material.key} href={urlFor(material.key, lastPages.current.get(material.key))} aria-current={selected === material.key ? "page" : undefined} onClick={(event) => navigateMaterial(event, material.key)}>{material.title}</a>)}</nav>
+      <nav className="rail-outline" aria-label="Daftar Isi">{railSections.length ? railSections.map((section) => <a key={section.id} aria-current={section.id === (view === "materi" ? currentHeading : activeSection) ? "location" : undefined} href={`#${section.id}`}>{section.title}</a>) : <p className="rail-empty">Belum ada header.</p>}</nav>
+      <h2 className="fixture-heading">Daftar Materi</h2><nav className="rail-outline" aria-label="Daftar Materi">{materials.map((material) => <a key={material.key} href={urlFor(material.key, lastPages.current.get(material.key))} aria-current={selected === material.key ? "page" : undefined} onClick={(event) => navigateMaterial(event, material.key)}>{material.title}</a>)}</nav>
       {!isNarrow && <div className="rail-resize" role="separator" aria-label="Lebar daftar isi" aria-orientation="vertical" aria-valuemin={180} aria-valuemax={440} aria-valuenow={railWidth} tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); setRailWidth((width) => Math.min(440, Math.max(180, width + (event.key === "ArrowRight" ? 10 : -10)))); } }} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) setRailWidth(Math.min(440, Math.max(180, event.clientX))); }} />}
     </aside>
     {navOpen && <button className="scrim" onClick={() => setNavOpen(false)} aria-label="Tutup overlay Daftar Konten" />}

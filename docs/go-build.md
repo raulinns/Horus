@@ -14,7 +14,7 @@ Standard library only, plus `gopkg.in/yaml.v3` for frontmatter (arbitrary YAML: 
 | File | Content |
 | --- | --- |
 | `manifest.json` | Folder tree with recursive note counts, one entry per note, `Materi` sources (name, size, raw GitHub URL). |
-| `notes/<id>.<hash>.json` | Frontmatter, H2/H3 outline, raw Markdown body, resolved links with `missing`, asset URLs, demos, warnings. No HTML. |
+| `notes/<id>.<hash>.json` | Frontmatter, raw Markdown body, resolved links with `missing`, asset URLs, demos, warnings. No HTML. |
 | `search-index.json` | Per note: title, tags, and sections: heading slug, heading, and text blocks (paragraph, list item, table row, callout title, side note). Fenced code and display math are dropped; a long formula becomes "…". |
 | `demos/`, `assets/` | Demo modules and images up to 512 kB, hashed names. Binaries are never copied. |
 
@@ -30,7 +30,6 @@ Types: `build/types.go` and `frontend/src/content-types.ts` (keep both in step).
 - Links: `[[x]]`, `[[x|alias]]`, `[[x#h]]`, `[[x#h|alias]]` (`[[#h]]` stays inside the note), and Markdown links to `.md`/`.js`. A target matches by base name or title, same Course first. Broken links get `missing: true` and a build warning. Links in code are ignored.
 - Heading ids and link-name rules are checked on both sides with `shared/link-contract.json` (`go test` and `frontend/tests/link-contract.test.ts`).
 - Order inside a folder: `order.materials` in the notes folder or assessment `folder.json`, then path. A `materials` folder of a Topic uses the `folder.json` of that Topic.
-- `updated` comes from frontmatter only (file times are not stable in a clone).
 - A bad note warns and still publishes; the build continues.
 
 ## Spike answers

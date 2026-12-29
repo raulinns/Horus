@@ -4,7 +4,6 @@ dist/
 *.tsbuildinfo
 __pycache__/
 .env.local
-content/uploads/
 frontend/evidence/playwright-results/
 frontend/evidence/playwright-report/
 docs/design-system.html

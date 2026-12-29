@@ -13,7 +13,7 @@ for (const theme of ["light", "dark"] as const) {
         await page.getByRole("navigation", { name: "Navigasi materi" }).getByRole("link", { name: "Sumber", exact: true }).click();
         await page.locator("#viewer-frontmatter").click();
       }
-      await expect(page).toHaveScreenshot(`${theme}-${state}.png`, { animations: "disabled", maxDiffPixels: 0 });
+      await expect(page).toHaveScreenshot(`${theme}-${state}.png`, { maxDiffPixels: 0 });
     });
   }
 }

@@ -35,7 +35,7 @@ test("Header 2 stays with its parent and reader navigation does not reload", asy
 });
 
 test("reading mode, source disclosures and theme remain available", async ({ page }) => {
-  await page.goto("/?syntax-test&fixture=knn&mode=all#user-content-heading-3");
+  await page.goto("/?syntax-test&mode=all#user-content-heading-3");
   await expect(page).toHaveURL(/\/\?mode=all#user-content-heading-3$/);
   await page.locator(".reading-settings summary").click();
   const toggle = page.getByRole("switch", { name: "Satu header per halaman" });

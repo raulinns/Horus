@@ -25,7 +25,6 @@ type NoteEntry struct {
 	Title    string   `json:"title"`
 	Tags     []string `json:"tags"`
 	Type     string   `json:"type"`
-	Updated  string   `json:"updated"`
 	File     string   `json:"file"`
 }
 
@@ -47,17 +46,10 @@ type NoteDemo struct {
 	URL   string `json:"url"`
 }
 
-type Heading struct {
-	Level int    `json:"level"`
-	Title string `json:"title"`
-	Slug  string `json:"slug"`
-}
-
 type NoteData struct {
 	ID          string            `json:"id"`
 	Title       string            `json:"title"`
 	Frontmatter map[string]any    `json:"frontmatter"`
-	Outline     []Heading         `json:"outline"`
 	Body        string            `json:"body"`
 	Links       []NoteLink        `json:"links"`
 	Assets      map[string]string `json:"assets"`

@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"path"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -17,7 +16,6 @@ var (
 	inlineCodeRe  = regexp.MustCompile("(`+)[^`\n]+?(`+)")
 	wikiRe        = regexp.MustCompile(`(!?)\[\[([^\]\n]+)\]\]`)
 	mdLinkRe      = regexp.MustCompile(`(!?)\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)`)
-	headingRe     = regexp.MustCompile(`(?m)^(#{2,3})[ \t]+(.+?)[ \t]*#*[ \t]*$`)
 	h1Re          = regexp.MustCompile(`(?m)^#[ \t]+(.+?)[ \t]*$`)
 	explicitIDRe  = regexp.MustCompile(`\s*\{#[a-z0-9]+(?:-[a-z0-9]+)*\}\s*$`)
 	slugDropRe    = regexp.MustCompile(`[^\p{L}\p{N}\s-]`)
@@ -126,23 +124,6 @@ func blank(s string) string {
 		}
 	}
 	return string(out)
-}
-
-func outline(masked string) []Heading {
-	var list []Heading
-	seen := map[string]int{}
-	for _, m := range headingRe.FindAllStringSubmatch(masked, -1) {
-		title := explicitIDRe.ReplaceAllString(m[2], "")
-		slug := headingSlug(title)
-		if n := seen[slug]; n > 0 {
-			seen[slug]++
-			slug = slug + "-" + strconv.Itoa(n+1)
-		} else {
-			seen[slug] = 1
-		}
-		list = append(list, Heading{Level: len(m[1]), Title: strings.TrimSpace(title), Slug: slug})
-	}
-	return list
 }
 
 func firstH1(masked string) string {

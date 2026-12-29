@@ -11,7 +11,7 @@ export function parseLocalNote(markdown: string, filename: string): Omit<LocalNo
   const parts = /^﻿?---\r?\n(?:([\s\S]*?)\r?\n)??---(?:\r?\n|$)([\s\S]*)$/.exec(markdown);
   let metadata: Record<string, unknown> = {};
   if (parts) {
-    const document = parseDocument(parts[1] ?? "", { uniqueKeys: true });
+    const document = parseDocument(parts[1] ?? "");
     if (document.errors.length) throw new Error("Invalid YAML frontmatter. Fix the metadata and try again.");
     const parsed: unknown = document.toJS({ maxAliasCount: 20 });
     if (parsed !== null && (typeof parsed !== "object" || Array.isArray(parsed))) throw new Error("Frontmatter must contain named fields.");

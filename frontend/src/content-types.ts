@@ -13,7 +13,7 @@ export interface FolderNode {
   /** Shortcut: the folder lives in another Semester (retake Course). */
   shortcutOf?: string;
 }
-export interface NoteEntry { id: string; folderId: string; path: string; title: string; tags: string[]; type: string; updated: string; file: string }
+export interface NoteEntry { id: string; folderId: string; path: string; title: string; tags: string[]; type: string; file: string }
 export interface Manifest { folders: FolderNode[]; notes: NoteEntry[] }
 export interface NoteLink { target: string; id?: string; demo?: string; missing: boolean }
 export interface NoteDemo { id: string; title: string; url: string }

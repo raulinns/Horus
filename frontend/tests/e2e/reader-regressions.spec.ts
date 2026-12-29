@@ -7,7 +7,7 @@ interface Fake { body: string; demos?: string[]; labDemos?: string[]; format?: s
 async function serve(page: Page, { body, demos = [], labDemos, format }: Fake) {
   const notes: Record<string, object> = { [id]: { id, title: "Catatan", frontmatter: { format }, body, links: demos.map((name) => ({ target: `${name}.js`, demo: `demo-${name}`, missing: false })), assets: {}, demos: demos.map(demo), warnings: [] } };
   if (labDemos) notes[lab] = { id: lab, title: "Laboratory", frontmatter: {}, body: "## Lab", links: [], assets: {}, demos: labDemos.map(demo), warnings: [] };
-  await page.route("**/content/manifest.json", (route) => route.fulfill({ json: { folders: [], notes: Object.keys(notes).map((key) => ({ id: key, folderId: "c/uts", path: `${key}.md`, title: key, tags: ["satu"], type: "note", updated: "", file: `notes/${key.replaceAll("/", "_")}.json` })) } }));
+  await page.route("**/content/manifest.json", (route) => route.fulfill({ json: { folders: [], notes: Object.keys(notes).map((key) => ({ id: key, folderId: "c/uts", path: `${key}.md`, title: key, tags: ["satu"], type: "note", file: `notes/${key.replaceAll("/", "_")}.json` })) } }));
   for (const [key, note] of Object.entries(notes)) await page.route(`**/content/notes/${key.replaceAll("/", "_")}.json`, (route) => route.fulfill({ json: note }));
 }
 const article = (page: Page) => page.locator("article.reference-viewer");

@@ -38,7 +38,6 @@ type kmTopic struct {
 	PhaseSource string      `json:"phase_source"`
 	Concepts    []kmConcept `json:"concepts"`
 	NotePaths   []string    `json:"notes"`
-	Notes       []kmNoteRef `json:"-"`
 }
 
 type kmCourse struct {

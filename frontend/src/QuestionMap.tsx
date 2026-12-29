@@ -4,7 +4,7 @@ import { Button } from "./design-system";
 import { decodeFragment, revealTarget } from "./navigation";
 import { ViewerPager } from "./ViewerChrome";
 import { setLayerFolds, type ReaderDocument } from "./reader-document";
-import { buildQuestionMap, EMPTY_FILTER, examOf, filterOptions, groupQuestions, matches, orderQuestions, UNKNOWN_EXAM, type Filter, type Question, type QuestionMapModel, type Section } from "./question-map-model";
+import { buildQuestionMap, EMPTY_FILTER, filterOptions, groupQuestions, matches, orderQuestions, UNKNOWN_EXAM, type Filter, type Question, type QuestionMapModel, type Section } from "./question-map-model";
 import "./question-map.css";
 
 const TWO_COLUMNS = 640; // width of this view, not of the window: the contents rail and the demo panel take space too

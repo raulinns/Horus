@@ -198,7 +198,7 @@ function extendedSyntax(options?: { resolveLink?: (target: string) => string; re
   };
 }
 
-const schema = { ...defaultSchema, tagNames: [...(defaultSchema.tagNames ?? []), "aside", "details", "summary", "kbd", "mark", "ins", "sub", "sup"], attributes: { ...defaultSchema.attributes, "*": [...(defaultSchema.attributes?.["*"] ?? []), "id", "className"], details: ["open"], img: [...(defaultSchema.attributes?.img ?? []), "width"] } };
+const schema = { ...defaultSchema, tagNames: [...(defaultSchema.tagNames ?? []), "aside", "mark"], attributes: { ...defaultSchema.attributes, "*": [...(defaultSchema.attributes?.["*"] ?? []), "className"] } };
 
 function resolveSanitizedFragments() {
   return (tree: HtmlRoot) => {
@@ -215,13 +215,6 @@ function resolveSanitizedFragments() {
       while (!ids.has(target) && target.startsWith("user-content-") && ids.has(target.slice("user-content-".length))) target = target.slice("user-content-".length);
       if (!ids.has(target) && ids.has(`user-content-${target}`)) target = `user-content-${target}`;
       node.properties.href = `#${target}`;
-    });
-    visit(tree, "element", (node) => {
-      if (node.tagName !== "a" || typeof node.properties.href !== "string" || node.properties.id) return;
-      const match = /^#user-content-fn-(.+)$/.exec(node.properties.href);
-      if (!match) return;
-      const referenceId = `user-content-fnref-${match[1]}`;
-      if (!ids.has(referenceId)) { node.properties.id = referenceId; ids.add(referenceId); }
     });
   };
 }

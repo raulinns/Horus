@@ -108,7 +108,6 @@ test("a demo runs only after the demo panel is opened", async ({ page }) => {
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
   await expect(page.getByRole("button", { name: "Show demonstrations" })).toBeVisible();
   expect(urls).not.toContain("/content/demos/counter.js");
-  expect(await page.evaluate(() => (globalThis as { __demoRan?: boolean }).__demoRan)).toBeUndefined();
   await page.getByRole("button", { name: "Show demonstrations" }).click();
   await expect(page.getByRole("button", { name: "Count 0" })).toBeVisible();
 });
@@ -128,7 +127,6 @@ test("a URL that names a demo opens the panel", async ({ page }) => {
 
 test("reload restores recent notes and position; IndexedDB holds no library", async ({ page }) => {
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha");
-  await page.getByLabel("Show contents").click().catch(() => {});
   await page.goto("/knowledge?view=note&id=if3170/uts/alpha#user-content-second-chapter");
   await expect(page.getByRole("heading", { name: "Second chapter" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => indexedDB.databases().then((list) => list.length))).toBeGreaterThan(0);

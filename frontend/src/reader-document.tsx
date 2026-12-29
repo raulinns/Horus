@@ -19,8 +19,7 @@ export function readerHeadingIds(options?: { usedIds: Set<string> }) {
     for (const node of tree.children) {
       if (node.type !== "element" || !/^h[1-6]$/.test(node.tagName) || node.properties.id) continue;
       const text = textOf(node);
-      const explicit = /\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/.exec(text);
-      const base = explicit?.[1] ?? `reader-${text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-") || "heading"}`;
+      const base = `reader-${text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-") || "heading"}`;
       let id = base;
       let suffix = 2;
       while (ids.has(id)) id = `${base}-${suffix++}`;
@@ -56,7 +55,7 @@ export function buildReaderDocument(content: ReactNode, options?: { english?: bo
   for (const node of flatNodes(content)) {
     const props = isValidElement<NodeProps>(node) ? node.props : undefined;
     const tag = props?.node?.tagName ?? (isValidElement(node) && typeof node.type === "string" ? node.type : "");
-    const title = textFromReact(props?.children).replace(/\s*\{#[^}]+\}\s*$/, "");
+    const title = textFromReact(props?.children);
     const footnotes = props?.["data-footnotes"] !== undefined;
     if ((tag === "h2" && props?.id) || footnotes) {
       if (current.nodes.some((child) => typeof child !== "string" || child.trim())) pages.push(current);

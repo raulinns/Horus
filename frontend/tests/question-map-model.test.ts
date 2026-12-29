@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { buildQuestionMap, EMPTY_FILTER, filterOptions, groupQuestions, matches, orderQuestions, parseExamLine, UNKNOWN_EXAM } from "../src/question-map-model";
-import { buildReaderDocument } from "../src/reader-document";
+import { buildReaderDocument, textFromReact } from "../src/reader-document";
 import { renderShowcase } from "../src/showcase-renderer";
 
 const parse = (markdown: string) => { const document = buildReaderDocument(renderShowcase(markdown, { english: true }), { english: true }); return { document, map: buildQuestionMap(document) }; };
 const fixture = readFileSync("tests/fixtures/question-map/question-map.md", "utf8").replace(/^---[\s\S]*?---\n/, "");
 const { document, map } = parse(fixture);
-const question = (title: string) => map.questions.find((item) => item.title.startsWith(title))!;
+const question = (title: string) => map.questions.find((item) => textFromReact(item.heading).startsWith(title))!;
 const html = (nodes: React.ReactNode[]) => renderToStaticMarkup(nodes as unknown as React.ReactElement);
 
 describe("Ujian line", () => {
@@ -40,7 +40,7 @@ describe("question map", () => {
   });
 
   it("lists content that is not a question as sections", () => {
-    expect(map.sections.map((section) => [section.title, section.material])).toEqual([
+    expect(map.sections.map((section) => [textFromReact(section.heading), section.material])).toEqual([
       ["Pengantar", undefined], ["UTS", undefined], ["UAS", undefined], ["Pengantar", "Clustering"], ["Langkah pengerjaan", "Clustering"], ["Catatan kaki", undefined],
     ]);
     expect(html(map.sections[4]!.body)).toContain("Judul ini bukan soal.");
@@ -74,7 +74,7 @@ describe("filter and order", () => {
 
   it("orders by material, exam, then newest year", () => {
     const { map: small } = parse("## Latihan A\n\n### Esai\n\n#### Lama\n\nUjian: UAS 2020/2021\n\n#### Baru\n\nUjian: UAS 2024/2025\n\n#### Awal\n\nUjian: Kuis 2019/2020");
-    expect(orderQuestions(small, EMPTY_FILTER).map((item) => item.title)).toEqual(["Awal", "Baru", "Lama"]);
+    expect(orderQuestions(small, EMPTY_FILTER).map((item) => textFromReact(item.heading))).toEqual(["Awal", "Baru", "Lama"]);
   });
 
   it("handles a map without questions", () => {

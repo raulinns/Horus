@@ -70,7 +70,6 @@
         "uts"
       ],
       "type": "material",
-      "updated": "2026-11-01",
       "file": "notes/alpha.12345678.json"
     },
     {
@@ -82,7 +81,6 @@
         "ml"
       ],
       "type": "material",
-      "updated": "2026-11-02",
       "file": "notes/beta.87654321.json"
     },
     {
@@ -92,7 +90,6 @@
       "title": "Laboratory",
       "tags": [],
       "type": "material",
-      "updated": "2026-11-03",
       "file": "notes/laboratory.13572468.json"
     }
   ]

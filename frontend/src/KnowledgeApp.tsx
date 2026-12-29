@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
-import { ArrowLeft, ArrowRight, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
+import { ArrowLeft, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
 import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadKnowledgeMap, loadManifest, loadNote } from "./content-client";
 import type { KnowledgeMapData } from "./knowledge-map-model";
@@ -78,7 +78,7 @@ function DemoHost({ demo, dock }: { demo: NoteDemo; dock?: boolean }) {
     importDemo(demo.url).then((module: DemoModule) => { if (!stopped) cleanup = module.mount(root, demoContext); }).catch(() => { if (!stopped) { setFailed(true); setStarted(false); } });
     return () => { stopped = true; if (typeof cleanup === "function") cleanup(); root.replaceChildren(); };
   }, [started, demo.url]);
-  return <section id={dock ? undefined : demo.id} className="demo-host" aria-label={demo.title} ref={ref}>{!started && <Button onClick={() => setStarted(true)}>Start {demo.title}</Button>}{failed && <p role="alert">This demo could not load.</p>}</section>;
+  return <section className="demo-host" aria-label={demo.title} ref={ref}>{!started && <Button onClick={() => setStarted(true)}>Start {demo.title}</Button>}{failed && <p role="alert">This demo could not load.</p>}</section>;
 }
 
 const dockStorageKey = "horus-demo-dock";
@@ -129,7 +129,7 @@ function FolderPage({ trail, manifest, collectionView, setCollectionView }: { tr
   </>;
 }
 
-type LoadState<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; value: T };
+type LoadState<T> = { status: "loading" } | { status: "error"; message?: string } | { status: "ready"; value: T };
 
 export function KnowledgeApp() {
   const [manifest, setManifest] = useState<LoadState<Manifest>>({ status: "loading" });
@@ -204,7 +204,7 @@ export function KnowledgeApp() {
     if (!entry) return;
     let live = true;
     setNoteState({ id: entry.id, state: { status: "loading" } });
-    loadNote(entry).then((value) => { if (live) setNoteState({ id: entry.id, state: { status: "ready", value } }); }).catch(() => { if (live) setNoteState({ id: entry.id, state: { status: "error", message: "This note could not be loaded." } }); });
+    loadNote(entry).then((value) => { if (live) setNoteState({ id: entry.id, state: { status: "ready", value } }); }).catch(() => { if (live) setNoteState({ id: entry.id, state: { status: "error" } }); });
     return () => { live = false; };
   }, [entry?.id, attempt]);
   // The same object on every render, so a local note is parsed once.
@@ -253,7 +253,6 @@ export function KnowledgeApp() {
   const dockDemos = [...labDemos, ...(activeNote?.demos ?? []).filter((demo) => !labDemos.some((item) => item.id === demo.id))];
   const dockVisible = dockOpen && !!documentModel && dockDemos.length > 0;
   useEffect(() => { try { localStorage.setItem(`${dockStorageKey}-open`, dockOpen ? "1" : "0"); } catch { /* storage unavailable */ } }, [dockOpen]);
-  const contextTitle = view === "note" || view === "local" ? activeNote?.title ?? "Library" : view === "folder" ? trail?.at(-1)?.name ?? "Folder" : view === "tag" ? `#${id}` : ({ home: "Library", all: "All notes", recent: "Recently opened", tags: "Tags", guide: "Petunjuk membaca" }[view] ?? "Library");
   const readerBase = view === "local" ? href({ view: "local", id }) : noteHref(id, from);
   const activeReaderPage = documentModel?.targets.get(fragment) ?? documentModel?.pages[0]?.id;
   const activePage = documentModel?.pages.find((page) => page.id === activeReaderPage);
@@ -283,7 +282,7 @@ export function KnowledgeApp() {
   const noteFailed = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "error";
   return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--horus-reading-measure": "none", "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
     <a className="skip-link" href="#library-main">Skip to content</a>
-    <ViewerChrome contextTitle={contextTitle} brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
+    <ViewerChrome brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
       search={<ViewerSearch id="library-search" label="Search notes" ref={searchContainer} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onClear={search ? () => { setSearch(""); searchRef.current?.focus(); } : undefined} inputProps={{ ref: searchRef, placeholder: "Search notes…", value: search, onFocus: () => setSearchOpen(true), onChange: (event) => { setSearch(event.target.value); setSearchOpen(true); }, autoComplete: "off", ...noteSearch.inputProps }}>
         {noteSearch.panel}
       </ViewerSearch>}
@@ -299,8 +298,8 @@ export function KnowledgeApp() {
     {documentModel && <><aside id="note-contents" className={`package-rail${contentsOpen ? " open" : ""}`} aria-label="Contents" inert={!contentsOpen ? true : undefined}>
       <div className="rail-heading"><h2>Contents</h2><button type="button" onClick={() => setContentsOpen(false)} aria-label="Close contents"><X aria-hidden /></button></div>
       <h3 className="rail-group">Daftar isi</h3>
-      <nav className="rail-outline" aria-label="Note contents">{contentsLinks.length ? contentsLinks.map((section) => <a key={section.id} className={section.level > 1 ? "rail-subheading" : undefined} data-level={section.level} href={`${readerBase}#${section.id}`} aria-current={section.id === activeContentsTarget ? "location" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{section.title}</a>) : <p className="rail-empty">No headings in this note.</p>}</nav>
-      {siblings.length > 1 && <><h3 className="rail-group">Daftar halaman</h3><nav className="rail-outline rail-pages" aria-label="Folder pages">{siblings.map((note) => <a key={note.id} href={noteHref(note.id, from)} aria-current={note.id === id ? "page" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{note.title}</a>)}</nav></>}
+      <nav className="rail-outline" aria-label="Note contents">{contentsLinks.length ? contentsLinks.map((section) => <a key={section.id} data-level={section.level} href={`${readerBase}#${section.id}`} aria-current={section.id === activeContentsTarget ? "location" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{section.title}</a>) : <p className="rail-empty">No headings in this note.</p>}</nav>
+      {siblings.length > 1 && <><h3 className="rail-group">Daftar halaman</h3><nav className="rail-outline" aria-label="Folder pages">{siblings.map((note) => <a key={note.id} href={noteHref(note.id, from)} aria-current={note.id === id ? "page" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{note.title}</a>)}</nav></>}
     </aside>{contentsOpen && <button className="scrim" onClick={() => setContentsOpen(false)} aria-label="Close contents overlay" />}</>}
     <main className="viewer library-main" id="library-main" ref={mainRef} tabIndex={-1}>
       {focus && <Button className="library-exit-focus" onClick={() => setFocus(false)}>Exit focus mode</Button>}

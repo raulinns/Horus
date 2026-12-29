@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowRight, PlusCircle } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 
 interface LibraryCardProps {
   href: string;

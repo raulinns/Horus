@@ -9,23 +9,6 @@
     "title": "Alpha note",
     "updated": "2026-11-01T00:00:00Z"
   },
-  "outline": [
-    {
-      "level": 2,
-      "title": "First chapter",
-      "slug": "first-chapter"
-    },
-    {
-      "level": 2,
-      "title": "Second chapter",
-      "slug": "second-chapter"
-    },
-    {
-      "level": 3,
-      "title": "Detail",
-      "slug": "detail"
-    }
-  ],
   "body": "## First chapter\nIntro with $x^2$. See [[beta]], [[beta|the beta note]], [[beta#Only chapter]], [[beta#Only chapter|beta chapter]], [[#Second chapter]] and [[gone]].\nAlso [a markdown link](beta.md#only-chapter) and the [lab](demos/counter.js).\n\n![Dot](diagrams/dot.svg) and ![Missing](diagrams/none.png)\n\n## Second chapter\n```\n[[not-a-link]] and ## not a heading\n```\n### Detail\nText with `[[inline-code]]`.\n",
   "links": [
     {

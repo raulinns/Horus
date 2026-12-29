@@ -8,7 +8,7 @@ const fixture = readFileSync("tests/fixtures/question-map/question-map.md", "utf
 const body = fixture.replace(/^---[\s\S]*?---\n/, "");
 
 async function serve(page: Page, frontmatter: Record<string, unknown> = { title: "Peta Soal", format: "soal" }) {
-  await page.route("**/content/manifest.json", (route) => route.fulfill({ json: { folders: [], notes: [{ id, folderId: "if3170/uas", path: "question-map.md", title: "Peta Soal", tags: [], type: "note", updated: "", file: "notes/question-map.json" }] } }));
+  await page.route("**/content/manifest.json", (route) => route.fulfill({ json: { folders: [], notes: [{ id, folderId: "if3170/uas", path: "question-map.md", title: "Peta Soal", tags: [], type: "note", file: "notes/question-map.json" }] } }));
   await page.route("**/content/notes/question-map.json", (route) => route.fulfill({ json: { id, title: "Peta Soal", frontmatter, body, links: [], assets: {}, demos: [], warnings: [] } }));
 }
 const stage = (page: Page) => page.locator(".question-stage");

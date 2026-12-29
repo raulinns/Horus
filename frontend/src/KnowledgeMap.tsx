@@ -7,7 +7,7 @@ import "./knowledge-map.css";
 
 type Ref = KmCourse | KmTopic;
 interface GNode { id: string; ref: Ref; ghost: boolean; deg: number; lines: string[]; group: string; x?: number; y?: number; vx?: number; vy?: number; fx?: number; fy?: number }
-interface GLink { source: string | GNode; target: string | GNode; reasons: KmEdge["reasons"] }
+interface GLink { source: string | GNode; target: string | GNode }
 type ColorBy = "domain" | "semester" | "exam" | "course";
 type Layout = "layered" | "free";
 
@@ -103,7 +103,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       return !!f && (a === f || b === f);
     };
     const dimmed = () => !!(live.current.marked || focusOf());
-    g.nodeId("id").nodeRelSize(1).nodeVal((n) => radius(n) ** 2).nodeLabel(() => "")
+    g.nodeRelSize(1).nodeVal((n) => radius(n) ** 2)
       .linkColor((l) => linkLit(l) ? live.current.colors.action! : dimmed() ? live.current.colors.faint! : live.current.colors.edge!)
       .linkWidth((l) => (linkLit(l) ? 1.2 : 0.5) * live.current.settings.linkWidth)
       .linkDirectionalArrowLength(() => live.current.settings.arrows ? (live.current.level === "course" ? 3.5 : 2.4) : 0)
@@ -131,7 +131,6 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
           ctx.fillStyle = gradient; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fill();
         }
       })
-      .nodeCanvasObjectMode(() => "replace")
       .nodeCanvasObject((n, ctx, scale) => {
         const s = live.current, r = radius(n), on = lit(n.id), size = labelSize(s.level, s.nodes.length);
         const color = groupColor(n.group, model);
@@ -384,8 +383,8 @@ function buildGraph(model: KmModel, o: { level: KmLevel; course: string; path?: 
   let all = new Set([...visible, ...external]);
   if (q) all = new Set([...all].filter((id) => norm(pick[id]!.label).includes(q)));
   all = new Set([...all].filter((id) => !o.hidden.has(groupOf(pick[id]!, settings.colorBy, model).key)));
-  let links: GLink[] = edges.filter((e) => all.has(e.from) && all.has(e.to)).map((e) => ({ source: e.from, target: e.to, reasons: e.reasons }));
-  if (settings.direct) links = reduceEdges(links.map((l) => ({ ...l, from: l.source as string, to: l.target as string }))).map(({ source, target, reasons }) => ({ source, target, reasons }));
+  let links: GLink[] = edges.filter((e) => all.has(e.from) && all.has(e.to)).map((e) => ({ source: e.from, target: e.to }));
+  if (settings.direct) links = reduceEdges(links.map((l) => ({ ...l, from: l.source as string, to: l.target as string }))).map(({ source, target }) => ({ source, target }));
   const deg: Record<string, number> = {};
   for (const l of links) { deg[l.source as string] = (deg[l.source as string] ?? 0) + 1; deg[l.target as string] = (deg[l.target as string] ?? 0) + 1; }
   if (!settings.orphans) all = new Set([...all].filter((id) => deg[id]));

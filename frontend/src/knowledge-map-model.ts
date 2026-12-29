@@ -13,15 +13,14 @@ export interface KnowledgeMapData { domains: { id: string; label: string }[]; co
 
 export type KmLevel = "course" | "topic";
 export interface KmCourse { kind: "course"; id: string; label: string; code: string; name: string; semester: number; domain: string; topics: string[] }
-export interface KmTopic { kind: "topic"; id: string; label: string; course: string; domain: string; semester: number; phase: string | null; phaseSource: string; concepts: string[]; notes: KmNoteRef[] }
-export interface KmConcept { kind: "concept"; id: string; label: string; topic: string; course: string }
+export interface KmTopic { kind: "topic"; id: string; label: string; course: string; phase: string | null; phaseSource: string; concepts: string[]; notes: KmNoteRef[] }
+export interface KmConcept { id: string; label: string }
 export interface KmEdge { from: string; to: string; reasons: KmRelation[] }
 export interface KmModel {
   domains: Record<string, string>;
   courses: Record<string, KmCourse>;
   topics: Record<string, KmTopic>;
   concepts: Record<string, KmConcept>;
-  relations: KmRelation[];
   inRel: Record<string, KmRelation[]>;
   outRel: Record<string, KmRelation[]>;
   topicEdges: KmEdge[];
@@ -58,11 +57,11 @@ export function buildModel(data: KnowledgeMapData): KmModel {
     courses[c.id] = { kind: "course", id: c.id, label: c.label, code: coded ? c.label.split(" ")[0]! : "", name: coded ? c.label.split(" ").slice(1).join(" ") : c.label, semester: c.semester, domain: c.domain, topics: [] };
     for (const t of c.topics) {
       const tid = `${c.id}/${t.id}`;
-      topics[tid] = { kind: "topic", id: tid, label: t.label, course: c.id, domain: c.domain, semester: c.semester, phase: t.phase, phaseSource: t.phaseSource, concepts: [], notes: t.notes };
+      topics[tid] = { kind: "topic", id: tid, label: t.label, course: c.id, phase: t.phase, phaseSource: t.phaseSource, concepts: [], notes: t.notes };
       courses[c.id]!.topics.push(tid);
       for (const k of t.concepts) {
         const kid = `${tid}.${k.id}`;
-        concepts[kid] = { kind: "concept", id: kid, label: k.label, topic: tid, course: c.id };
+        concepts[kid] = { id: kid, label: k.label };
         topics[tid]!.concepts.push(kid);
       }
     }
@@ -78,7 +77,7 @@ export function buildModel(data: KnowledgeMapData): KmModel {
   const reaches = reachability(courseEdgesAll);
   const courseEdges = courseEdgesAll.filter((e) => rank[e.from]! < rank[e.to]! || !reaches(e.to, e.from));
   const domains = Object.fromEntries(data.domains.map((d) => [d.id, d.label]));
-  return { domains, courses, topics, concepts, relations, inRel, outRel, topicEdges: aggregate(relations, topicOf), courseEdges, courseEdgesAll, rank };
+  return { domains, courses, topics, concepts, inRel, outRel, topicEdges: aggregate(relations, topicOf), courseEdges, courseEdgesAll, rank };
 }
 
 /** Test for a path from → … → to. With `indirect`, the edge from → to itself does not count. */

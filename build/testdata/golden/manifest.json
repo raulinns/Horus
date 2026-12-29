@@ -135,8 +135,7 @@
       "title": "Hashing",
       "tags": [],
       "type": "material",
-      "updated": "2026-09-01",
-      "file": "notes/extracurricular__cyber-security__hashing.bcb3531b.json"
+      "file": "notes/extracurricular__cyber-security__hashing.0095d12f.json"
     },
     {
       "id": "if0001-no-json/uas/bad-yaml",
@@ -145,8 +144,7 @@
       "title": "bad-yaml",
       "tags": [],
       "type": "material",
-      "updated": "",
-      "file": "notes/if0001-no-json__uas__bad-yaml.e0881d8b.json"
+      "file": "notes/if0001-no-json__uas__bad-yaml.7b9758d7.json"
     },
     {
       "id": "if0001-no-json/uas/orphan",
@@ -155,8 +153,7 @@
       "title": "Orphan",
       "tags": [],
       "type": "material",
-      "updated": "2026-10-01",
-      "file": "notes/if0001-no-json__uas__orphan.6a721da3.json"
+      "file": "notes/if0001-no-json__uas__orphan.5873348e.json"
     },
     {
       "id": "test-course/uts/alpha",
@@ -168,8 +165,7 @@
         "uts"
       ],
       "type": "material",
-      "updated": "2026-11-01",
-      "file": "notes/test-course__uts__alpha.bff1a97d.json"
+      "file": "notes/test-course__uts__alpha.3a453d8e.json"
     },
     {
       "id": "test-course/uts/beta",
@@ -180,8 +176,7 @@
         "ml"
       ],
       "type": "material",
-      "updated": "2026-11-02",
-      "file": "notes/test-course__uts__beta.d2ef1030.json"
+      "file": "notes/test-course__uts__beta.d3d1773e.json"
     },
     {
       "id": "test-course/praktikum/lab",
@@ -190,8 +185,7 @@
       "title": "Lab one",
       "tags": [],
       "type": "material",
-      "updated": "2026-11-03",
-      "file": "notes/test-course__praktikum__lab.80bed3f2.json"
+      "file": "notes/test-course__praktikum__lab.86d75828.json"
     }
   ]
 }

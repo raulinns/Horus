@@ -3,7 +3,8 @@ import { CaretDown, Moon, Printer, SlidersHorizontal, Sun, X } from "@phosphor-i
 import { Button, Switch, TextInput } from "./design-system";
 
 interface ViewerChromeProps {
-  contextTitle: string;
+  /** Shown beside the brand when there is no brandControl. */
+  contextTitle?: string;
   brandHref: string;
   brandLabel?: string;
   onBrandClick?: MouseEventHandler<HTMLAnchorElement>;

@@ -12,8 +12,7 @@
     "test:e2e": "npm run design-system:reference && playwright test",
     "verify": "npm test && npm run build && npm run test:e2e",
     "design-system:reference": "tsx --tsconfig tsconfig.node.json scripts/design-system-reference.tsx",
-    "build:content": "cd ../build && go run . ../content/knowledge ../frontend/public/content",
-    "build:all": "npm run build:content && npm run build"
+    "build:content": "cd ../build && go run . ../content/knowledge ../frontend/public/content"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

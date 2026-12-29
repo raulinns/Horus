@@ -5,7 +5,6 @@ import { textFromReact, type ReaderDocument } from "./reader-document";
 // ids, footnotes and links stay the same as in the plain reader.
 export interface Question {
   id: string;
-  title: string;
   /** Rendered heading text, with its math. */
   heading: ReactNode;
   material: string;
@@ -18,7 +17,7 @@ export interface Question {
   body: ReactNode[];
 }
 /** Content that is not a question. Without `material` it belongs to the exam itself and is listed first. */
-export interface Section { id: string; title: string; heading: ReactNode; material?: string; body: ReactNode[] }
+export interface Section { id: string; heading: ReactNode; material?: string; body: ReactNode[] }
 export interface QuestionMapModel {
   questions: Question[];
   sections: Section[];
@@ -68,7 +67,7 @@ export function buildQuestionMap(document: ReaderDocument): QuestionMapModel {
     if (material && !materials.includes(material)) materials.push(material);
     // Heading whose content, up to the next question, becomes a section when there is any.
     const title = material || page.id === "reader-intro" ? "Pengantar" : page.id === "reader-footnotes" ? "Catatan kaki" : page.title;
-    let owner = { id: page.id, title, heading: title as ReactNode };
+    let owner = { id: page.id, heading: title as ReactNode };
     let form = "";
     let guide = false;
     open = undefined;
@@ -80,13 +79,13 @@ export function buildQuestionMap(document: ReaderDocument): QuestionMapModel {
         const title = textFromReact(props.children).trim();
         guide = title === "Langkah pengerjaan";
         form = guide ? "" : title;
-        owner = { id: props.id, title, heading: props.children };
+        owner = { id: props.id, heading: props.children };
         waiting.push(props.id);
         open = undefined;
         continue;
       }
       if (material && !guide && props?.id && isTag(node, "h4")) {
-        start(questions, { id: props.id, title: textFromReact(props.children).trim(), heading: props.children, material, others: [], form, exam: "", year: "", body: [] });
+        start(questions, { id: props.id, heading: props.children, material, others: [], form, exam: "", year: "", body: [] });
         continue;
       }
       if (!open) {
