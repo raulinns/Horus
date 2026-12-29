@@ -26,7 +26,7 @@ A003_Learning/
 4. A file over 100 MB stays on disk and is never pushed. `scripts/check-size.sh` in the vault lists such files.
 5. The Go build ignores symbolic links. A retaken Course lives in one Semester and uses `"alsoIn": ["semester-N"]` in its `folder.json`. A local symlink in the other Semester is only for convenience.
 6. Every `.md` file under a notes folder becomes a note, at any depth. Notes are sorted by `order.materials` in the `folder.json` of the notes folder (or of its assessment folder for `Catatan/`), matched by file stem; unlisted notes come last in path order.
-7. A demo is any `.js` file under a `demos/` directory. Its ID is `demo-<stem>`, unique per Course.
+7. A demo is any `.js` file under a `demos/` directory. Its ID is `demo-<stem>`, unique per Course or Extracurricular Topic.
 
 ## Notes folders
 

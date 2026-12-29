@@ -11,12 +11,13 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
 var outputDirs = []string{"notes", "demos", "assets"}
 
-var demoTitleRe = regexp.MustCompile(`title\s*:\s*["'\x60]([^"'\x60]+)["'\x60]`)
+var demoTitleRe = regexp.MustCompile("title\\s*:\\s*(?:\"([^\"]+)\"|'([^']+)'|`([^`]+)`)")
 
 func build(o options, stderr io.Writer) error {
 	warnings := 0
@@ -25,6 +26,9 @@ func build(o options, stderr io.Writer) error {
 		fmt.Fprintf(stderr, "warning: "+format+"\n", args...)
 	}}
 	folders := s.scan()
+	if len(s.failures) > 0 {
+		return fmt.Errorf("%s", strings.Join(s.failures, "; "))
+	}
 
 	// Duplicate ids fail the build: two notes must never share an address.
 	byID := map[string]*scanNote{}
@@ -52,10 +56,12 @@ func build(o options, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	resolve(s, o, byID, demos)
+	if err := resolve(s, o, demos); err != nil {
+		return err
+	}
 
 	manifest := Manifest{Folders: folders, Notes: []NoteEntry{}}
-	var index []SearchEntry
+	index := []SearchEntry{}
 	for _, n := range s.notes {
 		file, err := writeHashed(o, "notes", strings.ReplaceAll(n.id, "/", "__"), ".json", mustJSON(n.data))
 		if err != nil {
@@ -122,13 +128,14 @@ func prune(o options) error {
 	return nil
 }
 
-type builtDemo struct{ id, title, url string }
+type builtDemo struct{ id, title, url, path string }
 
 func copyDemos(s *scanner, o options) (map[string]builtDemo, error) {
 	built := map[string]builtDemo{}
 	for _, d := range s.demos {
-		key := d.course + "/" + strings.ToLower(d.stem)
-		if _, ok := built[key]; ok {
+		key := d.scope + "/" + strings.ToLower(d.stem)
+		if first, ok := built[key]; ok {
+			s.warn("%s: demo has the same name as %s in one Course and was not published", s.rel(d.path), s.rel(first.path))
 			continue
 		}
 		raw, err := os.ReadFile(d.path)
@@ -136,21 +143,21 @@ func copyDemos(s *scanner, o options) (map[string]builtDemo, error) {
 			s.warn("%s: cannot read demo: %v", s.rel(d.path), err)
 			continue
 		}
-		file, err := writeHashed(o, "demos", pathSlug(d.course+"-"+d.stem), ".js", raw)
+		file, err := writeHashed(o, "demos", pathSlug(d.scope+"-"+d.stem), ".js", raw)
 		if err != nil {
 			return nil, err
 		}
 		title := d.stem
 		if m := demoTitleRe.FindSubmatch(raw); m != nil {
-			title = string(m[1])
+			title = string(m[1]) + string(m[2]) + string(m[3])
 		}
-		built[key] = builtDemo{id: "demo-" + pathSlug(d.stem), title: title, url: o.base + "/" + file}
+		built[key] = builtDemo{id: "demo-" + pathSlug(d.stem), title: title, url: o.base + "/" + file, path: d.path}
 	}
 	return built, nil
 }
 
 // resolve turns the references of each note into links, demos and assets.
-func resolve(s *scanner, o options, byID map[string]*scanNote, demos map[string]builtDemo) {
+func resolve(s *scanner, o options, demos map[string]builtDemo) error {
 	type candidate struct{ id, course string }
 	byKey := map[string][]candidate{}
 	for _, n := range s.notes {
@@ -162,7 +169,9 @@ func resolve(s *scanner, o options, byID map[string]*scanNote, demos map[string]
 		seen := map[string]bool{}
 		for _, ref := range references(n.masked) {
 			if ref.Kind == "image" {
-				assetFor(s, o, n, ref.Target)
+				if err := assetFor(s, o, n, ref.Target); err != nil {
+					return err
+				}
 				continue
 			}
 			if seen[ref.Kind+ref.Target] {
@@ -171,20 +180,26 @@ func resolve(s *scanner, o options, byID map[string]*scanNote, demos map[string]
 			seen[ref.Kind+ref.Target] = true
 			if ref.Kind == "demo" {
 				stem := strings.TrimSuffix(path.Base(ref.Target), path.Ext(ref.Target))
-				d, ok := demos[n.course+"/"+strings.ToLower(stem)]
+				d, ok := demos[n.demoScope+"/"+strings.ToLower(stem)]
 				if !ok {
 					n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, Missing: true})
 					s.warn("%s: broken demo link %q", s.rel(n.abs), ref.Target)
 					continue
 				}
 				n.data.Links = append(n.data.Links, NoteLink{Target: ref.Target, Demo: d.id})
-				n.data.Demos = append(n.data.Demos, NoteDemo{ID: d.id, Title: d.title, URL: d.url})
+				if demo := (NoteDemo{ID: d.id, Title: d.title, URL: d.url}); !slices.Contains(n.data.Demos, demo) {
+					n.data.Demos = append(n.data.Demos, demo)
+				}
 				continue
 			}
 			link := NoteLink{Target: ref.Target, Missing: true}
 			var same, other []candidate
 			seenID := map[string]bool{}
-			for _, c := range byKey[linkKey(ref.Target)] {
+			matches := byKey[strings.ToLower(decode(ref.Target))] // a title may hold a slash
+			if len(matches) == 0 {
+				matches = byKey[linkKey(ref.Target)]
+			}
+			for _, c := range matches {
 				if seenID[c.id] {
 					continue
 				}
@@ -211,22 +226,24 @@ func resolve(s *scanner, o options, byID map[string]*scanNote, demos map[string]
 			n.data.Links = append(n.data.Links, link)
 		}
 	}
+	return nil
 }
 
 // assetFor copies a small image beside the note into assets/ and records its URL under the name the note uses.
-func assetFor(s *scanner, o options, n *scanNote, target string) {
+func assetFor(s *scanner, o options, n *scanNote, target string) error {
 	if _, done := n.data.Assets[target]; done {
-		return
+		return nil
 	}
-	if strings.Contains(target, "..") || filepath.IsAbs(target) {
+	decoded := decode(target)
+	if strings.Contains(decoded, "..") || filepath.IsAbs(decoded) {
 		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q is outside the note folder and was skipped.", target))
-		return
+		return nil
 	}
 	// A note names an image relative to itself or to its assessment folder.
 	var file string
 	var info os.FileInfo
 	for _, dir := range []string{filepath.Dir(n.abs), n.base} {
-		candidate := filepath.Join(dir, filepath.FromSlash(decode(target)))
+		candidate := filepath.Join(dir, filepath.FromSlash(decoded))
 		if i, err := os.Lstat(candidate); err == nil && i.Mode().IsRegular() {
 			file, info = candidate, i
 			break
@@ -235,22 +252,25 @@ func assetFor(s *scanner, o options, n *scanNote, target string) {
 	if info == nil {
 		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q was not found.", target))
 		s.warn("%s: image %q not found", s.rel(n.abs), target)
-		return
+		return nil
 	}
 	if info.Size() > o.maxAsset {
 		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q is larger than %d kB and was not published.", target, o.maxAsset/1024))
 		s.warn("%s: image %q is %d bytes; not copied", s.rel(n.abs), target, info.Size())
-		return
+		return nil
 	}
 	raw, err := os.ReadFile(file)
 	if err != nil {
-		return
+		n.data.Warnings = append(n.data.Warnings, fmt.Sprintf("Image %q could not be read.", target))
+		s.warn("%s: cannot read image %q: %v", s.rel(n.abs), target, err)
+		return nil
 	}
 	name, err := writeHashed(o, "assets", "img", filepath.Ext(file), raw)
 	if err != nil {
-		return
+		return err
 	}
 	n.data.Assets[target] = o.base + "/" + name
+	return nil
 }
 
 // attachSourceURLs replaces the vault-relative path kept by the scanner with the raw GitHub URL.
