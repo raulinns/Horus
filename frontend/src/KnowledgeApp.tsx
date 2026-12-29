@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { ArrowLeft, Flask, FileText, FolderSimple, List, Tag, UploadSimple, X } from "@phosphor-icons/react";
 import { Button, Switch, TabLink, TextInput } from "./design-system";
@@ -6,9 +6,9 @@ import { findFolder, formatSize, headingSlug, LARGE_SOURCE_BYTES, linkKey, loadK
 import type { KnowledgeMapData } from "./knowledge-map-model";
 import type { FolderNode, Manifest, NoteData, NoteDemo, NoteEntry } from "./content-types";
 import { addRecent, getPosition, getRecent, listLocalNotes, setPosition, type LocalNote } from "./device-state";
-import { buildReaderDocument, ReaderPage, type ReaderDocument } from "./reader-document";
+import { buildReaderDocument, ReaderPage, type ReaderDocument, type ReaderPageModel } from "./reader-document";
 import type { DemoModule } from "./demo-kit";
-import { decodeFragment, revealTarget } from "./navigation";
+import { decodeFragment, plainClick, revealTarget } from "./navigation";
 import { demoContext } from "./demo-kit";
 import { renderShowcase } from "./showcase-renderer";
 import { useNoteSearch } from "./NoteSearch";
@@ -18,7 +18,7 @@ import readingGuide from "./reading-guide.md?raw";
 // Demos are static files in /public; the loader in public/demo-loader.js bypasses Vite dev, which rejects them.
 const importDemo = (url: string): Promise<DemoModule> => (window as unknown as { __importDemo: (u: string) => Promise<DemoModule> }).__importDemo(url);
 import { KnowledgeSwitcher, ViewerActions, ViewerChrome, ViewerNavigation, ViewerPager, ViewerSearch } from "./ViewerChrome";
-import { LibraryCard, LibrarySection as Section } from "./library-components";
+import { LibraryCard, LibrarySection as Section, sectionId } from "./library-components";
 import { QuestionMap } from "./QuestionMap";
 import "./library.css";
 
@@ -28,12 +28,9 @@ const route = () => `${location.search}${location.hash}`;
 const knowledgePath = "/knowledge";
 const href = (values: Record<string, string>) => `${knowledgePath}?${new URLSearchParams(values)}`;
 const ONE_SECTION_PER_PAGE_KEY = "horus-one-section-per-page";
-const DEFAULT_ONE_SECTION_PER_PAGE = false;
 const FULL_MODE_KEY = "horus-full-mode";
-const DEFAULT_FULL_MODE = false;
 const noteHref = (id: string, from?: string) => href({ view: "note", id, ...(from ? { from } : {}) });
 const folderHref = (id: string) => href({ view: "folder", id });
-const plainClick = (event: MouseEvent) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
 function navigate(url: string, replace = false) { history[replace ? "replaceState" : "pushState"](null, "", url); window.dispatchEvent(new PopStateEvent("popstate")); }
 const contentsStorageKey = "horus-contents-open";
 const isNarrowScreen = () => window.matchMedia("(max-width: 1100px)").matches;
@@ -64,9 +61,9 @@ function ViewToggle({ view, onChange }: { view: "cards" | "list"; onChange: (vie
   return <div className="library-view-toggle" role="group" aria-label="Collection view"><Button aria-pressed={view === "cards"} onClick={() => onChange("cards")}>Cards</Button><Button aria-pressed={view === "list"} onClick={() => onChange("list")}>List</Button></div>;
 }
 
-// A demo script never runs unasked: it is fetched and mounted only when the reader presses the button.
-function DemoHost({ demo, dock }: { demo: NoteDemo; dock?: boolean }) {
-  const [started, setStarted] = useState(!!dock);
+// A demo script is fetched and mounted when the demo panel shows it. After a failure the reader can start it again.
+function DemoHost({ demo }: { demo: NoteDemo }) {
+  const [started, setStarted] = useState(true);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -106,7 +103,7 @@ function DemoDock({ demos, activeId, onSelect, width, setWidth, onClose }: { dem
     <div className="dock-resize" role="separator" aria-orientation="vertical" aria-label="Resize demonstrations panel" aria-valuemin={dockLimits.min} aria-valuenow={width} tabIndex={0} onPointerDown={startDrag} onKeyDown={keyResize} />
     <div className="rail-heading"><h2>Demo interaktif</h2><button type="button" onClick={onClose} aria-label="Close demonstrations"><X aria-hidden /></button></div>
     <label className="dock-select"><span>Demo</span><select value={demo.id} onChange={(event) => onSelect(event.target.value)}>{demos.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-    <div className="dock-body"><DemoHost key={demo.id} demo={demo} dock /></div>
+    <div className="dock-body"><DemoHost key={demo.id} demo={demo} /></div>
   </aside>;
 }
 
@@ -144,9 +141,9 @@ export function KnowledgeApp() {
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   // Horus setting "One section per page": off unless this device turned it on (all H2 sections on one page).
-  const [paged, setPaged] = useState(() => { try { const stored = localStorage.getItem(ONE_SECTION_PER_PAGE_KEY); return stored === null ? DEFAULT_ONE_SECTION_PER_PAGE : stored === "on"; } catch { return DEFAULT_ONE_SECTION_PER_PAGE; } });
+  const [paged, setPaged] = useState(() => { try { return localStorage.getItem(ONE_SECTION_PER_PAGE_KEY) === "on"; } catch { return false; } });
   // Horus setting "Mode lengkap": off (ringkas) unless this device turned it on; on opens every layer fold of a note.
-  const [fullMode, setFullMode] = useState(() => { try { const stored = localStorage.getItem(FULL_MODE_KEY); return stored === null ? DEFAULT_FULL_MODE : stored === "on"; } catch { return DEFAULT_FULL_MODE; } });
+  const [fullMode, setFullMode] = useState(() => { try { return localStorage.getItem(FULL_MODE_KEY) === "on"; } catch { return false; } });
   const [readingWidth, setReadingWidth] = useState(1040);
   const [widthInput, setWidthInput] = useState("1040");
   const [collectionView, setCollectionView] = useState<"cards" | "list">("cards");
@@ -211,7 +208,10 @@ export function KnowledgeApp() {
   const localData = useMemo<NoteData | undefined>(() => localNote && { id: localNote.id, title: localNote.title, frontmatter: {}, body: localNote.body, links: [], assets: {}, demos: [], warnings: [] }, [localNote]);
   const activeNote = localData ? localData : noteState?.id === entry?.id && noteState?.state.status === "ready" ? noteState.state.value : undefined;
   const documentModel = useMemo(() => activeNote ? buildReaderDocument(renderShowcase(activeNote.body, { resolveLink: (target) => resolveNoteLink(activeNote, from, target), resolveImage: (target) => activeNote.assets[target], english: true, trustDiagrams: view === "note" }), { english: true }) : undefined, [activeNote, from, view]);
-  const fragment = decodeFragment(current.split("#")[1] ?? "");
+  // `resolveTarget` gives the id in the note for a fragment written with or without the "user-content-" prefix.
+  const resolveTarget = (raw: string) => documentModel && !documentModel.targets.has(raw) && documentModel.targets.has(`user-content-${raw}`) ? `user-content-${raw}` : raw;
+  const rawFragment = decodeFragment(current.split("#")[1] ?? "");
+  const fragment = resolveTarget(rawFragment); // a demo name has no prefix and stays as it is
   // A URL that names a demo of the note opens that demo in the panel.
   useEffect(() => { if (activeNote?.demos.some((demo) => demo.id === fragment)) openDemo(fragment); }, [activeNote, fragment]);
 
@@ -223,7 +223,7 @@ export function KnowledgeApp() {
     if (!location.hash) void getPosition(entry.id).then((saved) => { if (saved && !location.hash) navigate(`${location.pathname}${location.search}#${saved}`, true); }).catch(() => {});
   }, [entry?.id, !!activeNote]);
   // Only a place in the note is a position: the skip link and a demo name are not.
-  useEffect(() => { if (entry && (documentModel?.targets.has(fragment) || documentModel?.targets.has(`user-content-${fragment}`))) void setPosition(entry.id, fragment).catch(() => {}); }, [entry?.id, fragment, documentModel]);
+  useEffect(() => { if (entry && documentModel?.targets.has(fragment)) void setPosition(entry.id, fragment).catch(() => {}); }, [entry?.id, fragment, documentModel]);
   useEffect(() => { if (view !== "note" && view !== "local") document.title = `${view === "home" ? "Your library" : view === "guide" ? "Petunjuk membaca" : "Library"} · Horus`; else if (view === "local" && localNote) document.title = `${localNote.title} · Horus`; else if (library && !entry) document.title = "Page not found · Horus"; }, [view, localNote, library, entry]);
   useEffect(() => { setFocus(false); if (isNarrowScreen()) setContentsOpen(false); }, [view, id]);
   useEffect(() => { if (!isNarrowScreen()) try { sessionStorage.setItem(contentsStorageKey, contentsOpen ? "1" : "0"); } catch { /* storage unavailable: state stays in memory */ } }, [contentsOpen]);
@@ -256,9 +256,8 @@ export function KnowledgeApp() {
   const readerBase = view === "local" ? href({ view: "local", id }) : noteHref(id, from);
   const activeReaderPage = documentModel?.targets.get(fragment) ?? documentModel?.pages[0]?.id;
   const activePage = documentModel?.pages.find((page) => page.id === activeReaderPage);
-  const contentsLinks = documentModel?.headings ?? [];
   const activeContentsTarget = fragment || activePage?.headings[0]?.id;
-  const librarySectionLinks = [...(knowledgeMap ? ["Knowledge map"] : []), "Recent", "Folders", "Tags"].map((title) => ({ id: `library-${title.toLowerCase().replace(/\s+/g, "-")}`, title }));
+  const librarySectionLinks = [...(knowledgeMap ? ["Knowledge map"] : []), "Recent", "Folders", "Tags"].map((title) => ({ id: sectionId(title), title }));
   function intercept(event: MouseEvent<HTMLDivElement>) {
     if (!plainClick(event)) return;
     const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
@@ -278,8 +277,7 @@ export function KnowledgeApp() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : "This file could not be added."); }
     if (fileRef.current) fileRef.current.value = "";
   }
-  const noteLoading = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "loading";
-  const noteFailed = view === "note" && entry && noteState?.id === entry.id && noteState.state.status === "error";
+  const noteStatus = noteState?.id === entry?.id ? noteState?.state.status : undefined;
   return <div className={`app ${contentsOpen && documentModel ? "" : "toc-closed"}${dockVisible ? " dock-open" : ""} library-app horus-theme${focus ? " library-focus" : ""}`} data-theme={theme} style={{ "--horus-reading-max": `${readingWidth}px`, "--horus-reading-measure": "none", "--dock-width": `${dockWidth}px` } as CSSProperties} onClick={intercept}>
     <a className="skip-link" href="#library-main">Skip to content</a>
     <ViewerChrome brandHref={knowledgePath} brandLabel="Horus library" brandControl={<KnowledgeSwitcher />}
@@ -298,7 +296,7 @@ export function KnowledgeApp() {
     {documentModel && <><aside id="note-contents" className={`package-rail${contentsOpen ? " open" : ""}`} aria-label="Contents" inert={!contentsOpen ? true : undefined}>
       <div className="rail-heading"><h2>Contents</h2><button type="button" onClick={() => setContentsOpen(false)} aria-label="Close contents"><X aria-hidden /></button></div>
       <h3 className="rail-group">Daftar isi</h3>
-      <nav className="rail-outline" aria-label="Note contents">{contentsLinks.length ? contentsLinks.map((section) => <a key={section.id} data-level={section.level} href={`${readerBase}#${section.id}`} aria-current={section.id === activeContentsTarget ? "location" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{section.title}</a>) : <p className="rail-empty">No headings in this note.</p>}</nav>
+      <nav className="rail-outline" aria-label="Note contents">{documentModel.headings.length ? documentModel.headings.map((section) => <a key={section.id} data-level={section.level} href={`${readerBase}#${section.id}`} aria-current={section.id === activeContentsTarget ? "location" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{section.title}</a>) : <p className="rail-empty">No headings in this note.</p>}</nav>
       {siblings.length > 1 && <><h3 className="rail-group">Daftar halaman</h3><nav className="rail-outline" aria-label="Folder pages">{siblings.map((note) => <a key={note.id} href={noteHref(note.id, from)} aria-current={note.id === id ? "page" : undefined} onClick={() => { if (isNarrowScreen()) setContentsOpen(false); }}>{note.title}</a>)}</nav></>}
     </aside>{contentsOpen && <button className="scrim" onClick={() => setContentsOpen(false)} aria-label="Close contents overlay" />}</>}
     <main className="viewer library-main" id="library-main" ref={mainRef} tabIndex={-1}>
@@ -313,12 +311,12 @@ export function KnowledgeApp() {
         <Section title="Folders" count={manifest.value.folders.length}><div className="library-grid">{manifest.value.folders.map((folder) => <FolderCard key={folder.id} folder={folder} folders={manifest.value.folders} />)}</div></Section>
         <Section title="Tags" count={tags.length} more={tags.length > 6 ? href({ view: "tags" }) : undefined}>{tags.length ? <div className="library-grid">{tags.slice(0, 6).map((tag) => <TagCard key={tag} tag={tag} count={tagCount(tag)} />)}</div> : <p className="library-empty">Tags from your notes appear here.</p>}</Section>
         <Section title="On this device" subtitle="Private drafts stay in this browser. They are never published or searched."><div className="library-actions"><input ref={fileRef} type="file" accept=".md,text/markdown" hidden aria-label="Choose a Markdown file" onChange={(event) => void uploadLocal(event.target.files?.[0])} /><Button onClick={() => fileRef.current?.click()}><UploadSimple aria-hidden /> Open a Markdown file</Button></div>{!!localNotes.length && <div className="library-grid">{localNotes.map((note) => <LibraryCard key={note.id} href={href({ view: "local", id: note.id })} metadata="On this device" title={note.title} icon={<FileText size={56} weight="light" aria-hidden />} footer={note.filename} />)}</div>}</Section>
-      </> : view === "folder" ? trail ? <FolderPage trail={trail} manifest={manifest.value} collectionView={collectionView} setCollectionView={setCollectionView} /> : <Missing /> : view === "note" ? !entry ? <Missing /> : noteLoading ? <p role="status">Opening note…</p> : noteFailed ? <div className="library-notice" role="alert"><p>This note could not be loaded.</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : activeNote && documentModel ? <>
+      </> : view === "folder" ? trail ? <FolderPage trail={trail} manifest={manifest.value} collectionView={collectionView} setCollectionView={setCollectionView} /> : <Missing /> : view === "note" ? !entry ? <Missing /> : noteStatus === "loading" ? <p role="status">Opening note…</p> : noteStatus === "error" ? <div className="library-notice" role="alert"><p>This note could not be loaded.</p><Button onClick={() => setAttempt(attempt + 1)}>Try again</Button></div> : activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Back to {back === knowledgePath ? "library" : "collection"}</a></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
+        <NoteReader key={activeNote.id} note={activeNote} fragment={fragment} activePage={activePage!} resolveTarget={resolveTarget} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
       </> : null : view === "local" ? localNote && activeNote && documentModel ? <>
         <div className="library-reader-context"><a href={knowledgePath}><ArrowLeft aria-hidden /> Back to library</a><p>This note is on this device only.</p></div>
-        <NoteReader key={activeNote.id} note={activeNote} current={current} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
+        <NoteReader key={activeNote.id} note={activeNote} fragment={fragment} activePage={activePage!} resolveTarget={resolveTarget} base={readerBase} paged={paged} fullMode={fullMode} documentModel={documentModel} onDemo={openDemo} />
       </> : <Missing /> : view === "guide" ? <ReadingGuide back={`${knowledgePath}${from.startsWith("?") ? from : ""}`} /> : view === "tags" ? <>
         <a href={knowledgePath}>← Library</a><h1>Tags</h1><div className="library-grid">{tags.map((tag) => <TagCard key={tag} tag={tag} count={tagCount(tag)} />)}</div>{!tags.length && <p>No tags yet.</p>}
       </> : ["all", "recent", "tag"].includes(view) ? <>
@@ -336,7 +334,7 @@ function ReadingGuide({ back }: { back: string }) {
   return <><div className="library-reader-context"><a href={back}><ArrowLeft aria-hidden /> Kembali</a></div><div className="library-print-content"><SideNoteArticle className="reference-viewer horus-reading" lang="id">{renderShowcase(readingGuide)}</SideNoteArticle></div></>;
 }
 
-function NoteReader({ note, current, base, paged, fullMode, documentModel, onDemo }: { note: NoteData; current: string; base: string; paged: boolean; fullMode: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
+function NoteReader({ note, fragment, activePage, resolveTarget, base, paged, fullMode, documentModel, onDemo }: { note: NoteData; fragment: string; activePage: ReaderPageModel; resolveTarget: (raw: string) => string; base: string; paged: boolean; fullMode: boolean; documentModel: ReaderDocument; onDemo: (id: string) => void }) {
   const [missing, setMissing] = useState("");
   const [printing, setPrinting] = useState(false);
   useEffect(() => {
@@ -346,9 +344,6 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
     window.addEventListener("afterprint", after);
     return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };
   }, []);
-  const rawFragment = decodeFragment(current.split("#")[1] ?? "");
-  const fragment = !documentModel.targets.has(rawFragment) && documentModel.targets.has(`user-content-${rawFragment}`) ? `user-content-${rawFragment}` : rawFragment;
-  const activePage = documentModel.pages.find((page) => page.id === documentModel.targets.get(fragment)) ?? documentModel.pages[0]!;
   const pageIndex = documentModel.pages.indexOf(activePage);
   const questionMap = note.frontmatter.format === "soal";
   useLayoutEffect(() => {
@@ -364,7 +359,7 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
     event.preventDefault(); event.stopPropagation();
     if (link.startsWith("#missing-note-")) { setMissing(`${decodeFragment(link.slice(14))}. Check the link, or publish the target note.`); return; }
     const raw = decodeFragment(link.slice(1));
-    const target = !documentModel.targets.has(raw) && documentModel.targets.has(`user-content-${raw}`) ? `user-content-${raw}` : raw;
+    const target = resolveTarget(raw);
     // A demo link opens the panel and leaves the reader on the current page.
     if (note.demos.some((demo) => demo.id === target)) { setMissing(""); onDemo(target); return; }
     if (!documentModel.targets.has(target)) { setMissing("This section is not available in the note."); return; }
@@ -376,7 +371,7 @@ function NoteReader({ note, current, base, paged, fullMode, documentModel, onDem
     {questionMap && <QuestionMap title={note.title} documentModel={documentModel} fragment={fragment} base={base} fullMode={fullMode} onOpen={(target, replace) => navigate(`${base}#${target}`, replace)} onContentClick={handleContentLink} />}
     {(!questionMap || printing) && <SideNoteArticle className="reference-viewer horus-reading" onClick={handleContentLink}>
       <div className="material-content" data-reading-mode={paged ? "pages" : "all"}>
-        {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <Fragment key={page.id}><ReaderPage page={page} memoryKey={`${note.id}:${page.id}`} fullMode={fullMode} /></Fragment>)}
+        {(paged && !printing ? [activePage] : documentModel.pages).map((page) => <ReaderPage key={page.id} page={page} memoryKey={`${note.id}:${page.id}`} fullMode={fullMode} />)}
         {paged && !printing && <ViewerPager label="Section navigation" announce previous={{ disabled: pageIndex === 0, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex - 1]!.id}`), children: "← Previous" }} next={{ disabled: pageIndex === documentModel.pages.length - 1, onClick: () => navigate(`${base}#${documentModel.pages[pageIndex + 1]!.id}`), children: "Next →" }}>Page {pageIndex + 1} of {documentModel.pages.length}　 Chapter {activePage.title}</ViewerPager>}
       </div>
     </SideNoteArticle>}

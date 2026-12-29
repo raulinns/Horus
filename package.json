@@ -10,8 +10,7 @@
     "dev": "npm run dev --workspace=@horus/frontend --",
     "test": "npm test --workspace=@horus/frontend",
     "test:e2e": "npm run test:e2e --workspace=@horus/frontend --",
-    "build": "npm run build --workspace=@horus/frontend",
-    "build:app": "npm run build:app --workspace=@horus/frontend"
+    "build": "npm run build --workspace=@horus/frontend"
   },
   "overrides": {
     "katex": "0.18.2"

@@ -5,13 +5,11 @@ body { margin: 0; min-width: 320px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 code, pre { font-family: "SFMono-Regular", Consolas, ui-monospace, monospace; }
-::selection { background: var(--selection); color: var(--text); }
 .app {
   min-height: 100vh; background: var(--bg); color: var(--text); display: grid;
 }
 .skip-link { position: fixed; z-index: 100; top: 8px; left: 8px; transform: translateY(-160%); padding: 10px 14px; border-radius: 8px; background: var(--text); color: var(--surface); }
 .skip-link:focus { transform: none; }
-:focus-visible { outline: var(--horus-focus-width) solid var(--accent); outline-offset: var(--horus-focus-offset); }
 .topbar { align-items: center; }
 .brand { display: flex; color: var(--text); text-decoration: none; font-weight: 760; letter-spacing: -.02em; }
 .rail-heading { display: flex; align-items: center; }
@@ -20,7 +18,7 @@ code, pre { font-family: "SFMono-Regular", Consolas, ui-monospace, monospace; }
 .rail-heading button:hover { background: var(--surface-2); color: var(--text); }
 .package-rail { position: sticky; overflow: auto; }
 .package-rail button svg { flex: 0 0 auto; margin-top: 2px; font-size: 18px; }
-.viewer { display: block; width: 100%; max-width: 1300px; min-width: 0; margin: 0 auto; padding: 32px clamp(24px, 5vw, 72px) 90px; }
+.viewer { display: block; width: 100%; max-width: var(--horus-page-max); min-width: 0; margin: 0 auto; padding: 32px clamp(24px, 5vw, 72px) 90px; }
 .scrim { display: none; }
 .rail-outline a { text-decoration: none; }
 @media (max-width: 760px) { .viewer { padding: 20px 14px 60px; } }

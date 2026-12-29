@@ -17,13 +17,11 @@ export function Switch({ className = "", ...props }: Omit<ComponentProps<"input"
 type DisclosureProps = ComponentProps<"details"> & {
   summary: ReactNode;
   summaryId?: string;
-  summaryClassName?: string;
-  summaryLabel?: string;
 };
 
-export function Disclosure({ summary, summaryId, summaryClassName, summaryLabel, children, className = "", ...props }: DisclosureProps) {
+export function Disclosure({ summary, summaryId, children, className = "", ...props }: DisclosureProps) {
   return <details {...props} className={`horus-disclosure ${className}`.trim()}>
-    <summary id={summaryId} className={summaryClassName} aria-label={summaryLabel}>{summary}</summary>
+    <summary id={summaryId}>{summary}</summary>
     {children}
   </details>;
 }

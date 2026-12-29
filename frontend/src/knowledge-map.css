@@ -8,7 +8,6 @@
 .km-seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: var(--horus-radius-sm); font: inherit; font-size: var(--horus-text-sm); color: var(--horus-text-secondary); cursor: pointer; }
 .km-seg button[aria-pressed="true"] { background: var(--horus-action-subtle); color: var(--horus-action-text); font-weight: 600; }
 .km-course select, .km-row select { font: inherit; font-size: var(--horus-text-sm); color: var(--horus-text); background: var(--horus-surface); border: 1px solid var(--horus-border); border-radius: var(--horus-radius-sm); padding: 5px 8px; max-width: 260px; }
-.km-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .km-marked { display: inline-flex; align-items: center; gap: var(--horus-space-1); padding: 3px 4px 3px 10px; border: 1px solid var(--horus-border); border-radius: var(--horus-radius-control); background: var(--horus-surface); font-size: var(--horus-text-sm); color: var(--horus-text); }
 .km-marked button { border: 0; background: transparent; color: var(--horus-text-secondary); cursor: pointer; display: grid; place-items: center; width: 22px; height: 22px; }
 .km-icon { width: 32px; height: 32px; min-height: 32px; padding: 0; display: inline-grid; place-items: center; }

@@ -150,7 +150,7 @@ export interface LayoutBox { id: string; width: number; height: number; labelHei
  * Layered layout: longest-path layers, then barycenter sweeps to reduce crossings. Each slot is as wide as its
  * label, so nodes, labels and arrowheads never overlap. Returns fixed positions (node centers).
  */
-export function layeredPositions(boxes: LayoutBox[], edges: { from: string; to: string }[], dir: "td" | "lr", gap = { x: 18, y: 38 }) {
+export function layeredPositions(boxes: LayoutBox[], edges: { from: string; to: string }[], dir: "td" | "lr", gap = { x: 14, y: 30 }) {
   const ids = boxes.map((b) => b.id), byId = new Map(boxes.map((b) => [b.id, b]));
   const pred = new Map(ids.map((i) => [i, [] as string[]])), succ = new Map(ids.map((i) => [i, [] as string[]]));
   for (const e of edges) if (byId.has(e.from) && byId.has(e.to)) { succ.get(e.from)!.push(e.to); pred.get(e.to)!.push(e.from); }

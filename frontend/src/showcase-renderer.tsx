@@ -9,15 +9,12 @@ import { visit } from "unist-util-visit";
 import DOMPurify from "dompurify";
 import type { Root, RootContent, Text } from "mdast";
 import type { Root as HtmlRoot } from "hast";
-import showcase from "./showcase.md?raw";
-import folderImage from "./showcase-folder.svg?no-inline";
-import { maskFencedCode } from "./markdown";
+import { maskFencedCode } from "../../shared/markdown";
+import { headingSlug } from "./content-client";
 import { decodeFragment } from "./navigation";
-import { readerHeadingIds } from "./reader-document";
+import { readerHeadingIds, uniqueId } from "./reader-document";
 import { SideNote } from "./side-notes";
 
-const trustedDiagrams = new Set([showcase].flatMap((markdown) => [...markdown.matchAll(/```mermaid\n([\s\S]*?)\n```/g)].map((match) => match[1]!.trim())));
-const slug = (value: string) => value.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
 
 // A formula follows the rule of remark-math: a run of dollar signs up to an equal run, inside one paragraph.
 const COMMENT_OR_MATH = /%%[\s\S]*?%%|(?<![\\$])(\$+)(?!\$)(?:(?!\n[ \t]*\n)[\s\S])+?(?<!\$)\1(?!\$)/g;
@@ -38,10 +35,9 @@ export function prepareShowcase(markdown: string): string {
     const content = markdown.slice(match.index!, match.index! + match[0].length);
     if (content.includes("|")) changes.push({ start: match.index!, end: match.index! + match[0].length, value: content.replace(/\|/g, "&#124;") });
   }
-  for (const match of masked.matchAll(/^(\s*[-*+]\s+)\[([/<>?!*"lb iSpcfkwud])\]/gm)) {
+  for (const match of masked.matchAll(/^(\s*[-*+]\s+)\[([/<>?!*"lbiSpcfkwud])\]/gm)) {
     const labels: Record<string, string> = { "/": "◐", ">": "→", "<": "←", "?": "?", "!": "!", "*": "★", '"': "❞", l: "⌖", b: "▣", i: "ℹ", S: "$", p: "＋", c: "−", f: "♨", k: "⚿", w: "⚑", u: "↑", d: "↓" };
-    const label = labels[match[2]!];
-    if (label) changes.push({ start: match.index!, end: match.index! + match[0].length, value: `${match[1]}${label}` });
+    changes.push({ start: match.index!, end: match.index! + match[0].length, value: `${match[1]}${labels[match[2]!]}` });
   }
   let result = markdown;
   for (const change of changes.sort((left, right) => right.start - left.start)) result = result.slice(0, change.start) + change.value + result.slice(change.end);
@@ -120,12 +116,7 @@ function extendedSyntax(options?: { resolveLink?: (target: string) => string; re
       const last = node.children.at(-1);
       const explicit = last?.type === "text" ? /\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/.exec(last.value) : null;
       if (explicit && last?.type === "text") last.value = last.value.slice(0, explicit.index);
-      const base = explicit?.[1] ?? slug(text);
-      let id = base;
-      let suffix = 2;
-      while (headingIds.has(id)) id = `${base}-${suffix++}`;
-      headingIds.add(id);
-      node.data = { ...node.data, hProperties: { id } };
+      node.data = { ...node.data, hProperties: { id: uniqueId(explicit?.[1] ?? headingSlug(text), headingIds) } };
     });
     visit(tree, "blockquote", (node) => {
       const paragraph = node.children[0];
@@ -166,13 +157,12 @@ function extendedSyntax(options?: { resolveLink?: (target: string) => string; re
           const [target = "", alias] = match[2].split("|");
           const label = alias || target;
           if (match[1]) {
-            if (target === "folder-projects.png") replacements.push({ type: "image", url: folderImage, alt: "Ilustrasi folder proyek", data: { hProperties: { width: 240 } } } as Editable);
-            else if (target === "Dashboard#Permanent Link") replacements.push({ type: "text", value: "Dashboard — Permanent Link: contoh catatan lokal yang dapat disematkan.", data: { hName: "span", hProperties: { className: ["embedded-note"] } } });
+            if (target === "Dashboard#Permanent Link") replacements.push({ type: "text", value: "Dashboard — Permanent Link: contoh catatan lokal yang dapat disematkan.", data: { hName: "span", hProperties: { className: ["embedded-note"] } } });
             else if (target === "#^syntax-block") replacements.push({ type: "text", value: "Paragraf ini memiliki block ID untuk pengujian referensi blok.", data: { hName: "span", hProperties: { className: ["embedded-note"] } } });
             else if (options?.resolveImage?.(target)) replacements.push({ type: "image", url: target, alt: alias && !/^\d/.test(alias) ? alias : target, data: { hProperties: { width: /^\d+/.exec(alias ?? "")?.[0] } } } as Editable);
             else replacements.push({ type: "text", value: `${options?.english ? "Embed unavailable" : "Embed tidak tersedia"}: ${target}` });
           } else {
-            const destination = target.startsWith("#^") ? `#${slug(target.slice(2))}` : target.startsWith("#") ? `#${slug(target.slice(1))}` : options?.resolveLink ? options.resolveLink(target) : target === "Dashboard" || target === "Dashboard#Permanent Link" ? "#dashboard-permanent-link" : "#unavailable-note";
+            const destination = target.startsWith("#^") ? `#${headingSlug(target.slice(2))}` : target.startsWith("#") ? `#${headingSlug(target.slice(1))}` : options?.resolveLink ? options.resolveLink(target) : target === "Dashboard" || target === "Dashboard#Permanent Link" ? "#dashboard-permanent-link" : "#unavailable-note";
             replacements.push({ type: "link", url: destination, children: [{ type: "text", value: label }] } as Editable);
           }
         } else if (match[3] || match[4]) {
@@ -193,7 +183,7 @@ function extendedSyntax(options?: { resolveLink?: (target: string) => string; re
       const last = node.children.at(-1);
       if (last?.type !== "text") return;
       const match = /\s+\^([\w-]+)\s*$/.exec(last.value);
-      if (match) { last.value = last.value.slice(0, match.index); node.data = { ...node.data, hProperties: { id: slug(match[1]!) } }; }
+      if (match) { last.value = last.value.slice(0, match.index); node.data = { ...node.data, hProperties: { id: headingSlug(match[1]!) } }; }
     });
   };
 }
@@ -211,8 +201,7 @@ function resolveSanitizedFragments() {
     visit(tree, "element", (node) => {
       const href = node.properties.href;
       if (typeof href !== "string" || !href.startsWith("#")) return;
-      let target = href.slice(1).replace(/^(?:user-content-){2,}/, "user-content-");
-      while (!ids.has(target) && target.startsWith("user-content-") && ids.has(target.slice("user-content-".length))) target = target.slice("user-content-".length);
+      let target = href.slice(1);
       if (!ids.has(target) && ids.has(`user-content-${target}`)) target = `user-content-${target}`;
       node.properties.href = `#${target}`;
     });
@@ -224,7 +213,7 @@ function MermaidDiagram({ source, english = false, trusted = false }: { source: 
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   useEffect(() => {
     let active = true;
-    if (!trusted && !trustedDiagrams.has(source.trim())) { setResult({ error: english ? "Only trusted bundled diagrams can render. Diagram source is shown below." : "Diagram tidak termasuk fixture tepercaya." }); return; }
+    if (!trusted) { setResult({ error: english ? "Only trusted bundled diagrams can render. Diagram source is shown below." : "Diagram tidak termasuk fixture tepercaya." }); return; }
     void import("mermaid").then(async ({ default: mermaid }) => {
       mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral", htmlLabels: false });
       const rendered = await mermaid.render(`showcase${id}`, source);
@@ -246,8 +235,8 @@ export function renderShowcase(markdown: string, options?: { resolveLink?: (targ
       return <a {...props} href={resolved} target={external ? "_blank" : props.target} rel={external ? "noopener noreferrer" : props.rel}>{children}</a>;
     },
     span: ({ node: _node, ...props }: ComponentProps<"span"> & { node?: unknown }) => props.className === "side-note" ? <SideNote id={props.id}>{props.children}</SideNote> : <span {...props} />,
-    input: ({ checked, type }) => type === "checkbox" ? <input type="checkbox" checked={checked} disabled aria-label={options?.english ? checked ? "Completed" : "Not completed" : checked ? "Selesai" : "Belum dikerjakan"} /> : null,
-    img: ({ src, alt, width }) => { const safeSrc = src === folderImage ? src : src && (options?.resolveImage?.(src) ?? options?.resolveImage?.(decodeFragment(src))); return safeSrc ? <img src={safeSrc} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>; },
+    input: ({ checked }) => <input type="checkbox" checked={checked} disabled aria-label={options?.english ? checked ? "Completed" : "Not completed" : checked ? "Selesai" : "Belum dikerjakan"} />,
+    img: ({ src, alt, width }) => { const safeSrc = src && (options?.resolveImage?.(src) ?? options?.resolveImage?.(decodeFragment(src))); return safeSrc ? <img src={safeSrc} alt={alt ?? ""} width={width} /> : <span role="note">{options?.english ? "Image unavailable. Local attachments are not imported." : "Gambar tidak tersedia atau tidak diizinkan."}</span>; },
     pre: ({ children, node }) => {
       const child = node?.children[0];
       if (child?.type === "element" && child.tagName === "code" && Array.isArray(child.properties.className) && child.properties.className.includes("language-mermaid")) {
@@ -259,5 +248,3 @@ export function renderShowcase(markdown: string, options?: { resolveLink?: (targ
     table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>
   }, children: prepareShowcase(markdown) });
 }
-
-export function ShowcaseRenderer({ markdown }: { markdown: string }) { return renderShowcase(markdown); }

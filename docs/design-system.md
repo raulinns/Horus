@@ -122,8 +122,7 @@ kecil seperti viewer; perlu review target sentuh sebelum aplikasi baru.
 
 ### Disclosure
 
-Native `details/summary`: props `summary`, `summaryId`, `summaryClassName`,
-`summaryLabel`, serta native `open`/`onToggle`. Dapat menerima heading sebagai
+Native `details/summary`: props `summary` dan `summaryId`, serta native `open`/`onToggle`. Dapat menerima heading sebagai
 summary, seperti frontmatter/Markdown viewer. Enter/Space memakai perilaku
 browser, tanpa state React duplikat. Bukan dialog, tooltip atau dropdown menu
 dengan focus trap. Fokus popup/drawer tidak otomatis diselesaikan komponen ini.

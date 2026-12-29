@@ -5,7 +5,7 @@ export interface Word { word: string; start: number; end: number }
 export type Range = [start: number, end: number];
 export interface FuzzyBlock { text: string; weight?: number }
 export interface FuzzyIndex<B extends FuzzyBlock> { blocks: B[]; words: string[]; letters: number[]; sequences: Uint32Array[] }
-export interface FuzzyHit<B extends FuzzyBlock> { block: B; order: number; score: number }
+export interface FuzzyHit<B extends FuzzyBlock> { block: B; score: number }
 
 const WORD = /[\p{L}\p{N}]+/gu;
 export const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -90,9 +90,9 @@ export function search<B extends FuzzyBlock>(index: FuzzyIndex<B>, query: string
     // Words that stand next to each other, in the order of the query, rank first.
     if (phrase.length > 1 && sequence.some((_, at) => phraseTerms.every((term, k) => scores[term]![sequence[at + k]!] === bests[term]))) score += 6;
     const block = index.blocks[order]!;
-    results.push({ block, order, score: score * (block.weight ?? 1) - Math.min(sequence.length, 60) / 60 });
+    results.push({ block, score: score * (block.weight ?? 1) - Math.min(sequence.length, 60) / 60 });
   });
-  return results.sort((a, b) => b.score - a.score || a.order - b.order);
+  return results.sort((a, b) => b.score - a.score);
 }
 
 /** Where the best match of every query word sits in the text. */

@@ -1,5 +1,6 @@
 import { Children, cloneElement, Fragment, isValidElement, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { Element, Root } from "hast";
+import { headingSlug } from "./content-client";
 
 export interface ReaderHeading { id: string; title: string; level: 1 | 2 | 3 | 4 | 5 | 6 }
 export interface ReaderPageModel { id: string; title: string; headings: ReaderHeading[]; nodes: ReactNode[] }
@@ -8,9 +9,17 @@ type NodeProps = { children?: ReactNode; id?: string; className?: string; node?:
 
 const textOf = (node: { value?: string; children?: unknown[] }): string => node.value ?? (node.children ?? []).map((child) => textOf(child as typeof node)).join("");
 
-export function readerHeadingIds(options?: { usedIds: Set<string> }) {
+/** The first of `base`, `base-2`, `base-3`, … that is not used yet; it is then marked as used. */
+export function uniqueId(base: string, used: Set<string>): string {
+  let id = base;
+  for (let suffix = 2; used.has(id); suffix++) id = `${base}-${suffix}`;
+  used.add(id);
+  return id;
+}
+
+export function readerHeadingIds() {
   return (tree: Root) => {
-    const ids = options?.usedIds ?? new Set<string>();
+    const ids = new Set<string>();
     const collect = (node: Root | Element | Root["children"][number]) => {
       if (node.type === "element" && typeof node.properties.id === "string") ids.add(node.properties.id);
       if ("children" in node) node.children.forEach(collect);
@@ -19,12 +28,7 @@ export function readerHeadingIds(options?: { usedIds: Set<string> }) {
     for (const node of tree.children) {
       if (node.type !== "element" || !/^h[1-6]$/.test(node.tagName) || node.properties.id) continue;
       const text = textOf(node);
-      const base = `reader-${text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-") || "heading"}`;
-      let id = base;
-      let suffix = 2;
-      while (ids.has(id)) id = `${base}-${suffix++}`;
-      ids.add(id);
-      node.properties.id = id;
+      node.properties.id = uniqueId(`reader-${headingSlug(text) || "heading"}`, ids);
     }
   };
 }

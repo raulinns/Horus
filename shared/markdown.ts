@@ -6,7 +6,6 @@ export function maskFencedCode(markdown: string): string {
     for (let index = start; index < end; index++) if (characters[index] !== "\n" && characters[index] !== "\r") characters[index] = " ";
   };
   for (const line of markdown.matchAll(/^.*(?:\n|$)/gm)) {
-    if (!line[0]) continue;
     const text = line[0].replace(/\r?\n$/, "");
     const quoted = /^[ \t]*>/.test(text);
     if (open?.quoted && !quoted) { mask(open.start, line.index!); open = undefined; } // the code block ends with its quote

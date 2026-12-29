@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+
 /** A fragment as text; a malformed percent sign stays as it is written. */
 export const decodeFragment = (value: string) => { try { return decodeURIComponent(value); } catch { return value; } };
 
@@ -10,3 +12,6 @@ export function revealTarget(target: HTMLElement) {
   if (!target.matches("a[href], button, input, select, textarea, summary, [tabindex]")) target.tabIndex = -1;
   target.focus({ preventScroll: true });
 }
+
+/** A click that should navigate inside the page: no modifier key and not another mouse button. */
+export const plainClick = (event: MouseEvent) => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;

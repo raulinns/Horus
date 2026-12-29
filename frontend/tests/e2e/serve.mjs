@@ -1,7 +1,7 @@
 // Serves the built viewer with the fixture output of the Go build mounted at /content.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -9,8 +9,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
 
 async function find(pathname) {
-  const base = pathname.startsWith("/content/") ? join(root, "tests/fixtures", pathname) : join(root, "dist", pathname);
-  const file = normalize(base);
+  const file = pathname.startsWith("/content/") ? join(root, "tests/fixtures", pathname) : join(root, "dist", pathname);
   if (!file.startsWith(root)) return undefined;
   try { return (await stat(file)).isFile() ? file : undefined; } catch { return undefined; }
 }

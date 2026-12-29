@@ -8,6 +8,34 @@
       "children": []
     },
     {
+      "id": "semester-1",
+      "name": "Semester 1",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-2",
+      "name": "Semester 2",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-3",
+      "name": "Semester 3",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-4",
+      "name": "Semester 4",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
       "id": "semester-5",
       "name": "Semester 5",
       "kind": "semester",
@@ -57,6 +85,20 @@
           "children": []
         }
       ]
+    },
+    {
+      "id": "semester-7",
+      "name": "Semester 7",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
+    },
+    {
+      "id": "semester-8",
+      "name": "Semester 8",
+      "kind": "semester",
+      "noteCount": 0,
+      "children": []
     }
   ],
   "notes": [

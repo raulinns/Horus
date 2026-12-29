@@ -1,6 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { CSSProperties } from "react";
 import { Button, Disclosure, Switch, TabLink, TextInput } from "../src/design-system";
 import { contrastRatio, readTokenModes, resolveToken } from "./design-system-tokens";
 
@@ -26,7 +25,7 @@ function ThemeReference({ mode }: { mode: "light" | "dark" }) {
   return <section className="horus-theme mode-panel" data-theme={mode}>
     <h2>{mode === "light" ? "Light" : "Dark"}</h2>
     <div className="swatches">{palette.map(([label, token]) => <div key={token}>
-      <span className="swatch" style={{ background: `var(${token})` } as CSSProperties} />
+      <span className="swatch" style={{ background: `var(${token})` }} />
       <strong>{label}</strong><code>{resolveToken(values, token)}</code>
     </div>)}</div>
     <h3>Kontrol yang dipakai viewer</h3>
@@ -58,7 +57,7 @@ const markup = renderToStaticMarkup(<>
 
 const css = (await Promise.all(["reference-fonts.css", "design-system/tokens.css", "design-system/components.css", "design-system/reading.css"].map((file) => readFile(new URL(`../src/${file}`, import.meta.url), "utf8")))).join("\n");
 const layout = `
-body { margin: 0; font: 15px/1.6 Inter, sans-serif; color: var(--foreground, #18212f); }
+body { margin: 0; font: 15px/1.6 Inter, sans-serif; color: #18212f; }
 main { max-width: 1100px; margin: 0 auto; }
 h1 { font: 650 28px/1.3 'Plus Jakarta Sans', sans-serif; margin: 0 0 16px; }
 h2 { font-size: 20px; margin: 0 0 16px; } h3 { font-size: 15px; margin: 24px 0 12px; }
@@ -77,7 +76,7 @@ p { margin: 0 0 24px; } section { margin: 24px 0; }
 .reading-example { padding: 24px; }.reading-example h2 { margin-top: 0; }
 .table-scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border, #dce2e9); }
-@media(max-width:640px) { .mode-grid { grid-template-columns: minmax(0, 1fr); } .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media(max-width:640px) { .mode-grid { grid-template-columns: minmax(0, 1fr); } }
 `;
 await writeFile(new URL("../../docs/design-system.html", import.meta.url), `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Horus design system</title><style>${css}\n${layout}</style></head><body><main>${markup}</main></body></html>\n`);
 console.log("Generated docs/design-system.html from actual tokens and reusable components.");

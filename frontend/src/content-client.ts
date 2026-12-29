@@ -1,6 +1,5 @@
 import type { FolderNode, Manifest, NoteData, NoteEntry, SearchEntry } from "./content-types";
 import type { KnowledgeMapData } from "./knowledge-map-model";
-import { fixedTopFolders } from "./content-types";
 
 const base = (import.meta.env.VITE_CONTENT_BASE as string | undefined) ?? "/content";
 export const LARGE_SOURCE_BYTES = 10 * 1024 * 1024;
@@ -16,16 +15,8 @@ function once<T>(cache: Map<string, Promise<T>>, key: string, load: () => Promis
   if (!promise) { promise = load(); cache.set(key, promise); promise.catch(() => cache.delete(key)); }
   return promise;
 }
-const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
-/** Semester 1-8 and Extracurricular are always listed, even when the build wrote no folder for them. */
-export function withFixedFolders(folders: FolderNode[]): FolderNode[] {
-  const byName = new Map(folders.map((folder) => [folder.name, folder]));
-  const fixed = fixedTopFolders.map((name) => byName.get(name) ?? { id: slug(name), name, kind: name === "Extracurricular" ? "extracurricular" as const : "semester" as const, noteCount: 0, children: [] });
-  return [...fixed, ...folders.filter((folder) => !fixedTopFolders.includes(folder.name as typeof fixedTopFolders[number]))];
-}
-
 const manifests = new Map<string, Promise<Manifest>>();
-export const loadManifest = () => once(manifests, "m", async () => { const manifest = await getJson<Manifest>("manifest.json"); return { ...manifest, folders: withFixedFolders(manifest.folders) }; });
+export const loadManifest = () => once(manifests, "m", () => getJson<Manifest>("manifest.json"));
 const notes = new Map<string, Promise<NoteData>>();
 export const loadNote = (entry: NoteEntry) => once(notes, entry.id, () => getJson<NoteData>(entry.file));
 const indexes = new Map<string, Promise<SearchEntry[]>>();

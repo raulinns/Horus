@@ -16,9 +16,9 @@ export function sideNoteMargin(column: number, paper: number): { shift: number; 
 }
 
 /** Each note starts at its term, or below the previous note when the two would overlap. */
-export function stackSideNotes(notes: { top: number; height: number }[], gap = 12): number[] {
+export function stackSideNotes(notes: { top: number; height: number }[]): number[] {
   let end = -Infinity;
-  return notes.map(({ top, height }) => { const placed = Math.max(top, end + gap); end = placed + height; return placed; });
+  return notes.map(({ top, height }) => { const placed = Math.max(top, end + 12); end = placed + height; return placed; });
 }
 
 const InMargin = createContext(false);

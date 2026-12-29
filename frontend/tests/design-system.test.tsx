@@ -31,10 +31,10 @@ describe("reusable viewer compositions", () => {
     expect(input.getAttribute("aria-describedby")).toBe("help");
     expect(document.querySelector("button")?.type).toBe("button");
   });
-  it("composes link navigation and caller-controlled heading visibility", () => {
-    const document = new JSDOM(renderToStaticMarkup(<><ViewerNavigation label="Note views" leading={<button>Contents</button>} trailing={<button>Expand</button>}><TabLink href="/note" aria-current="page">A note</TabLink></ViewerNavigation><ViewerHeadingNavigation id="headings" label="Contents" open={false}><a href="#intro">Introduction</a></ViewerHeadingNavigation></>)).window.document;
+  it("composes link navigation and heading links", () => {
+    const document = new JSDOM(renderToStaticMarkup(<><ViewerNavigation label="Note views" leading={<button>Contents</button>} trailing={<button>Expand</button>}><TabLink href="/note" aria-current="page">A note</TabLink></ViewerNavigation><ViewerHeadingNavigation label="Contents"><a href="#intro">Introduction</a></ViewerHeadingNavigation></>)).window.document;
     expect(document.querySelector(".material-tabs .tab-scroll a")?.getAttribute("aria-current")).toBe("page");
-    expect(document.querySelector("#headings")?.hasAttribute("hidden")).toBe(true);
+    expect(document.querySelector(".heading-tabs a")?.getAttribute("href")).toBe("#intro");
   });
   it("preserves disabled paging and optional live announcements", () => {
     const document = new JSDOM(renderToStaticMarkup(<ViewerPager label="Sections" announce previous={{ disabled: true, children: "Previous" }} next={{ children: "Next" }}>1 / 3</ViewerPager>)).window.document;

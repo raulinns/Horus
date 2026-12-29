@@ -43,15 +43,15 @@ interface ViewerSearchProps {
 }
 
 export function ViewerSearch({ id, label, inputProps, children, onClear, onBlur, ref }: ViewerSearchProps) {
-  return <div className="top-search" ref={ref} onBlur={onBlur}><label className="visually-hidden" htmlFor={id}>{label}</label><TextInput {...inputProps} id={id} type="search" />{onClear ? <button type="button" className="viewer-search-clear" aria-label="Clear search" onClick={onClear}><X size={14} aria-hidden /></button> : <kbd className="search-shortcut" aria-hidden="true">/</kbd>}{children}</div>;
+  return <div className="top-search" ref={ref} onBlur={onBlur}><label className="sr-only" htmlFor={id}>{label}</label><TextInput {...inputProps} id={id} type="search" />{onClear ? <button type="button" className="viewer-search-clear" aria-label="Clear search" onClick={onClear}><X size={14} aria-hidden /></button> : <kbd className="search-shortcut" aria-hidden="true">/</kbd>}{children}</div>;
 }
 
 export function ViewerNavigation({ label, leading, trailing, children }: { label: string; leading: ReactNode; trailing: ReactNode; children: ReactNode }) {
   return <nav className="material-tabs" aria-label={label}>{leading}<div className="tab-scroll">{children}</div>{trailing}</nav>;
 }
 
-export function ViewerHeadingNavigation({ id, label, open, children }: { id?: string; label: string; open: boolean; children: ReactNode }) {
-  return <nav id={id} className={open ? "heading-tabs" : undefined} hidden={!open} aria-label={label}><div>{children}</div></nav>;
+export function ViewerHeadingNavigation({ label, children }: { label: string; children: ReactNode }) {
+  return <nav className="heading-tabs" aria-label={label}><div>{children}</div></nav>;
 }
 
 export function ViewerPager({ label, previous, next, announce = false, children }: { label: string; previous: ComponentProps<typeof Button>; next: ComponentProps<typeof Button>; announce?: boolean; children: ReactNode }) {

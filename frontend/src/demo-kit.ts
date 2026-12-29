@@ -50,7 +50,7 @@ export interface DemoContext {
   field(label: string, control: HTMLElement): HTMLElement;
   /** Submit + Reset buttons; Reset is `data-action="reset"`. */
   actions(submitLabel: string, onReset: () => void): HTMLElement;
-  status(initial?: string): { el: HTMLElement; set(text: string): void };
+  status(): { el: HTMLElement; set(text: string): void };
   errorBox(): { el: HTMLElement; show(message: string): void; hide(): void };
   /** Runs fn; a thrown Error becomes the alert text. Returns true on success. */
   guard(box: { show(message: string): void; hide(): void }, fn: () => void): boolean;
@@ -88,8 +88,8 @@ export const demoContext: DemoContext = {
   },
   field: (label, control) => h("label", { class: "demo-field" }, h("span", { text: label }), control),
   actions: (submitLabel, onReset) => h("div", { class: "demo-actions" }, h("button", { type: "submit", class: "demo-primary", text: submitLabel }), h("button", { type: "button", "data-action": "reset", onClick: onReset, text: "Reset" })),
-  status(initial = "Belum dihitung.") {
-    const el = h("p", { class: "demo-status", role: "status", "aria-live": "polite", text: initial });
+  status() {
+    const el = h("p", { class: "demo-status", role: "status", "aria-live": "polite", text: "Belum dihitung." });
     return { el, set: (text) => { el.textContent = text; } };
   },
   errorBox() {

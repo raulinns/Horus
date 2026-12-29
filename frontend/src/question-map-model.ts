@@ -90,7 +90,7 @@ export function buildQuestionMap(document: ReaderDocument): QuestionMapModel {
       }
       if (!open) {
         if (isBlank(node)) continue;
-        start(sections, { ...owner, ...(material ? { material } : {}), body: [] });
+        start(sections, { ...owner, material, body: [] });
       }
       open!.body.push(node);
       indexIds(node, open!.id);
