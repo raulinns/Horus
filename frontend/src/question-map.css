@@ -29,8 +29,6 @@
 .question-stage > .question-meta { margin: 0; color: var(--horus-text-secondary); font-size: var(--horus-text-sm); text-align: left; }
 .question-stage.horus-reading > h2 { max-width: none; margin: var(--horus-space-1) 0 var(--horus-space-5); font-size: 28px; overflow-wrap: anywhere; }
 .question-stage > h2:focus { outline: none; }
-/* Data tables keep whole words and scroll instead. */
-.question-stage.horus-reading :is(th, td) { overflow-wrap: normal; }
 
 .question-popup { width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--horus-border); border-radius: var(--horus-radius-lg); background: var(--horus-surface); color: var(--horus-text); box-shadow: var(--horus-shadow-popover); }
 .question-popup:has(.question-matrix) { width: min(820px, calc(100vw - 28px)); }

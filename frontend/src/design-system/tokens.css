@@ -84,6 +84,7 @@
   --horus-reading-mark-text: #1d2631;
   --horus-callout-surface: #e9effc;
   --horus-callout-title: #244e99;
+  --horus-callout-gradient: #236f59, #3564b1, #236f59;
   --horus-callout-info: #3867bc;
   --horus-callout-warning: #bd761c;
   --horus-callout-warning-surface: #fff4df;
@@ -113,35 +114,39 @@
   --selection: var(--horus-selection);
 }
 
-.horus-theme[data-theme="dark"], .app[data-theme="dark"] {
-  --horus-canvas: #000000;
-  --horus-surface: #000000;
-  --horus-surface-subtle: #141414;
-  --horus-text: #edf2f7;
-  --horus-text-secondary: #b6c1cf;
-  --horus-text-tertiary: #8795a8;
-  --horus-border: #666666;
-  --horus-border-strong: #777777;
-  --horus-action: #498bc4;
-  --horus-action-subtle: #10253b;
-  --horus-action-text: #91bce8;
-  --horus-selection: #294a7d;
-  --horus-reading-surface: #000000;
-  --horus-reading-text: #e6ecf0;
-  --horus-reading-muted: #aab7c3;
-  --horus-reading-link: #91bce8;
-  --horus-reading-border: #666666;
-  --horus-reading-code: #181818;
-  --horus-reading-subtle: #141414;
-  --horus-reading-strong: #ffffff;
-  --horus-reading-mark: #5c4a08;
-  --horus-reading-mark-text: #fff6d6;
-  --horus-callout-surface: #203340;
-  --horus-callout-title: #b7d4f3;
-  --horus-callout-warning-surface: #203340;
-  --horus-callout-danger-surface: #203340;
-  --horus-callout-success-surface: #203340;
-  --horus-callout-extra: #a98be3;
-  --horus-callout-extra-surface: #2d2345;
-  --horus-callout-extra-title: #d6c6f8;
+/* Paper is white: a page prints with the light tokens in both themes. */
+@media screen {
+  .horus-theme[data-theme="dark"], .app[data-theme="dark"] {
+    --horus-canvas: #000000;
+    --horus-surface: #000000;
+    --horus-surface-subtle: #141414;
+    --horus-text: #edf2f7;
+    --horus-text-secondary: #b6c1cf;
+    --horus-text-tertiary: #8795a8;
+    --horus-border: #666666;
+    --horus-border-strong: #777777;
+    --horus-action: #498bc4;
+    --horus-action-subtle: #10253b;
+    --horus-action-text: #91bce8;
+    --horus-selection: #294a7d;
+    --horus-reading-surface: #000000;
+    --horus-reading-text: #e6ecf0;
+    --horus-reading-muted: #aab7c3;
+    --horus-reading-link: #91bce8;
+    --horus-reading-border: #666666;
+    --horus-reading-code: #181818;
+    --horus-reading-subtle: #141414;
+    --horus-reading-strong: #ffffff;
+    --horus-reading-mark: #5c4a08;
+    --horus-reading-mark-text: #fff6d6;
+    --horus-callout-surface: #203340;
+    --horus-callout-title: #b7d4f3;
+    --horus-callout-gradient: #92d5b7, #b7d4f3, #92d5b7;
+    --horus-callout-warning-surface: #203340;
+    --horus-callout-danger-surface: #203340;
+    --horus-callout-success-surface: #203340;
+    --horus-callout-extra: #a98be3;
+    --horus-callout-extra-surface: #2d2345;
+    --horus-callout-extra-title: #d6c6f8;
+  }
 }

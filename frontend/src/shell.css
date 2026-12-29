@@ -85,6 +85,8 @@
 .app .package-rail > button:not(.rail-heading button) { padding: 9px 10px; }
 .app .package-rail button strong { font-size: 12px; }.app .package-rail button small { font-size: 10px; }
 .app .viewer { max-width: var(--shell-reading-width); }
+/* The paper itself can be 1300px wide, so a note adds the padding of the viewer. */
+.library-app .viewer:has(.reference-viewer) { max-width: calc(var(--shell-reading-width) + 144px); }
 .source-section pre { max-height: 30rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .source-section .source-disclosure { margin: 24px 0; padding: 0 0 16px; border-bottom: 1px solid var(--border); }
 .source-disclosure > summary { min-height: 44px; padding: 8px 0; color: var(--text); cursor: pointer; }
@@ -104,7 +106,7 @@
 }
 @media (max-width: 760px) {
   .nav-shell .topbar { display: grid; height: auto; min-height: 96px; padding: 8px 12px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
-  .toc-toggle > span { display: none; }
+  .toc-toggle > span, .dock-toggle > span { display: none; }
   .nav-shell .brand { grid-column: 1 / -1; max-width: 100%; min-width: 0; }
   .brand-name { font-size: 18px; }.brand-context { font-size: 11px; }
   .top-search { width: 100%; min-width: 0; max-width: none; margin: 0; }
@@ -116,4 +118,4 @@
   .heading-tabs { padding: 6px 8px 8px; }.heading-tabs a { font-size: 11px; }
   .page-navigation { flex-wrap: wrap; gap: 12px; }.page-navigation span { order: -1; width: 100%; }
 }
-@media print { .nav-shell, .package-rail, .scrim { display: none !important; }.app { display: block; }.app .viewer { max-width: none; padding: 0; } }
+@media print { .nav-shell, .package-rail, .demo-dock, .scrim, .skip-link { display: none !important; }.app { display: block; }.app .viewer { max-width: none; padding: 0; } }

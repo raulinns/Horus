@@ -29,6 +29,7 @@
 :is(.horus-theme, .app)[data-theme="dark"] .horus-tab { background: var(--surface-2); color: var(--text); }
 :is(.horus-theme, .app)[data-theme="dark"] .horus-tab--neutral { background: transparent; }
 :is(.horus-theme, .app)[data-theme="dark"] .horus-tab--blue { background: var(--accent-soft); color: var(--accent-ink); }
+:is(.horus-theme, .app)[data-theme="dark"] .horus-tab:hover { background: var(--surface-2); color: var(--text); }
 .horus-disclosure { margin: 16px 0; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
 .horus-disclosure > summary { cursor: pointer; font-weight: 600; }
 .horus-theme { font-family: var(--horus-font-ui); color: var(--text); }
