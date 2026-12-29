@@ -54,7 +54,7 @@
 .horus-reading details { margin: 16px 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .horus-reading summary { cursor: pointer; font-weight: 600; }
 .horus-reading img { max-width: 100%; height: auto; }
-@media (max-width: 760px) { .horus-reading { padding: 40px 24px 64px; font-size: 16px; } .horus-reading h1 { font-size: 36px; line-height: 1.18; } .horus-reading h2 { font-size: 28px; } .horus-reading h3 { font-size: 22px; } .horus-reading pre { padding: 16px; font-size: 12px; } }
+@media (max-width: 760px) { .horus-reading { padding: 40px 24px 64px; font-size: 16px; } .horus-reading h1 { line-height: 1.18; } .horus-reading h2 { font-size: 28px; } .horus-reading h3 { font-size: 22px; } .horus-reading pre { padding: 16px; font-size: 12px; } }
 @media print {
   .horus-reading .callout-title { background: none !important; color: var(--horus-callout-title) !important; }
   .horus-reading[data-side-notes="margin"] { left: 0; }

@@ -1,5 +1,4 @@
 .app {
-  --reader-nav-height: 120px;
   --shell-reading-width: var(--horus-page-max);
   grid-template: auto 1fr / var(--rail-width, 260px) minmax(0, 1fr);
   font-family: var(--horus-font-ui);
@@ -16,7 +15,6 @@
 .app .dock-body { flex: 1; min-height: 0; overflow: auto; }
 .app .dock-body .demo-host { margin: 0; }
 .app .dock-toggle { display: inline-flex; align-items: center; gap: 6px; }
-.app:has(.heading-tabs) { --reader-nav-height: 156px; }
 .app.toc-closed .package-rail { display: none; }
 .nav-shell { grid-column: 1 / -1; position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); min-width: 0; }
 .nav-shell .topbar { position: static; display: flex; height: 64px; padding: 0 24px; gap: 16px; border: 0; background: var(--surface); }
@@ -47,16 +45,10 @@
 .material-tabs > .nav-fold { justify-self: end; }
 .tab-scroll { grid-column: 2; display: flex; align-items: center; justify-content: safe center; min-width: 0; gap: 8px; overflow-x: auto; padding: 4px 8px; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .nav-fold { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; padding: 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
-.nav-fold:disabled { color: var(--faint); cursor: not-allowed; }
 .nav-fold svg { width: 20px; height: 20px; }.nav-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
 .heading-tabs { overflow-x: auto; padding: 8px 24px 12px; border-top: 1px solid var(--border); scrollbar-width: thin; }
 .heading-tabs > div { display: flex; justify-content: safe center; gap: 8px; min-width: max-content; }
 .heading-tabs a { flex: none; min-height: 36px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; }
-.heading-tabs a[data-level="2"] { color: var(--text); font-weight: 700; }
-.heading-tabs a[data-level="3"] { padding-left: 17px; }
-.heading-tabs a[data-level="4"] { padding-left: 21px; font-weight: 550; }
-.heading-tabs a[data-level="5"] { padding-left: 25px; font-size: 11px; font-weight: 500; }
-.heading-tabs a[data-level="6"] { padding-left: 29px; font-size: 11px; font-weight: 450; }
 .heading-tabs a:hover, .heading-tabs a:focus-visible { color: var(--accent-ink); background: var(--accent-soft); }
 .app .rail-resize { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 10px; cursor: col-resize; touch-action: none; }
 .app .rail-resize:hover, .app .rail-resize:focus-visible { background: var(--accent); opacity: .35; }
@@ -82,8 +74,6 @@
 .page-navigation span { color: var(--muted); text-align: center; font-size: 12px; }
 .material-content[data-reading-mode="pages"] [data-reader-page] > h2:first-child { margin-top: 0; }
 .fixture-heading { margin: 22px 8px 6px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--text); font: 650 12px/1.6 'Plus Jakarta Sans', sans-serif; }
-.app .package-rail > button:not(.rail-heading button) { padding: 9px 10px; }
-.app .package-rail button strong { font-size: 12px; }.app .package-rail button small { font-size: 10px; }
 .app .viewer { max-width: var(--shell-reading-width); }
 /* The paper itself can be 1300px wide, so a note adds the padding of the viewer. */
 .library-app .viewer:has(.reference-viewer) { max-width: calc(var(--shell-reading-width) + 144px); }
@@ -91,9 +81,6 @@
 .source-section .source-disclosure { margin: 24px 0; padding: 0 0 16px; border-bottom: 1px solid var(--border); }
 .source-disclosure > summary { min-height: 44px; padding: 8px 0; color: var(--text); cursor: pointer; }
 .source-disclosure > summary > h3 { display: inline; margin: 0; font-size: 20px; }
-.source-metadata { display: grid; gap: 12px; padding: 20px 0; margin: 24px 0; border-block: 1px solid var(--border); font-size: 14px; }
-.source-metadata > div { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; }
-.source-metadata dt { color: var(--muted); }.source-metadata dd { margin: 0; overflow-wrap: anywhere; }
 .app [id] { scroll-margin-top: calc(var(--reader-nav-height) + 16px); }
 @media (max-width: 1320px) { .toc-toggle, .reading-settings > summary { padding: 8px; }.nav-shell .topbar { gap: 12px; }.material-tabs { grid-template-columns: 130px minmax(0, 1fr) 130px; } }
 @media (max-width: 1100px) {
