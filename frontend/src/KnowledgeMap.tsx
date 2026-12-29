@@ -184,6 +184,9 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       const kg = 0.06 * alpha, anchors = live.current.anchors;
       for (const n of nodes) { const a = anchors.get(n.group); if (a) { n.vx! += (a[0] - n.x!) * kg; n.vy! += (a[1] - n.y!) * kg; } }
     }, { initialize: () => {} }));
+    // A zoom or pan by the user cancels the automatic fit that waits for the layout to settle.
+    const keepView = () => { needFit.current = false; };
+    el.addEventListener("wheel", keepView, { passive: true }); el.addEventListener("pointerdown", keepView);
     // Fit once the simulation settles after new data.
     g.onEngineStop(() => { if (needFit.current) { needFit.current = false; fitRef.current(); } });
     // Fit again whenever the canvas changes size: on first load the card gets its final width after the graph starts.
@@ -193,7 +196,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(() => fitRef.current(0), 80);
     });
     resize.observe(el);
-    return () => { resize.disconnect(); window.clearTimeout(resizeTimer); g._destructor(); graph.current = null; };
+    return () => { el.removeEventListener("wheel", keepView); el.removeEventListener("pointerdown", keepView); resize.disconnect(); window.clearTimeout(resizeTimer); g._destructor(); graph.current = null; };
   }, []);
 
   useEffect(() => {
@@ -239,9 +242,9 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
     } else for (const n of graphData.nodes) { delete n.fx; delete n.fy; }
     g.graphData(graphData);
     g.d3ReheatSimulation();
-    needFit.current = true; // fit again when the simulation stops, in both layouts
+    needFit.current = layout === "free"; // layered positions are fixed, so only the free layout needs a fit at the end
     if (layout === "layered") { const timer = window.setTimeout(() => fit(), 120); return () => window.clearTimeout(timer); }
-    const early = window.setTimeout(() => fit(500), 900); // a first fit while the layout settles
+    const early = window.setTimeout(() => { if (needFit.current) fit(500); }, 900); // a first fit while the layout settles
     return () => window.clearTimeout(early);
   }, [graphData, layout]);
 
@@ -258,9 +261,12 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       x0 = Math.min(x0, n.x - hw); x1 = Math.max(x1, n.x + hw); y0 = Math.min(y0, n.y - 8); y1 = Math.max(y1, n.y + 8 + n.lines.length * size * 1.2);
     }
     if (!Number.isFinite(x0)) return;
-    const side = selected ? Math.min(360, el.clientWidth * 0.5) : 0, w = el.clientWidth - side - 48, h = el.clientHeight - 96;
+    // The detail panel covers the right side, or the bottom on a narrow screen: keep the map out of it.
+    const detail = cardRef.current?.querySelector<HTMLElement>(".km-detail"), below = !!detail && detail.offsetWidth > el.clientWidth * 0.75;
+    const side = detail && !below ? Math.min(360, el.clientWidth * 0.5) : 0, bottom = detail && below ? detail.offsetHeight + 12 : 0;
+    const w = el.clientWidth - side - 48, h = el.clientHeight - bottom - 96;
     const z = Math.min(4, w / Math.max(1, x1 - x0), h / Math.max(1, y1 - y0));
-    g.zoom(z, ms); g.centerAt((x0 + x1) / 2 + side / 2 / z, (y0 + y1) / 2 - 12 / z, ms);
+    g.zoom(z, ms); g.centerAt((x0 + x1) / 2 + side / 2 / z, (y0 + y1) / 2 + (bottom / 2 - 12) / z, ms);
   }
   fitRef.current = fit;
   function open(id: string) {
@@ -334,7 +340,7 @@ export default function KnowledgeMap({ data, theme, noteHref }: { data: Knowledg
       <Button className="km-icon km-close" onClick={() => setSelected(null)} aria-label="Close details"><X aria-hidden /></Button>
       {sel.kind === "topic"
         ? <TopicDetail topic={sel} model={model} noteHref={noteHref} open={open} mark={mark} />
-        : <CourseDetail course={sel} model={model} open={open} mark={mark} openTopics={() => { setLevel("topic"); setCourse(sel.id); setSettings({ layout: { ...settings.layout, topic: "layered" } }); setSelected(null); setMarked(null); }} />}
+        : <CourseDetail course={sel} model={model} open={open} mark={mark} openTopics={() => { setLevel("topic"); setCourse(sel.id); setSettings({ layout: { ...settings.layout, topic: "layered" } }); setSelected(null); setMarked(null); setQuery(""); setHidden(new Set()); }} />}
     </aside>}
   </div>;
 }
