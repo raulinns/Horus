@@ -8,7 +8,6 @@
     "build": "npm run build:app",
     "build:app": "tsc -b && vite build",
     "preview": "vite preview",
-    "deploy": "npx vercel build --prod --yes && npx vercel deploy --prebuilt --prod",
     "test": "vitest run tests/*.test.ts tests/*.test.tsx",
     "test:e2e": "npm run design-system:reference && playwright test",
     "verify": "npm test && npm run build && npm run test:e2e",
